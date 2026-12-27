@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { dirname } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { CONTENT_FILES, check, esc, lineup, longDate, paragraphs, today, upcoming, youtubeId } from './content.mjs';
+import { epk, home, notFound, privacy } from './pages.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const VIDEO = 'https://youtu.be/abcdefghijk';
+const PICTURE = '/media/myrr-band-photo-1.jpg';
+
+const example = () => ({
+  shows: { shows: [] },
+  biography: { home: 'Home text.', press: 'Press text.\n\nSecond part.', from: 'Athens, Greece', genre: 'Metal', fansOf: 'Band A', label: 'Independent' },
+  single: { title: 'Song', video: VIDEO, videoPicture: PICTURE, cover: PICTURE, home: 'About.', press: 'About.', links: [{ service: 'Spotify', url: 'https://example.com/song' }], facts: [], credits: [] },
+  album: { title: 'Secret Album', cover: PICTURE, press: 'Album text.', tracks: ['Track one'], facts: [], credits: [], privateLink: true },
+  members: { members: [{ name: 'Person A', role: 'Bass', portrait: PICTURE, photo: PICTURE }] },
+  press: { photographer: 'Person P', photos: [{ photo: PICTURE, name: 'Photo', description: 'A photo' }], articles: [] },
+  contact: { email: 'band@example.com', links: [] },
+});
+const site = {
+  url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '',
+  asset: f => f, picture: () => ({ src: 'a.webp', srcset: 'a.webp 1w', width: 3, height: 2 }),
+  download: () => ({ href: 'files/a.jpg', width: 3, height: 2 }),
+};
+const changed = change => { const raw = example(); change(raw); return raw; };
+const fails = (change, message) => assert.throws(() => check(changed(change), HERE), message);
+const show = (date, more) => ({ date, venue: 'Venue', city: 'City', ...more });
+
+test('small functions', () => {
+  assert.equal(esc(`<a href="x">'&`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
+  assert.deepEqual(paragraphs('One.\nStill one.\r\n\r\nTwo.\n\n\n'), ['One.\nStill one.', 'Two.']);
+  assert.equal(longDate('2027-03-02'), '2 March 2027');
+  assert.equal(today(new Date('2027-03-01T22:30:00Z')), '2027-03-02'); // after midnight in Athens
+});
+
+test('YouTube links', () => {
+  for (const url of [VIDEO, `${VIDEO}?si=x`, 'https://www.youtube.com/watch?v=abcdefghijk&t=5', 'https://youtube.com/watch?a=1&v=abcdefghijk', 'https://www.youtube.com/shorts/abcdefghijk'])
+    assert.equal(youtubeId(url), 'abcdefghijk');
+  for (const url of ['https://www.youtube.com/@band', 'https://example.com/watch?v=abcdefghijk', 'https://youtu.be/abc'])
+    assert.throws(() => youtubeId(url));
+});
+
+test('shows: past ones go, today stays, the first one first', () => {
+  const shows = [show('2027-05-01'), show('2027-03-11'), show('2027-03-12')];
+  assert.deepEqual(upcoming(shows, '2027-03-12').map(s => s.date), ['2027-03-12', '2027-05-01']);
+});
+
+test('the lineup groups the roles, and unknown roles come last', () => {
+  assert.deepEqual(lineup([{ name: 'A', role: 'Keys' }, { name: 'B', role: 'Guitars' }, { name: 'C', role: 'Vocals' }, { name: 'D', role: 'Guitars' }]),
+    [['Vocals', ['C']], ['Guitars', ['B', 'D']], ['Keys', ['A']]]);
+});
+
+test('a mistake in the editor stops the build with the place of the mistake', () => {
+  fails(r => { r.single.title = ' '; }, /single, title is empty/);
+  fails(r => { delete r.contact.email; }, /contact, email is empty/);
+  fails(r => { r.contact.email = 'band'; }, /not an email address/);
+  fails(r => { r.shows.shows = [show('2027-02-30')]; }, /shows, shows 1, date is not a date/);
+  fails(r => { r.shows.shows = [show('2027-03-12', { tickets: 'www.example.com' })]; }, /tickets must be a link/);
+  fails(r => { r.single.links[0].url = 'javascript:alert(1)'; }, /must be a link/);
+  fails(r => { r.single.links[0].service = 'Other'; }, /not a known service/);
+  fails(r => { r.single.video = 'https://example.com/v'; }, /video is not a link to a YouTube video/);
+  fails(r => { r.album.cover = '/media/missing.jpg'; }, /does not exist/);
+  fails(r => { r.album.cover = '/media/../package.json'; }, /not a picture/);
+  fails(r => { r.members.members = []; }, /members, members is empty/);
+});
+
+test('empty optional fields are fine in every form', () => {
+  for (const empty of [undefined, null, ''])
+    assert.equal(check(changed(r => { r.shows.shows = [show('2027-03-12', { tickets: empty })]; r.press.photographerLink = empty; }), HERE).shows.shows[0].tickets, '');
+  for (const empty of [undefined, null]) assert.deepEqual(check(changed(r => { r.shows.shows = empty; }), HERE).shows.shows, []);
+});
+
+test('the shows section is there only with a show from today on', () => {
+  const page = shows => home(check(changed(r => { r.shows.shows = shows; }), HERE), site);
+  assert.ok(!page([]).includes('Shows'));
+  assert.ok(!page([show('2027-03-11')]).includes('Shows'));
+  const html = page([show('2027-03-12', { venue: 'A <b> venue', tickets: 'https://example.com/t' }), show('2027-04-01')]);
+  assert.match(html, /href="#shows"/);
+  assert.match(html, /12 March 2027/);
+  assert.match(html, /A &lt;b&gt; venue/);
+  assert.equal(html.match(/>Tickets</g).length, 1);
+});
+
+test('the album is only in the press kit', () => {
+  const c = check(example(), HERE);
+  assert.ok(epk(c, site).includes('Secret Album'));
+  for (const make of [home, privacy, notFound]) assert.ok(!make(c, site).includes('Secret Album'));
+});
+
+test('no page loads anything from another site, and search engines wait for the launch', () => {
+  const c = check(example(), HERE);
+  for (const make of [home, epk, privacy, notFound]) {
+    const html = make(c, site);
+    assert.doesNotMatch(html, /<(img|script|iframe|source)[^>]+(src|srcset)="https?:/);
+    assert.doesNotMatch(html, /<link rel="(stylesheet|icon|preload)"[^>]+href="https?:/);
+    assert.doesNotMatch(html, / style="|undefined|\[object/);
+    assert.match(html, /noindex/);
+  }
+  assert.doesNotMatch(home(c, { ...site, hidden: false }), /noindex/);
+  assert.match(notFound(c, { ...site, hidden: false }), /noindex/);
+  assert.match(notFound(c, site), /href="\/test\/site\.css"/);
+});
+
+test('the content files are all in the editor', async () => {
+  const { readFileSync } = await import('node:fs');
+  const editor = readFileSync(`${HERE}/.pages.yml`, 'utf8');
+  for (const name of CONTENT_FILES) assert.ok(editor.includes(`path: content/${name}.json`), name);
+});

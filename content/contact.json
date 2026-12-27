@@ -1,0 +1,9 @@
+{
+  "email": "myrrmetal@gmail.com",
+  "links": [
+    { "service": "Instagram", "url": "https://www.instagram.com/myrrband/" },
+    { "service": "Facebook", "url": "https://www.facebook.com/myrrband" },
+    { "service": "YouTube", "url": "https://www.youtube.com/@myrrband" },
+    { "service": "TikTok", "url": "https://www.tiktok.com/@myrrband" }
+  ]
+}

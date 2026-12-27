@@ -1,0 +1,17 @@
+{
+  "photographer": "Cristina Alossi",
+  "photographerLink": "https://www.instagram.com/c.alossi/",
+  "photos": [
+    { "photo": "/media/myrr-band-photo-1.jpg", "name": "Band photo 1", "description": "The five members of MYRR, faces half in shadow, black and white" },
+    { "photo": "/media/myrr-band-photo-2.jpg", "name": "Band photo 2", "description": "The five members of MYRR in smoke, black and white" },
+    { "photo": "/media/myrr-band-photo-3.jpg", "name": "Band photo 3, colour", "description": "The five members of MYRR on a black background, in colour" },
+    { "photo": "/media/myrr-band-photo-4.jpg", "name": "Band photo 4, colour", "description": "The five members of MYRR in red smoke, in colour" }
+  ],
+  "articles": [
+    {
+      "title": "Rock Attitude: first single and video",
+      "url": "https://www.rockattitude.gr/en/myrr-proto-single-video-for-a-ghost/",
+      "note": "11 December 2026, in Greek"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+// Reads and checks the content that the band edits. An error here stops the build, so the last good version stays online.
+import { existsSync, readFileSync } from 'node:fs';
+import { join, normalize } from 'node:path';
+
+export const SERVICES = {
+  Spotify: 'spotify', 'Apple Music': 'applemusic', Bandcamp: 'bandcamp', Deezer: 'deezer', Tidal: 'tidal',
+  YouTube: 'youtube', Instagram: 'instagram', Facebook: 'facebook', TikTok: 'tiktok',
+};
+
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = text => String(text).replace(/[&<>"']/g, c => entities[c]);
+
+/** An empty line starts a new paragraph. */
+export const paragraphs = text => text.split(/\r?\n\s*\r?\n/).map(p => p.trim()).filter(Boolean);
+
+/** '2027-03-12' becomes '12 March 2027'. */
+export const longDate = day => new Date(`${day}T00:00:00Z`)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** The date in Athens, as '2027-03-12'. */
+export const today = (now = new Date()) => now.toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
+
+/** Shows from today on, the first one first. A show stays on the site on its own day. */
+export const upcoming = (shows, day) =>
+  shows.filter(s => s.date >= day).sort((a, b) => a.date.localeCompare(b.date));
+
+export function youtubeId(url) {
+  const id = url.match(/^https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];
+  if (!id) throw new Error(`not a link to a YouTube video: ${url}`);
+  return id;
+}
+
+/** Members with the same role together: [['Vocals', ['A']], ['Guitars', ['B', 'C']]]. */
+export function lineup(members) {
+  const order = ['Vocals', 'Guitars', 'Bass', 'Drums'];
+  const place = role => (order.indexOf(role) + 1) || order.length + 1;
+  const roles = new Map();
+  for (const m of members) roles.set(m.role, [...(roles.get(m.role) ?? []), m.name]);
+  return [...roles].sort(([a], [b]) => place(a) - place(b));
+}
+
+// Each check gets a value and the place of the value for the message, and returns the clean value.
+const text = (v, at) => {
+  if (typeof v !== 'string' || !v.trim()) throw new Error(`${at} is empty`);
+  return v.trim();
+};
+const optional = check => (v, at) => (v == null || v === '' ? '' : check(v, at));
+const link = (v, at) => {
+  const url = text(v, at);
+  if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) throw new Error(`${at} must be a link that starts with https://`);
+  return url;
+};
+const email = (v, at) => {
+  const address = text(v, at);
+  if (!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(address)) throw new Error(`${at} is not an email address`);
+  return address;
+};
+const date = (v, at) => {
+  const day = text(v, at);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) !== day) throw new Error(`${at} is not a date`);
+  return day;
+};
+const video = (v, at) => {
+  const url = link(v, at);
+  try { youtubeId(url); } catch (e) { throw new Error(`${at} is ${e.message}`); }
+  return url;
+};
+const service = (v, at) => {
+  if (!SERVICES[v]) throw new Error(`${at} is not a known service`);
+  return v;
+};
+const yes = v => v === true;
+const list = (check, min = 0) => (v, at) => {
+  const items = v ?? [];
+  if (!Array.isArray(items)) throw new Error(`${at} is not a list`);
+  if (items.length < min) throw new Error(`${at} is empty`);
+  return items.map((item, i) => check(item, `${at} ${i + 1}`));
+};
+const fields = checks => (v, at) => {
+  if (!v || typeof v !== 'object') throw new Error(`${at} is empty`);
+  return Object.fromEntries(Object.entries(checks).map(([name, check]) => [name, check(v[name], `${at}, ${name}`)]));
+};
+
+const links = list(fields({ service, url: link }));
+const details = list(fields({ name: text, text }));
+
+export function check(raw, folder) {
+  const picture = (v, at) => {
+    const path = normalize(text(v, at)).replaceAll('\\', '/');
+    if (!/^\/media\/.+\.(jpe?g|png|webp)$/i.test(path)) throw new Error(`${at} is not a picture (JPG, PNG or WebP) from the media folder`);
+    if (!existsSync(join(folder, path))) throw new Error(`${at}: the picture ${path} does not exist`);
+    return path.slice(1);
+  };
+  const files = {
+    shows: { shows: list(fields({ date, venue: text, city: text, tickets: optional(link) })) },
+    biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
+    single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
+    album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
+    members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
+    press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
+    contact: { email, links },
+  };
+  return Object.fromEntries(Object.entries(files).map(([name, checks]) => [name, fields(checks)(raw[name], name)]));
+}
+
+export const CONTENT_FILES = ['shows', 'biography', 'single', 'album', 'members', 'press', 'contact'];
+
+export function load(folder) {
+  const raw = {};
+  for (const name of CONTENT_FILES) {
+    try { raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8')); }
+    catch (e) { throw new Error(`content/${name}.json cannot be read: ${e.message}`); }
+  }
+  return check(raw, folder);
+}

@@ -1,0 +1,281 @@
+// The pages as HTML. `c` is the checked content. `site` has: url (address of the site, ends with /), hidden (not for
+// search engines), day (today), asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
+// { href, width, height }.
+import { SERVICES, esc, lineup, longDate, paragraphs, upcoming, youtubeId } from './content.mjs';
+
+const logo = (label, box = '0 0 735.84 466.07') =>
+  `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
+const icon = service => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${SERVICES[service]}"/></svg>`;
+const out = 'target="_blank" rel="noopener"';
+const words = text => paragraphs(text).map(p => `<p>${esc(p)}</p>`).join('\n');
+const rows = items => `<dl>${items.map(i => `<dt>${esc(i.name)}</dt><dd>${esc(i.text)}</dd>`).join('\n')}</dl>`;
+
+const named = links => links.length ? `<div class="icons named">${links.map(l =>
+  `<a href="${esc(l.url)}" ${out}>${icon(l.service)}${esc(l.service)}</a>`).join('\n')}</div>` : '';
+const social = links => links.length ? `<div class="icons">${links.map(l =>
+  `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}" title="${esc(l.service)}">${icon(l.service)}</a>`).join('\n')}</div>` : '';
+
+function image(site, file, alt, sizes, first = false) {
+  const p = site.picture(file);
+  return `<img src="${p.src}" srcset="${p.srcset}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(alt)}"${first ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+}
+
+/** The frame of every page. `root` is the start of each address: empty, or the full path for the "not found" page. */
+function page(site, { file, title, description, scripts = [], css = [], smoke = false, search = true, root = '', data }, body) {
+  const address = site.url + file.replace(/^index\.html$|\.html$/, '');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${site.hidden || !search ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${esc(address)}">`}
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MYRR">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(address)}">
+<meta property="og:image" content="${esc(site.url + site.asset('share.jpg'))}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The five members of MYRR and the logo of the band">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="${root}${site.asset('icon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${root}${site.asset('icon.png')}" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="${root}${site.asset('icon.png')}">
+<link rel="preload" href="${root}fonts/grenze-latin.woff2" as="font" type="font/woff2" crossorigin>
+${['site.css', ...css].map(f => `<link rel="stylesheet" href="${root}${site.asset(f)}">`).join('\n')}
+${scripts.map(f => `<script src="${root}${site.asset(f)}" defer></script>`).join('\n')}
+${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>` : ''}
+</head>
+<body>
+${site.sprite}
+${smoke ? '<canvas id="smoke" aria-hidden="true"></canvas>' : ''}
+${body}
+</body>
+</html>
+`;
+}
+
+const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
+
+export function home(c, site) {
+  const { single, biography, press, contact } = c;
+  const shows = upcoming(c.shows.shows, site.day);
+  const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
+  const id = youtubeId(single.video);
+  return page(site, {
+    file: 'index.html',
+    title: 'MYRR | Atmospheric / melodic death metal from Athens',
+    description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
+    scripts: ['home.js', 'smoke.js'],
+    css: ['home.css'],
+    smoke: true,
+    data: {
+      '@context': 'https://schema.org', '@type': 'MusicGroup', name: 'MYRR', url: site.url,
+      genre: biography.genre, description: paragraphs(biography.home)[0],
+      foundingLocation: { '@type': 'Place', name: biography.from },
+      image: site.url + site.asset('share.jpg'), email: contact.email,
+      member: c.members.members.map(m => ({ '@type': 'Person', name: m.name })),
+      track: { '@type': 'MusicRecording', name: single.title, url: single.video },
+      sameAs: contact.links.map(l => l.url),
+    },
+  }, `<div class="top over">
+  <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#music">Music</a>
+    ${shows.length ? '<a href="#shows" data-shows>Shows</a>' : ''}
+    <a href="#band">Band</a>
+    <a href="#contact">Contact</a>
+    <a href="epk">Press kit</a>
+  </nav>
+</div>
+<header class="first">
+  <picture>
+    <source media="(max-width: 820px)" srcset="${phone.srcset}" sizes="100vw" width="${phone.width}" height="${phone.height}">
+    <img src="${wide.src}" srcset="${wide.srcset}" sizes="100vw" width="${wide.width}" height="${wide.height}" alt="The five members of MYRR, faces half in shadow" fetchpriority="high">
+  </picture>
+  <h1>${logo('MYRR')}</h1>
+</header>
+
+<main>
+  <section class="single" id="music">
+    <div class="words">
+      <h2>${esc(single.title)}</h2>
+      ${words(single.home)}
+      ${named(single.links)}
+    </div>
+    <div class="video">
+      <a class="frame" href="${esc(single.video)}" ${out} data-video="${id}" data-title="MYRR, ${esc(single.title)}, music video" aria-label="Play the video ${esc(single.title)}">
+        ${image(site, single.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
+        <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="band" aria-labelledby="band-title">
+    <div class="five" tabindex="0" role="group" aria-label="Portraits of the members">
+      ${c.members.members.map(m => `<figure>${image(site, m.portrait, `${m.name}, portrait`, '(max-width: 820px) 64vw, 20vw')}<figcaption>${esc(m.name)} <span>${esc(m.role)}</span></figcaption></figure>`).join('\n      ')}
+    </div>
+    <div class="band-words">
+      <h2 id="band-title">The band</h2>
+      <div>${words(biography.home)}</div>
+    </div>
+  </section>
+${shows.length ? `
+  <section class="shows" id="shows" data-shows>
+    <h2>Shows</h2>
+    <ul>
+      ${shows.map(s => `<li data-date="${s.date}"><time datetime="${s.date}">${longDate(s.date)}</time><strong>${esc(s.venue)}, ${esc(s.city)}</strong>${s.tickets ? `<a class="btn" href="${esc(s.tickets)}" ${out} aria-label="Tickets for ${esc(s.venue)}, ${longDate(s.date)}">Tickets</a>` : ''}</li>`).join('\n      ')}
+    </ul>
+  </section>
+` : ''}
+  <section class="contact" id="contact">
+    ${image(site, 'design/contact.jpg', 'A hand paints a black line with a brush', '100vw')}
+    <div class="words">
+      <h2 class="quiet">Contact</h2>
+      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
+      ${social(contact.links)}
+    </div>
+  </section>
+</main>
+${footer(site,
+    `<span>Photos: ${press.photographerLink ? `<a href="${esc(press.photographerLink)}" ${out}>${esc(press.photographer)}</a>` : esc(press.photographer)}</span>`,
+    '<button id="pause" type="button" hidden>Pause smoke</button>', '<a href="privacy">Privacy</a>')}`);
+}
+
+/** A record in the press kit: the cover with the links or tracks below it, the text and the credits beside it. */
+const record = (site, { cover, alt, below, press, facts, credits, end = '' }) => `<div class="song">
+  <div>${image(site, cover, alt, '(max-width: 820px) 92vw, 360px')}${below}</div>
+  <div>
+    ${words(press)}
+    ${facts.length ? rows(facts) : ''}
+    ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
+    ${end}
+  </div>
+</div>`;
+
+export function epk(c, site) {
+  const { single, album, biography, press, contact } = c;
+  const members = c.members.members;
+  const get = (file, label) => `<a href="${site.download(file).href}" download aria-label="Download ${esc(label)}">Download</a>`;
+  const size = file => {
+    const { width, height } = site.download(file);
+    return `${width} × ${height}${height > width ? ', vertical' : ''}`;
+  };
+  const cover = record => `<li><div class="box whole">${image(site, record.cover, `Cover of ${record.title}`, '(max-width: 820px) 45vw, 310px')}</div><p>Cover of “${esc(record.title)}”<br>${get(record.cover, `the cover of ${record.title}`)}</p></li>`;
+  const logoFile = (name, colour) => `<li><div class="box ${colour === 'white' ? 'on-dark' : 'on-light'}">${logo(name)}</div><p>${name}<br>Download <a href="files/myrr-logo-${colour}.png" download aria-label="Download the ${colour} logo as PNG">PNG</a> or <a href="files/myrr-logo-${colour}.svg" download aria-label="Download the ${colour} logo as SVG">SVG</a></p></li>`;
+  return page(site, {
+    file: 'epk.html',
+    title: 'MYRR press kit | Biography, music, photos and logos',
+    description: `Press kit of MYRR, ${biography.genre.toLowerCase()} from ${biography.from}: biography, video, album, photos and logos to download, and contact.`,
+    scripts: ['epk.js'],
+    css: ['epk.css'],
+  }, `<header class="top">
+  <a href="./" aria-label="MYRR, main site">${logo()}</a>
+  <nav class="menu" aria-label="Press kit"><a href="#bio">Bio</a><a href="#music">Music</a><a href="#album">Album</a><a href="#photos">Photos</a><a href="#contact">Contact</a></nav>
+</header>
+<main class="kit">
+  <section class="intro" id="bio">
+    <div>
+      <h1>MYRR press kit</h1>
+      <div id="bio-text">${words(biography.press)}</div>
+      <button class="copy" id="copy" type="button" hidden>Copy this text</button>
+      <div class="btns"><a class="btn main" href="${esc(single.video)}" ${out}>Watch the video</a><a class="btn" href="#photos">Get photos and logos</a></div>
+    </div>
+    ${image(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}
+  </section>
+
+  <section class="two" aria-label="Quick facts">
+    ${rows([
+      { name: 'From', text: biography.from }, { name: 'Genre', text: biography.genre },
+      { name: 'For fans of', text: biography.fansOf }, { name: 'Label', text: biography.label },
+    ])}
+    ${rows(lineup(members).map(([name, people]) => ({ name, text: people.join(', ') })))}
+  </section>
+
+  <section id="music">
+    <h2>“${esc(single.title)}”</h2>
+    ${record(site, { ...single, alt: `Cover of the single ${single.title}`, below: named([{ service: 'YouTube', url: single.video }, ...single.links]) })}
+  </section>
+
+  <section id="album">
+    <h2>Debut album: “${esc(album.title)}”</h2>
+    ${record(site, {
+      ...album,
+      alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}`,
+      below: album.tracks.length ? `<ol class="tracks" aria-label="Tracks">${album.tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '',
+      end: album.privateLink ? '<p>Press and labels can hear the full album before the release: <a href="#contact">write to us</a> for a private link.</p>' : '',
+    })}
+  </section>
+
+  <section id="photos">
+    <h2>Photos and logos</h2>
+    <p>All band photos and portraits: ${esc(press.photographer)}</p>
+    <ul class="files">
+      ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div><p>${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span><br>${get(p.photo, p.name)}</p></li>`).join('\n      ')}
+    </ul>
+    <ul class="files faces">
+      ${members.map(m => `<li>${image(site, m.portrait, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
+    </ul>
+    <ul class="files">
+      ${cover(single)}
+      ${cover(album)}
+      ${logoFile('White logo', 'white')}
+      ${logoFile('Black logo', 'black')}
+    </ul>
+    <div class="btns"><a class="btn main" href="files/myrr-press-kit.zip" download>Download everything (ZIP, ${site.zipSize})</a></div>
+  </section>
+
+  <section class="two">
+    ${press.articles.length ? `<div>
+      <h2>Press</h2>
+      ${press.articles.map(a => `<p><a href="${esc(a.url)}" ${out}>${esc(a.title)}</a>${a.note ? `<br><span class="quiet">${esc(a.note)}</span>` : ''}</p>`).join('\n')}
+    </div>` : ''}
+    <div id="contact">
+      <h2>Contact</h2>
+      <p>Press, shows and labels:</p>
+      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
+      ${social(contact.links)}
+    </div>
+  </section>
+</main>
+${footer(site, '<a href="./">Main site</a>', '<a href="privacy">Privacy</a>')}`);
+}
+
+const plain = (root, body) => `<header class="top"><a href="${root || './'}" aria-label="MYRR, main site">${logo()}</a></header>
+<main class="kit text">
+${body}
+</main>`;
+
+export function privacy(c, site) {
+  const mail = `<a href="mailto:${esc(c.contact.email)}">${esc(c.contact.email)}</a>`;
+  return page(site, {
+    file: 'privacy.html', title: 'Privacy | MYRR', css: ['epk.css'],
+    description: 'What data the site of MYRR uses: no cookies, no visitor statistics, and YouTube only after a click.',
+  }, `${plain('', `<h1>Privacy</h1>
+<p>This site sets no cookies and collects no visitor statistics. The band MYRR, from Athens in Greece, runs it.</p>
+<h2>When you open a page</h2>
+<p>GitHub Pages delivers the site. GitHub receives your IP address and stores it for security. The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" ${out}>privacy statement of GitHub</a> explains this.</p>
+<h2>When you play the video</h2>
+<p>The video comes from YouTube, a service of Google. Nothing loads from YouTube before you press play. After that, Google receives your IP address and can store data in your browser. The <a href="https://policies.google.com/privacy" ${out}>privacy policy of Google</a> explains this.</p>
+<h2>When you follow a link</h2>
+<p>Links to Spotify, Instagram and other services open their own sites, with their own rules.</p>
+<h2>When you write to us</h2>
+<p>We use your address and your message only to answer you. Our mailbox is at Gmail, a service of Google.</p>
+<h2>Your rights</h2>
+<p>You can ask what we know about you, and ask us to correct or delete it: ${mail}. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>`)}
+${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>')}`);
+}
+
+export function notFound(c, site) {
+  const root = new URL(site.url).pathname;
+  return page(site, {
+    file: '404.html', title: 'Page not found | MYRR', css: ['epk.css'], search: false, root,
+    description: 'This page does not exist.',
+  }, plain(root, `<h1>This page does not exist</h1>
+<p>Go to the <a href="${root}">main site</a> or to the <a href="${root}epk">press kit</a>.</p>`));
+}

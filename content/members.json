@@ -1,0 +1,34 @@
+{
+  "members": [
+    {
+      "name": "Nick Gkogkomitros",
+      "role": "Bass",
+      "portrait": "/media/portrait-nick-gkogkomitros.jpg",
+      "photo": "/media/myrr-nick-gkogkomitros.jpg"
+    },
+    {
+      "name": "Chris Savvakis",
+      "role": "Guitars",
+      "portrait": "/media/portrait-chris-savvakis.jpg",
+      "photo": "/media/myrr-chris-savvakis.jpg"
+    },
+    {
+      "name": "Kostas Mexis",
+      "role": "Vocals",
+      "portrait": "/media/portrait-kostas-mexis.jpg",
+      "photo": "/media/myrr-kostas-mexis.jpg"
+    },
+    {
+      "name": "Jason Ioakeim",
+      "role": "Guitars",
+      "portrait": "/media/portrait-jason-ioakeim.jpg",
+      "photo": "/media/myrr-jason-ioakeim.jpg"
+    },
+    {
+      "name": "Anastasis Katsos",
+      "role": "Drums",
+      "portrait": "/media/portrait-anastasis-katsos.jpg",
+      "photo": "/media/myrr-anastasis-katsos.jpg"
+    }
+  ]
+}

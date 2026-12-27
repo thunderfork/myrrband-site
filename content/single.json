@@ -1,0 +1,28 @@
+{
+  "title": "For a Ghost",
+  "video": "https://youtu.be/OiCN-Anp9f8",
+  "videoPicture": "/media/for-a-ghost-video.jpg",
+  "cover": "/media/myrr-for-a-ghost-cover.jpg",
+  "home": "Our debut single is about generational trauma. The Ghost is fear, doubt and depression, and what follows is helplessness.",
+  "press": "The song and the video dive into generational trauma. The Ghost is fear, doubt and depression, resulting in helplessness and emotional inertia.",
+  "links": [
+    { "service": "Spotify", "url": "https://open.spotify.com/track/5cFDrNKfCQplNhe3Mz88WY" },
+    { "service": "Apple Music", "url": "https://music.apple.com/us/song/for-a-ghost/6830826426" },
+    { "service": "Bandcamp", "url": "https://myrrband.bandcamp.com/" },
+    { "service": "Deezer", "url": "https://www.deezer.com/track/4391403601" },
+    { "service": "Tidal", "url": "https://tidal.com/track/576003681" }
+  ],
+  "facts": [
+    { "name": "Released", "text": "10 December 2026" },
+    { "name": "Length", "text": "5:40" },
+    { "name": "Music and lyrics", "text": "Kostas Mexis" }
+  ],
+  "credits": [
+    { "name": "Recording", "text": "Produced, recorded and mixed by Kostas Mexis" },
+    { "name": "Mastering", "text": "George Nerantzis" },
+    { "name": "Video", "text": "Bob Katsionis and Alexander Haritakis (Progressive Vision Group), filmed at Studio Kukos, Athens" },
+    { "name": "Cast", "text": "Christina Tsakiris (the Ghost), A. Dyonisopoulou (painting girl, young), Georgia Romanou (painting girl, adult)" },
+    { "name": "Paintings", "text": "Georgia Romanou" },
+    { "name": "Makeup", "text": "Elizabeth Petrou" }
+  ]
+}

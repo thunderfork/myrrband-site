@@ -1,0 +1,76 @@
+/* Slow smoke behind the page. It shows where the page has no photo */
+#smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
+
+/* The header is clear over the photo, and black with the small logo after that */
+.top { margin-bottom: -64px; }
+.top .logo { transition: opacity .3s; }
+.top.over { background: #0000; }
+.top.over > a { visibility: hidden; }
+
+/* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 55% of the
+   screen height, and the logo (36% of the height) stays below them at every window shape */
+.first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 44px); position: relative; height: var(--h); overflow: hidden; }
+.first picture { position: absolute; inset: 0; animation: out-of-the-dark 1s ease-out both; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
+.first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .55 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
+.first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
+.first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); }
+@keyframes out-of-the-dark { from { opacity: 0; } }
+
+/* The single: the video and the words side by side in 1 screen, on the smoke */
+.single h2 { margin-bottom: 22px; }
+@media (min-width: 821px) {
+  /* The menu link stops lower than for the other sections, so that no part of the large logo is visible above */
+  .single { scroll-margin-top: 20px; min-height: min(100svh - 20px, 62vw + 44px); padding: 84px var(--pad) 40px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(28px, 3.6vw, 64px); align-items: center; }
+  .single .words { order: 1; }
+  .single h2 { font-size: clamp(44px, 5.2vw, 92px); }
+}
+
+/* The video: a picture first. YouTube loads only after the click */
+.video .frame { position: relative; display: block; width: 100%; aspect-ratio: 16/9; background: var(--soot); cursor: pointer; overflow: hidden; }
+.video iframe, .video .frame img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.video .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: clamp(68px, 8vw, 104px); aspect-ratio: 1; border-radius: 50%; background: var(--blood); display: grid; place-items: center; transition: scale .2s; }
+.video .play svg { width: 36%; margin-left: 8%; fill: var(--on-blood); }
+.video .frame:hover .play { scale: 1.08; background: var(--blood-light); }
+
+/* The band: the portraits in the order of the band photo, the circles in 1 row */
+.five { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: clamp(72px, 9vw, 140px); }
+.five figure { margin: 0; text-align: center; }
+.five figcaption { padding: 0 8px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; line-height: 1.15; }
+.five figcaption span { display: block; margin-top: 4px; font-weight: 400; color: var(--ash); }
+.five img { aspect-ratio: 2/3; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 62%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 62%, #0000); }
+.band-words { padding: clamp(36px, 5vw, 80px) var(--pad) clamp(64px, 9vw, 140px); display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px clamp(32px, 7vw, 120px); }
+.band-words div { align-self: end; }
+
+.shows { padding: 0 var(--pad) clamp(64px, 9vw, 140px); }
+.shows h2 { margin-bottom: 26px; }
+.shows li { display: grid; grid-template-columns: 9em 1fr auto; gap: 6px 28px; align-items: center; min-height: 77px; padding: 12px 0; font-size: 26px; }
+
+/* Contact on the artwork of the single: the words are in the dark part, above the hand */
+.contact { position: relative; }
+.contact > img { aspect-ratio: 2/1; object-fit: cover; object-position: 50% 78%; min-height: 560px; -webkit-mask-image: linear-gradient(#0000, #000 14%, #000 74%, #0000); mask-image: linear-gradient(#0000, #000 14%, #000 74%, #0000); }
+.contact .words { position: absolute; top: clamp(80px, 9vw, 170px); left: 40%; right: var(--pad); }
+.contact h2 { font-size: 26px; margin-bottom: 8px; }
+.mail { font-size: clamp(32px, 4.6vw, 68px); }
+
+@media (max-width: 820px) {
+  .first { height: auto; }
+  .first picture { position: relative; display: block; }
+  .first picture img { position: static; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 45%; -webkit-mask-image: none; mask-image: none; }
+  .first picture::after { background: linear-gradient(#0009, #0000 18%, #0000 62%, #000); }
+  .first h1 { position: relative; left: 0; bottom: 0; translate: none; width: 82vw; margin: -24vw auto 0; }
+  .single { margin-top: 40px; display: flex; flex-direction: column; }
+  .single .words { display: contents; }
+  .single .words > * { margin-inline: var(--pad); }
+  .single .icons.named { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0; }
+  .single h2 { margin-top: 8px; }
+  .video { width: 100%; margin: 0 0 26px; }
+  .single .words > :not(h2) { order: 1; }
+  .five { grid-auto-columns: 64vw; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .five figure { scroll-snap-align: center; }
+  .band-words { grid-template-columns: minmax(0, 1fr); }
+  .shows li { grid-template-columns: 1fr auto; }
+  .shows li time { grid-column: 1 / -1; }
+  .contact > img { aspect-ratio: 4/3; min-height: 0; object-position: 42% 50%; }
+  .contact .words { position: static; padding: 0 var(--pad); }
+}
+@media (prefers-reduced-motion: reduce) { .first picture { animation: none; } }

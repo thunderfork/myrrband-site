@@ -1,10 +1,202 @@
+media:
+  input: media
+  output: /media
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+settings:
+  config: false
+
 content:
-  - name: test
-    label: Test page
+  - name: shows
+    label: Shows
     type: file
-    path: content/test.json
+    path: content/shows.json
+    operations: { delete: false }
     fields:
-      - name: message
-        label: Message
+      - name: shows
+        label: Shows
+        description: The order does not matter. A show goes away by itself on the day after it. Without shows, the section is hidden.
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{date}, {venue}" }
+        fields:
+          - { name: date, label: Date, type: date, required: true }
+          - { name: venue, label: Venue or festival, type: string, required: true }
+          - { name: city, label: City, type: string, required: true, description: "For a show outside Greece, also the country" }
+          - name: tickets
+            label: Link for tickets
+            description: Leave it empty when there is no link
+            type: string
+            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+
+  - name: biography
+    label: Biography
+    type: file
+    path: content/biography.json
+    operations: { delete: false }
+    fields:
+      - { name: home, label: Text on the home page, type: text, required: true, description: An empty line starts a new paragraph }
+      - { name: press, label: Text in the press kit, type: text, required: true, description: An empty line starts a new paragraph }
+      - { name: from, label: From, type: string, required: true }
+      - { name: genre, label: Genre, type: string, required: true }
+      - { name: fansOf, label: For fans of, type: string, required: true }
+      - { name: label, label: Record label, type: string, required: true }
+
+  - name: single
+    label: Single
+    type: file
+    path: content/single.json
+    operations: { delete: false }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: video
+        label: Link to the video on YouTube
         type: string
         required: true
+        pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+      - { name: videoPicture, label: Picture of the video, type: image, required: true, description: "Horizontal (16:9), 1280 pixels wide or more" }
+      - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
+      - { name: home, label: Text on the home page, type: text, required: true }
+      - { name: press, label: Text in the press kit, type: text, required: true }
+      - name: links
+        label: Links to the song
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{service}" }
+        fields:
+          - name: service
+            label: Service
+            type: select
+            required: true
+            options:
+              values: [Spotify, Apple Music, Bandcamp, Deezer, Tidal]
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+      - name: facts
+        label: Facts
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: string, required: true }
+      - name: credits
+        label: Full credits
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+
+  - name: album
+    label: Album (only in the press kit)
+    type: file
+    path: content/album.json
+    operations: { delete: false }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
+      - { name: coverDescription, label: What the cover shows, type: string, description: "For people who cannot see the picture" }
+      - { name: press, label: Text, type: text, required: true }
+      - { name: tracks, label: Tracks, type: string, list: true }
+      - name: facts
+        label: Facts
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: string, required: true }
+      - name: credits
+        label: Full credits
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+      - { name: privateLink, label: Offer a private link to the press, type: boolean, description: Turn this off after the release }
+
+  - name: members
+    label: Members
+    type: file
+    path: content/members.json
+    operations: { delete: false }
+    fields:
+      - name: members
+        label: Members
+        description: In the order of the band photo, from left to right
+        type: object
+        list:
+          min: 1
+          collapsible: { collapsed: true, summary: "{name}, {role}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: role, label: Role, type: string, required: true, description: "For example Vocals, Guitars, Bass or Drums" }
+          - { name: portrait, label: Portrait on the site, type: image, required: true, description: "Vertical (2:3), with the red circle at the same place as in the other portraits" }
+          - { name: photo, label: Photo to download, type: image, required: true, description: The large photo for the press }
+
+  - name: press
+    label: Press
+    type: file
+    path: content/press.json
+    operations: { delete: false }
+    fields:
+      - { name: photographer, label: Photographer, type: string, required: true }
+      - name: photographerLink
+        label: Link to the photographer
+        type: string
+        pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+      - name: photos
+        label: Band photos
+        type: object
+        list:
+          min: 1
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: photo, label: Photo, type: image, required: true, description: The large photo for the press }
+          - { name: name, label: Name, type: string, required: true }
+          - { name: description, label: What the photo shows, type: string, required: true, description: "For people who cannot see the picture" }
+      - name: articles
+        label: Articles about the band
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{title}" }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+          - { name: note, label: Date and language, type: string }
+
+  - name: contact
+    label: Contact
+    type: file
+    path: content/contact.json
+    operations: { delete: false }
+    fields:
+      - { name: email, label: Email address, type: string, required: true }
+      - name: links
+        label: Social networks
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{service}" }
+        fields:
+          - name: service
+            label: Service
+            type: select
+            required: true
+            options:
+              values: [Instagram, Facebook, YouTube, TikTok]
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
