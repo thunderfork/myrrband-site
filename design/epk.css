@@ -30,7 +30,7 @@ details + p { margin-top: 18px; }
 .files .box img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .files .box .logo { width: 62%; }
 .files .box.whole img { object-fit: contain; background: var(--soot); }
-.faces img { aspect-ratio: 2/3; object-fit: cover; }
+.faces img { aspect-ratio: 1; object-fit: cover; }
 .on-light { background: var(--bone); color: #000; }
 .on-dark { background: var(--soot); color: #fff; }
 .files p { margin-top: 10px; line-height: 1.3; }

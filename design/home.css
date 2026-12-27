@@ -37,7 +37,7 @@
 .five figure { margin: 0; text-align: center; }
 .five figcaption { padding: 0 8px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; line-height: 1.15; }
 .five figcaption span { display: block; margin-top: 4px; font-weight: 400; color: var(--ash); }
-.five img { aspect-ratio: 2/3; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 62%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 62%, #0000); }
+.five img { width: calc(100% + 1px); max-width: none; margin-left: -1px; aspect-ratio: 1; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 10%, #000 70%, #0000); mask-image: linear-gradient(#0000, #000 10%, #000 70%, #0000); }
 .band-words { padding: clamp(36px, 5vw, 80px) var(--pad) clamp(64px, 9vw, 140px); display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px clamp(32px, 7vw, 120px); }
 .band-words div { align-self: end; }
 
@@ -65,7 +65,7 @@
   .single h2 { margin-top: 8px; }
   .video { width: 100%; margin: 0 0 26px; }
   .single .words > :not(h2) { order: 1; }
-  .five { grid-auto-columns: 64vw; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .five { grid-auto-columns: 76vw; overflow-x: auto; scroll-snap-type: x mandatory; }
   /* The space below the names stops a vertical scroll bar: the letters reach a little below their line */
   .five figure { scroll-snap-align: center; padding-bottom: 6px; }
   .band-words { grid-template-columns: minmax(0, 1fr); }

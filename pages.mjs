@@ -118,7 +118,7 @@ export function home(c, site) {
 
   <section id="band" aria-labelledby="band-title">
     <div class="five" tabindex="0" role="group" aria-label="Portraits of the members">
-      ${c.members.members.map(m => `<figure>${image(site, m.portrait, `${m.name}, portrait`, '(max-width: 820px) 64vw, 20vw')}<figcaption>${esc(m.name)} <span>${esc(m.role)}</span></figcaption></figure>`).join('\n      ')}
+      ${c.members.members.map(m => `<figure>${image(site, m.portrait, `${m.name}, portrait`, '(max-width: 820px) 76vw, 20vw')}<figcaption>${esc(m.name)} <span>${esc(m.role)}</span></figcaption></figure>`).join('\n      ')}
     </div>
     <div class="band-words">
       <h2 id="band-title">The band</h2>
