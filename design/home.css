@@ -66,7 +66,8 @@
   .video { width: 100%; margin: 0 0 26px; }
   .single .words > :not(h2) { order: 1; }
   .five { grid-auto-columns: 64vw; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .five figure { scroll-snap-align: center; }
+  /* The space below the names stops a vertical scroll bar: the letters reach a little below their line */
+  .five figure { scroll-snap-align: center; padding-bottom: 6px; }
   .band-words { grid-template-columns: minmax(0, 1fr); }
   .shows li { grid-template-columns: 1fr auto; }
   .shows li time { grid-column: 1 / -1; }
