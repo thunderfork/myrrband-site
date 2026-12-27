@@ -27,7 +27,7 @@
       float s = cloud(p + 2.4 * bend + vec2(t * .6, -t * 1.6));
       s = smoothstep(.38, .85, s) * (.35 + bend.x);
       s /= 1. + s; // never so bright that text on it is hard to read
-      gl_FragColor = vec4(vec3(.50, .47, .455) * s + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
+      gl_FragColor = vec4(vec3(.27, .254, .246) * s + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
