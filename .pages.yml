@@ -1,0 +1,10 @@
+content:
+  - name: test
+    label: Test page
+    type: file
+    path: content/test.json
+    fields:
+      - name: message
+        label: Message
+        type: string
+        required: true
