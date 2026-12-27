@@ -76,7 +76,7 @@ export function home(c, site) {
     smoke: true,
     data: {
       '@context': 'https://schema.org', '@type': 'MusicGroup', name: 'MYRR', url: site.url,
-      genre: biography.genre, description: paragraphs(biography.home)[0],
+      genre: biography.genre, description: paragraphs(biography.press)[0],
       foundingLocation: { '@type': 'Place', name: biography.from },
       image: site.url + site.asset('share.jpg'), email: contact.email,
       member: c.members.members.map(m => ({ '@type': 'Person', name: m.name })),
