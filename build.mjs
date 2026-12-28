@@ -34,7 +34,7 @@ const { c, raw, problems } = await load(HERE, async () => (await last())?.conten
 
 const key = process.env.BANDSINTOWN_KEY;
 if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
-let shows = [];
+let shows = [], waiting = ''; // waiting: Bandsintown did not answer. The band cannot correct this, so it is not in the problems
 if (key) {
   try {
     const answer = await loadShows(key);
@@ -44,7 +44,7 @@ if (key) {
     const old = (await last())?.shows;
     if (!old) throw e;
     shows = checkShows(old, 'shows');
-    problems.push(`${e.message}. The shows are from the last update`);
+    waiting = `${e.message}. The shows are from the last update`;
   }
 }
 
@@ -115,7 +115,7 @@ const symbols = readdirSync(join(HERE, 'design/icons')).map(f =>
 
 const known = (map, file) => map.get(file) ?? (() => { throw new Error(`no picture was made for ${file}`); })();
 const site = {
-  url, hidden, shows, problems, day: today(),
+  url, hidden, shows, problems, waiting, day: today(),
   time: new Date().toLocaleString('en-GB', { timeZone: 'Europe/Athens', dateStyle: 'long', timeStyle: 'short' }),
   asset: file => assets[file],
   picture: file => known(pictures, file),
@@ -133,8 +133,9 @@ const good = JSON.stringify({ content: raw, shows });
 if (key && good.includes(key)) throw new Error('last-good.json contains the key of Bandsintown');
 write('last-good.json', good);
 // For the workflow: after the publishing, a run with problems fails, so that GitHub sends an email
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `problems=${problems.join(' | ').replace(/\s+/g, ' ')}\n`);
-for (const p of problems) console.log(`Problem: ${p}`);
+const report = [...problems, waiting].filter(Boolean);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `problems=${report.join(' | ').replace(/\s+/g, ' ')}\n`);
+for (const p of report) console.log(`Problem: ${p}`);
 if (!hidden) {
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${url}sitemap.xml\n`);
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${

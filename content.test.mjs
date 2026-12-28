@@ -121,7 +121,10 @@ test('the status page shows the problems', () => {
   const html = status(c, { ...site, hidden: false, problems: ['Contact, <b> is empty'] });
   assert.match(html, /<li>Contact, &lt;b&gt; is empty<\/li>/);
   assert.match(html, /noindex/);
-  assert.doesNotMatch(html, /There are no problems/);
+  assert.doesNotMatch(html, /There are no problems|Bandsintown did not answer/);
+  const waiting = status(c, { ...site, waiting: 'Bandsintown: answer 503' }); // nothing that the band can correct
+  assert.match(waiting, /Bandsintown did not answer/);
+  assert.doesNotMatch(waiting, /There are no problems|Correct the mistake/);
 });
 
 test('the press kit gives the terms for the photos', () => {

@@ -1,5 +1,5 @@
 // The pages as HTML. `c` is the checked content. `site` has: url (address of the site, ends with /), hidden (not for
-// search engines), day (today), shows, problems and time (for the status page), asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
+// search engines), day (today), shows, problems, waiting and time (for the status page), asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
 import { SERVICES, esc, lineup, longDate, paragraphs, upcoming, youtubeId } from './content.mjs';
@@ -316,7 +316,10 @@ export function status(c, site) {
 <p>Last update: ${esc(site.time)}, Athens time.</p>
 ${site.problems.length ? `<h2>Not online yet</h2>
 <p>These parts have a mistake. The site shows their last correct version. Correct the mistake, and the change goes online.</p>
-<ul class="problems">${site.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<p>There are no problems. All changes up to this time are online.</p>'}
+<ul class="problems">${site.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+${site.waiting ? `<h2>The shows are not new</h2>
+<p>Bandsintown did not answer. The site has the shows from an earlier update, and it tries again each night. You do not need to correct anything. If this message is still here after 3 days, tell the person who takes care of the site.</p>` : ''}
+${site.problems.length || site.waiting ? '' : '<p>There are no problems. All changes up to this time are online.</p>'}
 <h2>How to change the site</h2>
 <ol class="steps">
 <li>Open <a href="https://app.pagescms.org" ${out}>Pages CMS</a> and sign in with the email address that got the invitation.</li>
