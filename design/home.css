@@ -6,19 +6,17 @@
 .wall canvas { position: absolute; inset: 0; height: 100%; }
 #smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
-/* The header is clear at the very top of the page, and black after the first movement down. The small logo is not visible at the
-   very top: the large logo is there */
+/* The header is clear at the very top of the page, and black after the first movement down. */
 .top { margin-bottom: -64px; }
 .top.over { background: #0000; }
-.top.over:not(:has(.menu:popover-open)) > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
-/* On a computer the links are in the middle, in 2 groups. With the first movement down the groups move apart, and the small logo
-   appears between them */
+/* On a computer the links are in the middle, in 2 groups. While the large logo leaves the screen, the groups move apart and the small
+   logo appears between them: --open goes from 0 to 1 with the page (home.js). The logo waits until it has enough space */
 @media (min-width: 821px) {
-  .top { --space: clamp(18px, 2.6vw, 40px); }
-  .top > :first-child { position: absolute; left: 50%; translate: -50%; transition: opacity .5s .2s, scale .7s; }
-  .top.over > :first-child { scale: .7; transition: opacity .2s, scale .7s; }
-  .menu { flex: 1; flex-wrap: nowrap; gap: calc(78px + 2 * var(--space)); transition: gap .7s cubic-bezier(.3, 0, .1, 1); }
-  .top.over:not(:has(> :first-child:focus-visible)) .menu { gap: var(--space); }
+  .top { --open: 1; --space: clamp(18px, 2.6vw, 40px); }
+  .top:has(> :first-child:focus-visible) { --open: 1 !important; }
+  .top > :first-child { position: absolute; left: 50%; translate: -50%; scale: calc(.7 + .3 * var(--open)); opacity: calc((var(--open) - .35) / .65); }
+  .top.closed > :first-child:not(:focus-visible) { pointer-events: none; }
+  .menu { flex: 1; flex-wrap: nowrap; gap: calc(var(--space) + var(--open) * (78px + var(--space))); }
   .menu span { flex: 1 1 0; display: flex; gap: var(--space); white-space: nowrap; }
   .menu span:first-child { justify-content: end; }
 }
@@ -162,8 +160,10 @@
 /* Contact: a heading like the other sections, without a line above it. The words are above the hand of the artwork behind the page */
 .contact { min-height: min(80svh, 760px); padding: 0 var(--pad) 40px; }
 .contact h2 { margin-bottom: 26px; }
-/* The address is exactly in the middle: its copy button takes no space */
+/* On a computer the section and the footer (92px) fill the screen, and the words are in the middle between the header (64px) and the
+   footer. The address is exactly in the middle: its copy button takes no space */
 @media (min-width: 821px) {
+  .contact { scroll-margin-top: 0; min-height: calc(100svh - 92px); padding-block: 64px 0; display: grid; align-content: center; }
   .contact .words { display: flex; flex-direction: column; align-items: center; }
   .mail { position: relative; font-size: clamp(28px, 2.4vw, 40px); font-weight: 400; }
   .mail .tool { position: absolute; left: calc(100% + 8px); }
@@ -182,6 +182,7 @@
   /* At the very top of the page only the burger button is visible: the large logo is there. With the first movement down, the black
      background and the small logo fade in together. The open menu shows both at once */
   .top, .top > :first-child { transition: background .8s, opacity .8s; }
+  .top.over:not(:has(.menu:popover-open)) > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
   .menu span { display: contents; }
   .top:has(.menu:popover-open), .top:has(.menu:popover-open) > :first-child { transition: none; }
   .menu:popover-open { bottom: 56px; } /* above the bar */
@@ -221,4 +222,4 @@
   .contact { min-height: 66svh; }
   .mail { font-size: clamp(24px, 7.8vw, 38px); } /* the address and its copy button in 1 row */
 }
-@media (prefers-reduced-motion: reduce) { .top > :first-child, .menu { transition: none !important; } .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
