@@ -1,5 +1,5 @@
 // The pages as HTML. `c` is the checked content. `site` has: url (address of the site, ends with /), hidden (not for
-// search engines), day (today), asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
+// search engines), day (today), shows, asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
 // { href, width, height }.
 import { SERVICES, esc, lineup, longDate, paragraphs, upcoming, youtubeId } from './content.mjs';
 
@@ -65,7 +65,7 @@ const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYR
 
 export function home(c, site) {
   const { single, biography, press, contact } = c;
-  const shows = upcoming(c.shows.shows, site.day);
+  const shows = upcoming(site.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
   const id = youtubeId(single.video);
   const everywhere = [...contact.links, ...contact.streaming];

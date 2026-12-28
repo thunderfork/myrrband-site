@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { dirname } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, esc, lineup, longDate, paragraphs, today, upcoming, youtubeId } from './content.mjs';
+import { CONTENT_FILES, check, checkShows, esc, lineup, longDate, paragraphs, today, upcoming, youtubeId } from './content.mjs';
 import { epk, home, notFound, privacy } from './pages.mjs';
+import { loadShows, toShows } from './shows.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VIDEO = 'https://youtu.be/abcdefghijk';
 const PICTURE = '/media/myrr-band-photo-1.jpg';
 
 const example = () => ({
-  shows: { shows: [] },
   biography: { home: 'Home text.', press: 'Press text.\n\nSecond part.', from: 'Athens, Greece', genre: 'Metal', fansOf: 'Band A', label: 'Independent' },
   single: { title: 'Song', video: VIDEO, videoPicture: PICTURE, cover: PICTURE, home: 'About.', press: 'About.', links: [{ service: 'Spotify', url: 'https://example.com/song' }], facts: [], credits: [] },
   album: { title: 'Secret Album', cover: PICTURE, press: 'Album text.', tracks: ['Track one'], facts: [], credits: [], privateLink: true },
@@ -19,7 +19,7 @@ const example = () => ({
   contact: { email: 'band@example.com', links: [], streaming: [{ service: 'Spotify', url: 'https://example.com/band' }] },
 });
 const site = {
-  url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '',
+  url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '', shows: [],
   asset: f => f, picture: () => ({ src: 'a.webp', srcset: 'a.webp 1w', width: 3, height: 2 }),
   download: () => ({ href: 'files/a.jpg', width: 3, height: 2 }),
 };
@@ -55,8 +55,8 @@ test('a mistake in the editor stops the build with the place of the mistake', ()
   fails(r => { r.single.title = ' '; }, /single, title is empty/);
   fails(r => { delete r.contact.email; }, /contact, email is empty/);
   fails(r => { r.contact.email = 'band'; }, /not an email address/);
-  fails(r => { r.shows.shows = [show('2027-02-30')]; }, /shows, shows 1, date is not a date/);
-  fails(r => { r.shows.shows = [show('2027-03-12', { tickets: 'www.example.com' })]; }, /tickets must be a link/);
+  assert.throws(() => checkShows([show('2027-02-30')], 'shows'), /shows 1, date is not a date/);
+  assert.throws(() => checkShows([show('2027-03-12', { tickets: 'www.example.com' })], 'shows'), /tickets must be a link/);
   fails(r => { r.single.links[0].url = 'javascript:alert(1)'; }, /must be a link/);
   fails(r => { r.single.links[0].service = 'Other'; }, /not a known service/);
   fails(r => { r.single.video = 'https://example.com/v'; }, /video is not a link to a YouTube video/);
@@ -66,13 +66,15 @@ test('a mistake in the editor stops the build with the place of the mistake', ()
 });
 
 test('empty optional fields are fine in every form', () => {
-  for (const empty of [undefined, null, ''])
-    assert.equal(check(changed(r => { r.shows.shows = [show('2027-03-12', { tickets: empty })]; r.press.photographerLink = empty; }), HERE).shows.shows[0].tickets, '');
-  for (const empty of [undefined, null]) assert.deepEqual(check(changed(r => { r.shows.shows = empty; }), HERE).shows.shows, []);
+  for (const empty of [undefined, null, '']) {
+    assert.equal(check(changed(r => { r.press.photographerLink = empty; }), HERE).press.photographerLink, '');
+    assert.equal(checkShows([show('2027-03-12', { tickets: empty })], 'shows')[0].tickets, '');
+  }
+  for (const empty of [undefined, null]) assert.deepEqual(check(changed(r => { r.contact.links = empty; }), HERE).contact.links, []);
 });
 
 test('the shows section is there only with a show from today on', () => {
-  const page = shows => home(check(changed(r => { r.shows.shows = shows; }), HERE), site);
+  const page = shows => home(check(example(), HERE), { ...site, shows });
   assert.ok(!page([]).includes('Shows'));
   assert.ok(!page([show('2027-03-11')]).includes('Shows'));
   const html = page([show('2027-03-12', { venue: 'A <b> venue', tickets: 'https://example.com/t' }), show('2027-04-01')]);
@@ -80,6 +82,32 @@ test('the shows section is there only with a show from today on', () => {
   assert.match(html, /12 March 2027/);
   assert.match(html, /A &lt;b&gt; venue/);
   assert.equal(html.match(/>Tickets</g).length, 1);
+});
+
+// The form of an event: the description of the Bandsintown service, version 3.0.0
+const event = more => ({
+  id: '1', datetime: '2027-03-12T21:00:00', lineup: ['MYRR'], url: 'https://www.bandsintown.com/e/1?app_id=SECRET',
+  venue: { name: 'Venue', city: 'Athens', region: '', country: 'Greece' },
+  offers: [{ type: 'Tickets', status: 'available', url: 'http://www.bandsintown.com/t/1?app_id=SECRET&came_from=267' }], ...more,
+});
+
+test('Bandsintown: a show in the form of the site, without the key', () => {
+  assert.deepEqual(toShows([event()]), [{ date: '2027-03-12', venue: 'Venue', city: 'Athens', tickets: 'https://www.bandsintown.com/t/1?came_from=267' }]);
+  assert.equal(toShows([event({ venue: { name: 'Club', city: 'Sofia', country: 'Bulgaria' } })])[0].city, 'Sofia, Bulgaria');
+  assert.equal(toShows([event({ offers: [] })])[0].tickets, '');
+  assert.equal(toShows([event({ offers: [{ type: 'Tickets', status: 'sold out', url: 'https://example.com' }] })])[0].tickets, '');
+  assert.deepEqual(toShows([]), []);
+  assert.throws(() => toShows({ errors: [] }), /did not send a list/);
+  assert.throws(() => toShows([event({ datetime: '' })]), /date is empty/);
+});
+
+test('Bandsintown: tries again, then stops without the key in the message', async () => {
+  const answers = [() => { throw new Error('no connection'); }, () => ({ ok: false, status: 503 }), () => ({ ok: true, json: () => [event()] })];
+  let calls = 0;
+  assert.equal((await loadShows('SECRET', { pause: 1, get: async () => answers[calls++]() })).length, 1);
+  assert.equal(calls, 3);
+  await assert.rejects(loadShows('SECRET', { pause: 1, tries: 2, get: async () => ({ ok: false, status: 403 }) }),
+    e => /answer 403/.test(e.message) && !e.message.includes('SECRET'));
 });
 
 test('the album is only in the press kit', () => {

@@ -8,28 +8,6 @@ settings:
   config: false
 
 content:
-  - name: shows
-    label: Shows
-    type: file
-    path: content/shows.json
-    operations: { delete: false }
-    fields:
-      - name: shows
-        label: Shows
-        description: The order does not matter. A show goes away by itself on the day after it. Without shows, the section is hidden.
-        type: object
-        list:
-          collapsible: { collapsed: true, summary: "{date}, {venue}" }
-        fields:
-          - { name: date, label: Date, type: date, required: true }
-          - { name: venue, label: Venue or festival, type: string, required: true }
-          - { name: city, label: City, type: string, required: true, description: "For a show outside Greece, also the country" }
-          - name: tickets
-            label: Link for tickets
-            description: Leave it empty when there is no link
-            type: string
-            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
-
   - name: biography
     label: Biography
     type: file

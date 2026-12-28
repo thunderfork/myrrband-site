@@ -83,6 +83,7 @@ const fields = checks => (v, at) => {
 
 const links = list(fields({ service, url: link }));
 const details = list(fields({ name: text, text }));
+export const checkShows = list(fields({ date, venue: text, city: text, tickets: optional(link) }));
 
 export function check(raw, folder) {
   const picture = (v, at) => {
@@ -92,7 +93,6 @@ export function check(raw, folder) {
     return path.slice(1);
   };
   const files = {
-    shows: { shows: list(fields({ date, venue: text, city: text, tickets: optional(link) })) },
     biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
     single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
     album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
@@ -103,7 +103,7 @@ export function check(raw, folder) {
   return Object.fromEntries(Object.entries(files).map(([name, checks]) => [name, fields(checks)(raw[name], name)]));
 }
 
-export const CONTENT_FILES = ['shows', 'biography', 'single', 'album', 'members', 'press', 'contact'];
+export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact'];
 
 export function load(folder) {
   const raw = {};

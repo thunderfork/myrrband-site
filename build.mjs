@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
 import { load, today } from './content.mjs';
+import { loadShows } from './shows.mjs';
 import { epk, home, notFound, privacy } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,9 @@ const write = (file, data) => writeFileSync(join(DIST, file), data);
 const mark = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
 const c = load(HERE);
+const key = process.env.BANDSINTOWN_KEY;
+if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
+const shows = key ? await loadShows(key) : [];
 const url = (process.env.SITE_URL || 'http://localhost:8080/').replace(/^http:\/\/(?!localhost)/, 'https://').replace(/\/*$/, '/');
 const hidden = !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname);
 
@@ -78,7 +82,7 @@ const symbols = readdirSync(join(HERE, 'design/icons')).map(f =>
 
 const known = (map, file) => map.get(file) ?? (() => { throw new Error(`no picture was made for ${file}`); })();
 const site = {
-  url, hidden, day: today(),
+  url, hidden, shows, day: today(),
   asset: file => assets[file],
   picture: file => known(pictures, file),
   download: file => known(downloads, file),
@@ -86,13 +90,14 @@ const site = {
   sprite: `<svg class="sprite" aria-hidden="true"><symbol id="logo" viewBox="0 0 735.84 466.07">${path('design/logo.svg')}</symbol>${symbols.join('')}</svg>`,
 };
 
-write('index.html', home(c, site));
-write('epk.html', epk(c, site));
-write('privacy.html', privacy(c, site));
-write('404.html', notFound(c, site));
+for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, '404.html': notFound })) {
+  const html = make(c, site);
+  if (key && html.includes(key)) throw new Error(`${file} contains the key of Bandsintown`);
+  write(file, html);
+}
 if (!hidden) {
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${url}sitemap.xml\n`);
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
     ['', 'epk', 'privacy'].map(p => `<url><loc>${url}${p}</loc></url>`).join('')}</urlset>\n`);
 }
-console.log(`Built for ${url}${hidden ? ' (hidden from search engines)' : ''}, press kit ${site.zipSize}`);
+console.log(`Built for ${url}${hidden ? ' (hidden from search engines)' : ''}, press kit ${site.zipSize}, ${key ? `shows from Bandsintown: ${shows.length}` : 'no key: without shows'}`);

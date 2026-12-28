@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Each day, for new shows in Bandsintown
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions: {}
 
@@ -27,6 +30,7 @@ jobs:
       - run: SITE_URL="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)" npm run build
         env:
           GH_TOKEN: ${{ github.token }}
+          BANDSINTOWN_KEY: ${{ secrets.BANDSINTOWN_KEY }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
