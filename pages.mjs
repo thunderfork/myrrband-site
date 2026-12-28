@@ -110,7 +110,7 @@ export function home(c, site) {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
     description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
-    scripts: ['home.js', 'copy.js', 'smoke.js'],
+    scripts: ['home.js', 'copy.js', 'smoke.js', 'hand.js'],
     css: ['home.css'],
     smoke: true,
     data: {
@@ -127,7 +127,7 @@ export function home(c, site) {
         image: site.url + site.asset('share.jpg'), ...(s.tickets && { offers: { '@type': 'Offer', url: s.tickets } }),
       })) }),
     },
-  }, `<div class="wall" aria-hidden="true">${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div>
+  }, `<div class="wall" aria-hidden="true" data-back="${site.asset('contact-back.webp')}" data-hand="${site.asset('contact-hand.webp')}"><div>${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div></div>
 <div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
   <nav class="menu" aria-label="Main">
@@ -210,7 +210,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 </main>
 ${footer(site,
     `<span>Photos: ${press.photographerLink ? `<a href="${esc(press.photographerLink)}" ${out}>${esc(press.photographer)}</a>` : esc(press.photographer)}</span>`,
-    '<button id="pause" type="button" hidden>Pause smoke</button>', '<a href="privacy">Privacy</a>')}`);
+    '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
 
 /** A record in the press kit: the cover with the links or tracks below it, the text and the credits beside it. */

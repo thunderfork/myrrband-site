@@ -1,7 +1,9 @@
 /* Behind the page: the artwork, and slow smoke on it. The full width of the artwork is visible (on a phone the hand and the
    brush). It stands at the bottom, its top becomes black, and it moves slowly with the page. It comes after the first photo, is quiet behind the text, and is clear at the contact section (home.js) */
 .wall { position: fixed; z-index: -2; inset: 0; height: 100lvh; overflow: hidden; opacity: 0; }
-.wall img { --width: max(100vw, 130lvh); position: absolute; bottom: 0; left: calc((100vw - var(--width)) * .42); width: var(--width); max-width: none; -webkit-mask-image: linear-gradient(#0000, #000 28%); mask-image: linear-gradient(#0000, #000 28%); }
+.wall div { --width: max(100vw, 130lvh); position: absolute; bottom: 0; left: calc((100vw - var(--width)) * .42); width: var(--width); max-width: none; -webkit-mask-image: linear-gradient(#0000, #000 28%); mask-image: linear-gradient(#0000, #000 28%); }
+.wall img, .wall canvas { display: block; width: 100%; height: auto; }
+.wall canvas { position: absolute; inset: 0; height: 100%; }
 #smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
 /* The header is clear at the very top of the page, and black after the first movement down */
@@ -135,6 +137,7 @@
   .top { gap: 8px; }
   .top .logo { width: 54px; }
   .menu { font-size: clamp(13px, 4.05vw, 19px); gap: 0 clamp(5px, 1.9vw, 20px); }
+  .wall div { bottom: 56px; } /* above the bar, so that the brush never covers the footer */
   /* 7 links fit well: the bar does not show Deezer and Tidal. The space at the end of the page keeps the footer above the bar */
   .side { position: fixed; z-index: 4; inset: auto 0 0; height: 56px; padding: 0 6px; display: flex; background: #0e0d0d; }
   .side a { flex: 1; display: grid; place-items: center; }

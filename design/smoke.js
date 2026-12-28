@@ -1,6 +1,5 @@
 // The smoke: clouds of noise that bend and rise slowly, drawn small and scaled up. To save the battery, it moves in fewer
-// steps on a phone, and it stops while the video plays. It also stops with the button in the footer
-// and for people who turned off animations.
+// steps on a phone. When it rests: home.js
 (() => {
   const canvas = document.getElementById('smoke'), gl = canvas.getContext('webgl', { antialias: false });
   if (!gl) return;
@@ -39,18 +38,16 @@
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = name => gl.getUniformLocation(program, name), size = at('size'), time = at('time'), scroll = at('scroll');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const pause = document.getElementById('pause'), step = matchMedia('(pointer: coarse)').matches ? 64 : 32;
-  let last = -99, clock = 40, paused = false;
-  pause.hidden = still.matches;
-  still.addEventListener('change', () => pause.hidden = still.matches);
-  pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Start smoke' : 'Pause smoke'; });
+  const step = matchMedia('(pointer: coarse)').matches ? 64 : 32;
+  let last = -99, clock = 40;
+  pause.hidden = calm.matches;
+  calm.addEventListener('change', () => pause.hidden = calm.matches);
   function draw(now) {
     requestAnimationFrame(draw);
     if (now - last < step) return;
     const w = Math.round(canvas.clientWidth / 3), h = Math.round(canvas.clientHeight / 3);
     const resized = canvas.width !== w || canvas.height !== h;
-    const stopped = still.matches || paused || document.querySelector('.video iframe');
+    const stopped = resting();
     if (!stopped) clock += Math.min(now - last, 100) / 1000;
     last = now;
     if (stopped && !resized) return;
