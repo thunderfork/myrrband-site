@@ -34,6 +34,16 @@ export function pictureWidths(width) {
 /** 'Drink from the Cup of Ruin' becomes 'drink-from-the-cup-of-ruin'. */
 const slug = words => words.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/** The singles that the press kit shows. The second one can be off. */
+export const singles = c => (c.second.show ? [c.single, c.second] : [c.single]);
+export const secondLabel = second => (second.kind === 'Lyric video' ? 'Lyric video' : 'Second single');
+
+const releaseFact = record => record.facts.find(f => /^release/i.test(f.name));
+/** The release for the line below a title: '10 December 2026' or 'date to be announced'. */
+export const releaseWords = record => (releaseFact(record)?.text.split(',')[0] ?? 'date to be announced').replace(/^Date/, 'date');
+/** The facts of a record, always with the release. */
+export const factsWithRelease = record => (releaseFact(record) ? record.facts : [{ name: 'Release', text: 'Date to be announced' }, ...record.facts]);
+
 /** The pictures for the press, each with the start of its file name: [['media/a.jpg', 'myrr-member-bass-person-a']].
  *  `upright(file)` tells if a photo is higher than wide. */
 export function pressPictures(c, upright) {
@@ -44,7 +54,7 @@ export function pressPictures(c, upright) {
       return [file, name('band-photo', kind, String(++count[kind]))];
     }),
     ...c.members.members.map(m => [m.photo, name('member', m.role, m.name)]),
-    ...[c.single, c.album].map(record => [record.cover, name('cover', record.title)]),
+    ...[...singles(c), c.album].filter(record => record.cover).map(record => [record.cover, name('cover', record.title)]),
   ];
 }
 
@@ -108,6 +118,10 @@ const service = (v, at) => {
   if (!SERVICES[v]) throw new Error(`${at} is not a known service`);
   return v;
 };
+const kind = (v, at) => {
+  if (!['Single', 'Lyric video'].includes(v)) throw new Error(`${at} is not “Single” or “Lyric video”`);
+  return v;
+};
 const yes = v => v === true;
 const list = (check, min = 0) => (v, at) => {
   const items = v ?? [];
@@ -146,6 +160,7 @@ function checksFor(folder, pictures) {
   return {
     biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
     single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
+    second: { show: yes, kind: optional(kind), title: optional(text), cover: optional(picture), video: optional(video), press: optional(text), links, facts: details, credits: details },
     album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
     members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
@@ -154,10 +169,16 @@ function checksFor(folder, pictures) {
   };
 }
 
-const checkPart = (name, value, folder, pictures = []) => fields(checksFor(folder, pictures)[name])(value, capital(name));
+// The name of a part in a message, as the editor names it
+const partName = name => (name === 'second' ? 'Second single' : capital(name));
+function checkPart(name, value, folder, pictures = []) {
+  const part = fields(checksFor(folder, pictures)[name])(value, partName(name));
+  if (name === 'second' && part.show && !part.title) throw new Error('Second single, Title is empty');
+  return part;
+}
 export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
 
-export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact', 'merch'];
+export const CONTENT_FILES = ['biography', 'single', 'second', 'album', 'members', 'press', 'contact', 'merch'];
 
 /** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
  *  part with a mistake comes from there. Without it, a mistake stops the build. `readable(file)` tells if a picture can be opened. */
@@ -172,7 +193,7 @@ export async function load(folder, last, readable = async () => true) {
     try {
       try {
         raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8'));
-      } catch { throw new Error(`${capital(name)}: the file content/${name}.json is missing or damaged`); }
+      } catch { throw new Error(`${partName(name)}: the file content/${name}.json is missing or damaged`); }
       c[name] = await checked(name);
     } catch (mistake) {
       raw[name] = (await last())?.[name];

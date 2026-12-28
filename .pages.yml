@@ -15,7 +15,7 @@ content:
     operations: { delete: false }
     fields:
       - { name: home, label: Text on the home page, type: text, required: true, description: "An empty line starts a new paragraph, and Enter starts a new line" }
-      - { name: press, label: Text in the press kit, type: text, required: true, description: "An empty line starts a new paragraph, and Enter starts a new line" }
+      - { name: press, label: Text in the press kit, type: text, required: true, description: "An empty line starts a new paragraph, and Enter starts a new line. The PDF uses the first 2 paragraphs" }
       - { name: from, label: From, type: string, required: true }
       - { name: genre, label: Genre, type: string, required: true }
       - { name: fansOf, label: For fans of, type: string, required: true }
@@ -56,6 +56,60 @@ content:
             pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: facts
         label: Facts
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: string, required: true }
+      - name: credits
+        label: Full credits
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+
+  - name: second
+    label: Second single (only in the press kit)
+    type: file
+    path: content/second.json
+    operations: { delete: false }
+    fields:
+      - { name: show, label: Show the second single, type: boolean, description: "Off: the press kit and its PDF do not show it. But everyone can read the text that you save here: write nothing secret, also when this is off" }
+      - name: kind
+        label: Kind
+        type: select
+        options:
+          values: [Single, Lyric video]
+      - { name: title, label: Title, type: string }
+      - { name: cover, label: Cover, type: image, description: "Square, 1400 pixels or more. Without a cover, the site shows a temporary one" }
+      - name: video
+        label: Link to the video on YouTube
+        type: string
+        pattern: { regex: "^https://(youtu\\.be/|(www\\.|m\\.)?youtube\\.com/(watch\\?(\\S*&)?v=|shorts/|live/|embed/))[\\w-]{11}([?&/#]\\S*)?$", message: "A link to 1 video on YouTube, for example https://youtu.be/..." }
+      - { name: press, label: Text in the press kit, type: text }
+      - name: links
+        label: Links to the song
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{service}" }
+        fields:
+          - name: service
+            label: Service
+            type: select
+            required: true
+            options:
+              values: [Spotify, Apple Music, Bandcamp, Deezer, Tidal]
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
+      - name: facts
+        label: Facts
+        description: "For the date, add a fact with the name “Released” or “Release”. Without it, the site shows “Date to be announced”"
         type: object
         list:
           collapsible: { collapsed: true, summary: "{name}" }

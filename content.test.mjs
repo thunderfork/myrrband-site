@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, today, upcoming, youtubeId } from './content.mjs';
+import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId } from './content.mjs';
 import { epk, home, notFound, opening, photoTerms, pressText, privacy, status } from './pages.mjs';
+import { sheet } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +22,7 @@ const PICTURE = '/media/photo.jpg';
 const example = () => ({
   biography: { home: 'Home text.', press: 'Press text.\n\nSecond part.', from: 'Athens, Greece', genre: 'Metal', fansOf: 'Band A', label: 'Independent' },
   single: { title: 'Song', video: VIDEO, videoPicture: PICTURE, cover: PICTURE, home: 'About.', press: 'About.', links: [{ service: 'Spotify', url: 'https://example.com/song' }], facts: [], credits: [] },
+  second: { show: false },
   album: { title: 'Secret Album', cover: PICTURE, press: 'Album text.', tracks: ['Track one'], facts: [], credits: [], privateLink: true },
   members: { members: [{ name: 'Person A', role: 'Bass', portrait: PICTURE, photo: PICTURE }] },
   press: { photographer: 'Person P', photos: [{ photo: PICTURE, name: 'Photo', description: 'A photo' }], articles: [] },
@@ -61,7 +63,7 @@ test('the pictures for the press have names that say what they show', () => {
   const c = {
     press: { photos: [photo('1'), photo('2'), photo('2'), photo('3'), photo('4')] },
     members: { members: [{ photo: '5', role: 'Bass', name: 'José O’Neil' }, { photo: '6', role: 'Vocals, guitars', name: 'Άννα' }] },
-    single: { cover: '7', title: 'For a Ghost' }, album: { cover: '8', title: ' What? “Yes”!' },
+    single: { cover: '7', title: 'For a Ghost' }, second: { show: false, cover: '9', title: 'Off' }, album: { cover: '8', title: ' What? “Yes”!' },
   };
   assert.deepEqual(pressPictures(c, file => file === '2').map(([, name]) => name), ['myrr-band-photo-landscape-1', 'myrr-band-photo-portrait-1',
     'myrr-band-photo-landscape-2', 'myrr-band-photo-landscape-3', 'myrr-member-bass-jose-oneil', 'myrr-member-vocals-guitars', 'myrr-cover-for-a-ghost', 'myrr-cover-what-yes']);
@@ -86,6 +88,44 @@ test('only the first sentence of the biography is large, and no word changes', (
   const text = 'A dark / slow band. They play.';
   assert.match(opening(text), /<span class="keep">dark \/<\/span> slow/);
   assert.equal(opening(text).replace(/<[^>]+>/g, ''), text);
+});
+
+const withSecond = (more, contact = {}) => check(changed(r => { r.second = { show: true, kind: 'Single', title: 'Next <b> song', ...more }; Object.assign(r.contact, contact); }), HERE);
+const pdf = c => sheet(c, { sprite: '', url: site.url, codes: { links: '', kit: '' }, covers: new Map([['media/photo.jpg', 'cover-1.jpg']]) });
+
+test('the second single: hidden when it is off, and only in the press kit', () => {
+  const off = check(changed(r => { r.second = { show: false, title: 'Hidden song' }; }), HERE);
+  for (const words of [epk(off, site), pressText(off, site.url), pdf(off)]) assert.doesNotMatch(words, /Hidden song|Second single/i);
+  const on = withSecond();
+  assert.match(epk(on, site), /Second single: “Next &lt;b&gt; song”[^]*Temporary artwork[^]*Date to be announced/);
+  assert.match(pressText(on, site.url), /SECOND SINGLE: “Next <b> song”/);
+  assert.doesNotMatch(epk(on, site) + pressText(on, site.url) + pdf(on), /undefined/);
+  assert.ok(!home(on, site).includes('Next &lt;'));
+  assert.ok(!pressPictures(on, () => false).some(([, name]) => name.includes('next'))); // the temporary cover is not for the press
+  const ready = withSecond({ kind: 'Lyric video', cover: '/media/portrait-a.jpg', video: VIDEO, facts: [{ name: 'Released', text: '1 May 2027' }] });
+  assert.match(epk(ready, site), /Lyric video: “/);
+  assert.doesNotMatch(epk(ready, site), /Temporary artwork/);
+  assert.ok(pressPictures(ready, () => false).some(([, name]) => name === 'myrr-cover-next-b-song'));
+  fails(r => { r.second = { show: true }; }, /Second single, Title is empty/);
+  fails(r => { r.second = { show: true, title: 'A', kind: 'Other' }; }, /Second single, Kind is not/);
+});
+
+test('the PDF: 1 single has the full width, 2 singles have half the width each', () => {
+  const one = pdf(check(example(), HERE)), two = pdf(withSecond());
+  assert.match(one, /Debut album, date to be announced/);
+  assert.match(one, /write to us/);
+  assert.doesNotMatch(one, /class="half"|Photo: Person P|undefined/);
+  assert.match(two, /class="half"[^]*Debut single[^]*Second single, date to be announced/);
+  assert.doesNotMatch(pdf(check(changed(r => { r.album.privateLink = false; }), HERE)), /write to us/);
+  assert.ok(!epk(check(example(), HERE), site).includes('press-kit.pdf'));
+  assert.ok(epk(check(example(), HERE), { ...site, pdf: true }).includes('files/myrr-press-kit.pdf'));
+});
+
+test('the release in the line below a title', () => {
+  const words = text => releaseWords({ facts: text ? [{ name: 'Release', text }] : [] });
+  assert.equal(words('Date to be announced, on CD and streaming'), 'date to be announced');
+  assert.equal(words('March 2027'), 'March 2027');
+  assert.equal(words(), 'date to be announced');
 });
 
 test('copy and download are icons with a name for screen readers', () => {

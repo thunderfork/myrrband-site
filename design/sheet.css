@@ -1,0 +1,51 @@
+/* The press kit as a PDF: 1 page A4. Only sheet.mjs uses this file. --scale makes the letters smaller when a text is long */
+@font-face { font-family: Grenze; font-weight: 400 600; src: url(fonts/grenze-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Grenze; font-weight: 400 600; src: url(fonts/grenze-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@page { size: A4; margin: 0; }
+
+:root { --bone: #e8e4e1; --ash: #a8a19d; --red: #d0303c; --line: .25mm solid #a8a19d66; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 210mm; height: 296.5mm; overflow: hidden; display: flex; flex-direction: column; color: var(--bone); font: 400 11.5pt/1.32 Grenze, Georgia, serif; word-spacing: .06em; font-variant-ligatures: none; -webkit-print-color-adjust: exact;
+  background: linear-gradient(#000 58%, #000000b0 74%, #00000059 90%), url(contact.jpg) 40% 100% / 250mm auto no-repeat #000; }
+a { color: inherit; text-decoration: none; }
+svg, img { display: block; }
+.sprite { position: absolute; width: 0; height: 0; }
+
+header { position: relative; flex: none; height: 78mm; background: linear-gradient(#0000 78%, #000 97%), url(first-wide.jpg) 0 -14mm / 210mm auto; }
+header .logo { position: absolute; left: 14mm; top: 7mm; width: 36mm; fill: #fff; }
+/* Hides a thin line that the printed photo leaves at its lower edge */
+header::after { content: ""; position: absolute; inset: auto 0 -1mm; height: 3mm; background: #000; }
+.names { position: relative; display: flex; justify-content: space-between; margin-top: -3mm; padding: 0 14mm; font-size: 9pt; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; color: var(--ash); }
+
+main { flex: 1; min-height: 0; padding: 4mm 14mm 5mm; display: flex; flex-direction: column; justify-content: space-between; gap: 3.5mm; }
+section { flex: none; zoom: var(--scale); }
+p + p { margin-top: 1.4mm; }
+.opening { display: block; margin-bottom: 3mm; font-size: 23pt; line-height: 1.12; font-weight: 600; }
+.keep { white-space: nowrap; }
+
+.info { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; padding: 3.2mm 0; border: var(--line); border-width: .25mm 0; }
+.info::after { content: ""; position: absolute; left: 50%; top: 3.2mm; bottom: 3.2mm; border-left: var(--line); }
+dl { display: grid; grid-template-columns: 22mm minmax(0, 1fr); gap: .6mm 3mm; align-content: start; font-size: 11.4pt; line-height: 1.24; }
+dt { color: var(--ash); }
+dd { margin: 0; }
+
+.half { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm; }
+.rec { display: grid; grid-template-columns: 32mm minmax(0, 1fr); gap: 4.5mm; align-items: start; font-size: 11.4pt; line-height: 1.28; }
+.rec img, .temp { width: 100%; aspect-ratio: 1; object-fit: cover; }
+h2 { margin-bottom: .8mm; font-size: 15pt; line-height: 1.05; font-weight: 600; text-wrap: balance; }
+.wide .rec { font-size: 11.7pt; }
+.wide h2 { font-size: 19pt; }
+.when { color: var(--red); font-size: 9.4pt; font-weight: 600; word-spacing: 0; }
+.when + p { margin-top: 1.5mm; }
+
+.temp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; padding: 2mm; text-align: center; font-size: 8pt; line-height: 1.1; background: radial-gradient(#4a0a10, #0d0b0b 70%); }
+.temp .logo { width: 55%; fill: var(--bone); }
+.temp small { font-size: 5.5pt; color: var(--ash); }
+
+footer { flex: none; display: flex; justify-content: space-between; align-items: center; margin: 0 14mm 9mm; padding-top: 4mm; }
+.mail { margin: 0 0 3mm; font-size: 19pt; line-height: 1.1; font-weight: 600; }
+.icons { display: flex; gap: 5mm; fill: var(--bone); }
+.icons svg { width: 7mm; height: 7mm; }
+.codes { display: flex; gap: 8mm; margin-right: -2mm; text-align: center; font-size: 10.5pt; line-height: 1.2; }
+.codes a { width: 27mm; }
+.codes svg { width: 23mm; height: 23mm; margin: 0 auto 1.5mm; }

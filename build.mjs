@@ -6,7 +6,8 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, today } from './content.mjs';
+import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, singles, today } from './content.mjs';
+import { TooLong, makePdf } from './sheet.mjs';
 import { loadShows } from './shows.mjs';
 import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
 
@@ -54,7 +55,7 @@ cpSync(join(HERE, 'design/fonts'), join(DIST, 'fonts'), { recursive: true });
 
 // Pictures for the pages: several widths as WebP. Pictures for the press: JPG or PNG without hidden data
 const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', 'design/video-frame.webp',
-  c.single.videoPicture, c.single.cover, c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
+  c.single.videoPicture, ...singles(c).map(s => s.cover).filter(Boolean), c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
   ...c.merch.products.map(p => p.picture)];
 const uprights = new Set();
 for (const { photo } of c.press.photos) {
@@ -97,10 +98,31 @@ async function makeDownload(file) {
 const all = (files, make) => Promise.all([...new Set(files)].map(make)).then(pairs => new Map(pairs));
 const [pictures, downloads] = await Promise.all([all(shown, makePicture), all(forPress.map(([file]) => file), makeDownload)]);
 
+const path = file => read(file).toString().match(/<path.*?\/>/s)[0];
+const symbols = readdirSync(join(HERE, 'design/icons')).map(f =>
+  `<symbol id="i-${basename(f, '.svg')}" viewBox="0 0 24 24">${path(`design/icons/${f}`)}</symbol>`);
+const sprite = `<svg class="sprite" aria-hidden="true"><symbol id="logo" viewBox="0 0 735.84 466.07">${path('design/logo.svg')}</symbol>${symbols.join('')}</svg>`;
+
+// The press kit as a PDF. When it cannot be made, the PDF that is online stays
+const PDF = 'myrr-press-kit.pdf';
+let pdf;
+try {
+  pdf = (await makePdf(c, { sprite, url }, HERE)).data;
+} catch (e) {
+  problems.push(e instanceof TooLong
+    ? `PDF of the press kit: ${e.message}. Make the biography, or the text of the album or a single, shorter`
+    : `PDF of the press kit: ${e.message.split('\n')[0]}. Tell the person who takes care of the site`);
+  if (process.env.CI) pdf = await fetch(`${url}files/${PDF}`, { signal: AbortSignal.timeout(20000) }).then(async a => (a.ok ? Buffer.from(await a.arrayBuffer()) : null)).catch(() => null);
+}
+
 const kit = Object.fromEntries([...downloads.values()].map(d => [d.name, d.data]));
 for (const file of logos) {
   kit[file] = read(`design/files/${file}`);
   write(`files/${file}`, kit[file]);
+}
+if (pdf) {
+  kit[PDF] = pdf;
+  write(`files/${PDF}`, pdf);
 }
 kit['myrr-biography-and-credits.txt'] = Buffer.from(`\ufeff${pressText(c, url)}`); // the mark at the start: old editors then show “ and ý correctly
 kit['myrr-photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => downloads.get(f).name), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
@@ -115,10 +137,6 @@ for (const file of ['site.css', 'home.css', 'epk.css', 'home.js', 'epk.js', 'cop
   assets[file] = `${file}?v=${mark(data)}`;
 }
 
-const path = file => read(file).toString().match(/<path.*?\/>/s)[0];
-const symbols = readdirSync(join(HERE, 'design/icons')).map(f =>
-  `<symbol id="i-${basename(f, '.svg')}" viewBox="0 0 24 24">${path(`design/icons/${f}`)}</symbol>`);
-
 const known = (map, file) => map.get(file) ?? (() => { throw new Error(`no picture was made for ${file}`); })();
 const site = {
   url, hidden, shows, problems, waiting, day: today(),
@@ -127,7 +145,7 @@ const site = {
   picture: file => known(pictures, file),
   download: file => known(downloads, file),
   zipSize: `${Math.round(zip.length / 1e6)} MB`,
-  sprite: `<svg class="sprite" aria-hidden="true"><symbol id="logo" viewBox="0 0 735.84 466.07">${path('design/logo.svg')}</symbol>${symbols.join('')}</svg>`,
+  sprite, pdf: !!pdf,
 };
 
 for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, 'status.html': status, '404.html': notFound })) {
