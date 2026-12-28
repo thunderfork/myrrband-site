@@ -1,9 +1,3 @@
-// The header is clear only at the very top of the page. It becomes black with the first movement down
-const header = document.querySelector('.top');
-const atTop = () => header.classList.toggle('over', scrollY <= 0);
-addEventListener('scroll', atTop, { passive: true });
-atTop();
-
 // The artwork behind the page: it comes when the first photo goes, moves slowly with the page, and is clear at the contact
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wall = document.querySelector('.wall'), art = wall.firstElementChild, contact = document.getElementById('contact');

@@ -37,8 +37,10 @@ ul, ol { list-style: none; padding: 0; }
 .btn.main:hover { background: var(--blood-light); }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* Header: stays at the top */
-.top { position: sticky; top: 0; z-index: 5; height: 64px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--black); transition: background .3s; }
+/* Header: stays at the top. On a phone it hides and comes back like the address bar of the browser (header.js) */
+.top.soft { transition: background .3s, translate .2s ease-out; }
+.top:is(:has(:focus-visible), :has(.menu:popover-open)) { translate: none; }
+.top { position: sticky; top: 0; translate: 0 calc(-1 * var(--up, 0px)); z-index: 5; height: 64px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--black); transition: background .3s; }
 .top .logo { width: 78px; }
 /* The menu is a popover for the phone. The first line removes how a browser shows a popover */
 .menu { position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit;

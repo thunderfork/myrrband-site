@@ -157,12 +157,15 @@
   .side svg { width: 27px; height: 27px; fill: currentColor; }
   html:has(.side) { scroll-padding-bottom: 56px; }
   body:has(.side) { padding-bottom: 56px; }
-  .first { height: auto; }
-  .first picture { position: relative; display: block; }
-  .first picture img { position: static; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 45%; -webkit-mask-image: none; mask-image: none; }
-  .first picture::after { background: linear-gradient(#0009, #0000 18%, #0000 62%, #000); }
-  .name { position: relative; left: 0; bottom: 0; translate: none; margin-top: -28vw; }
-  .name h1 { width: 82vw; }
+  /* The first screen fills the phone exactly, also while the bars of the browser are visible (svh). The logo and the line stand
+     above the bar with the icons. --t is the top of the logo, --p the width of the photo. In the photo the heads begin at 21.7% of
+     its width and the lowest face ends at 79.6%: on a high screen the photo is larger, on a low screen it moves up and the
+     logo is smaller, so that the logo covers no face */
+  .first { --h: max(100svh, 100vw + 130px); --logo: min(52vw, var(--h) - 130px - 64.5vw); --t: calc(var(--h) - 90px - 5.5vw - var(--logo)); --p: clamp(100vw, (var(--t) - 30px) / .796, 125vw); }
+  .first picture { --fade: linear-gradient(#000 calc(var(--t) - 20vw), #0000 min(var(--t) + 28vw, 1.23 * var(--p))); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+  .first picture img { width: var(--p); max-width: none; left: max(100vw - var(--p), 50vw - .525 * var(--p)); top: calc(-1 * clamp(0px, 80vw - var(--t), 21vw - 40px)); -webkit-mask-image: none; mask-image: none; }
+  .first picture::after { background: linear-gradient(#0009, #0000 90px); }
+  .name { left: 0; right: 0; bottom: 76px; translate: none; }
   .name p { margin-top: 14px; font-size: 4.2vw; } /* as wide as the logo */
   .single { scroll-margin-top: 80px; margin-top: 40px; display: flex; flex-direction: column; }
   .single .words { display: contents; }
