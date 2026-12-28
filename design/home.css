@@ -10,8 +10,7 @@
 
 /* The links of the band at the left side: small and quiet, larger and clear with the mouse or the keyboard on them. Only the
    drawing grows, so that the icon under the mouse stays under the mouse. After a click it is small again (home.js). A phone has no free
-   space at the side */
-.side { display: none; }
+   space at the side: there the links are a bar at the bottom, always visible */
 @media (min-width: 821px) {
   /* Free space for the side menu */
   .five { width: calc(100% - 132px); }
@@ -117,6 +116,15 @@
   .top { gap: 8px; }
   .top .logo { width: 54px; }
   .menu { font-size: clamp(13px, 4.05vw, 19px); gap: 0 clamp(5px, 1.9vw, 20px); }
+  /* 7 links fit well: the bar does not show Deezer and Tidal. The space at the end of the page keeps the footer above the bar */
+  .side { position: fixed; z-index: 4; inset: auto 0 0; height: 56px; padding: 0 6px; display: flex; background: #0e0d0d; }
+  .side a { flex: 1; display: grid; place-items: center; }
+  .side a:is([title="Deezer"], [title="Tidal"]) { display: none; }
+  .side a:active { color: #e0243a; }
+  .side a:focus-visible { outline-offset: -4px; }
+  .side svg { width: 27px; height: 27px; fill: currentColor; }
+  html:has(.side) { scroll-padding-bottom: 56px; }
+  body:has(.side) { padding-bottom: 56px; }
   .first { height: auto; }
   .first picture { position: relative; display: block; }
   .first picture img { position: static; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 45%; -webkit-mask-image: none; mask-image: none; }

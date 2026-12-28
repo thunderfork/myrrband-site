@@ -213,7 +213,7 @@ content:
             pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: streaming
         label: Music services
-        description: The page of the band on each service, not one song. The menu at the left side of the home page uses these links
+        description: The page of the band on each service, not one song. The home page uses these links in the menu at the left side and, on a phone, in the bar at the bottom (without Deezer and Tidal)
         type: object
         list:
           collapsible: { collapsed: true, summary: "{service}" }
