@@ -75,10 +75,10 @@ test('the text file for the press has all texts of the press kit', () => {
   assert.doesNotMatch(words, /undefined|[^\r]\n/);
 });
 
-test('the surnames are below the photo in the PDF, in the order of the photo, and not on the press kit page', () => {
+test('no names are below the band photo, in the PDF and on the press kit page', () => {
   const c = check(example(), HERE);
-  assert.equal(pdf(c).match(/<p class="names">(.*?)<\/p>/)[1].replace(/<[^>]+>/g, ''), 'Gkogkomitros Savvakis Mexis Ioakeim Katsos');
-  assert.doesNotMatch(epk(c, site), /Gkogkomitros|<figcaption/);
+  assert.match(pdf(c), /<\/header>\s*<main>/);
+  assert.doesNotMatch(epk(c, site), /<figcaption/);
 });
 
 test('the ZIP has a folder for each kind of picture', () => {

@@ -10,9 +10,6 @@ import sharp from 'sharp';
 import { esc, lineup, paragraphs, releaseWords, secondLabel, singles } from './content.mjs';
 import { bare, logo, opening, rows, temporaryCover, words } from './pages.mjs';
 
-// The surnames below the photo, from left to right. Fixed, because the photo is fixed
-const IN_PHOTO = ['Gkogkomitros', 'Savvakis', 'Mexis', 'Ioakeim', 'Katsos'];
-
 const ALL_LINKS = 'https://www.submithub.com/link/myrr';
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
 
@@ -29,7 +26,6 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
 <meta charset="utf-8"><title>MYRR press kit</title><link rel="stylesheet" href="sheet.css">
 <body>${sprite}
 <header>${logo('MYRR')}</header>
-<p class="names">${IN_PHOTO.map(n => `<span>${n}</span>`).join(' ')}</p>
 <main>
   <section>${opening(paragraphs(biography.press).slice(0, 2).join('\n\n'))}</section>
   <section class="info">
@@ -51,7 +47,7 @@ const FIT = `<script>addEventListener('load', async () => {
   await document.fonts.ready;
   const root = document.documentElement, main = document.querySelector('main');
   const fits = () => main.scrollHeight <= main.clientHeight + 1 && document.body.scrollWidth <= document.body.clientWidth + 1
-    && [...document.querySelectorAll('.names, .rec > div, dd, .mail')].every(e => e.scrollWidth <= e.clientWidth + 1);
+    && [...document.querySelectorAll('.rec > div, dd, .mail')].every(e => e.scrollWidth <= e.clientWidth + 1);
   let scale = 1;
   for (; scale >= ${SMALLEST}; scale -= .02) { root.style.setProperty('--scale', scale); if (fits()) break; }
   root.dataset.result = scale >= ${SMALLEST} ? scale.toFixed(2) : 'none';
