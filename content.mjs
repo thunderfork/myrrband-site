@@ -1,4 +1,5 @@
-// Reads and checks the content that the band edits. An error here stops the build, so the last good version stays online.
+// Reads and checks the content that the band edits. A part with a mistake keeps its last good version, and the status page
+// shows the mistake.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 
@@ -76,23 +77,33 @@ const list = (check, min = 0) => (v, at) => {
   if (items.length < min) throw new Error(`${at} is empty`);
   return items.map((item, i) => check(item, `${at} ${i + 1}`));
 };
+// The words for a field in a message, as the editor names it
+const LABELS = {
+  home: 'Text on the home page', press: 'Text in the press kit', url: 'Link', fansOf: 'For fans of', label: 'Record label',
+  videoPicture: 'Picture of the video', coverDescription: 'What the cover shows', portrait: 'Portrait on the home page',
+  photo: 'Photo', photographerLink: 'Link to the photographer', photos: 'Band photos', articles: 'Articles about the band',
+  description: 'What the photo shows', email: 'Email address', streaming: 'Music services', credits: 'Full credits',
+};
+const capital = word => word[0].toUpperCase() + word.slice(1);
 const fields = checks => (v, at) => {
   if (!v || typeof v !== 'object') throw new Error(`${at} is empty`);
-  return Object.fromEntries(Object.entries(checks).map(([name, check]) => [name, check(v[name], `${at}, ${name}`)]));
+  return Object.fromEntries(Object.entries(checks).map(([name, check]) => [name, check(v[name], `${at}, ${LABELS[name] ?? capital(name)}`)]));
 };
 
 const links = list(fields({ service, url: link }));
 const details = list(fields({ name: text, text }));
-export const checkShows = list(fields({ date, venue: text, city: text, tickets: optional(link) }));
+export const checkShow = fields({ date, venue: text, city: text, tickets: optional(link) });
+export const checkShows = list(checkShow);
 
-export function check(raw, folder) {
+/** The checks of each content file. */
+function checksFor(folder) {
   const picture = (v, at) => {
     const path = normalize(text(v, at)).replaceAll('\\', '/');
     if (!/^\/media\/.+\.(jpe?g|png|webp)$/i.test(path)) throw new Error(`${at} is not a picture (JPG, PNG or WebP) from the media folder`);
     if (!existsSync(join(folder, path))) throw new Error(`${at}: the picture ${path} does not exist`);
     return path.slice(1);
   };
-  const files = {
+  return {
     biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
     single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
     album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
@@ -100,16 +111,27 @@ export function check(raw, folder) {
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
     contact: { email, links, streaming: links },
   };
-  return Object.fromEntries(Object.entries(files).map(([name, checks]) => [name, fields(checks)(raw[name], name)]));
 }
+
+export const checkPart = (name, value, folder) => fields(checksFor(folder)[name])(value, capital(name));
+export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
 
 export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact'];
 
-export function load(folder) {
-  const raw = {};
+/** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
+ *  part with a mistake comes from there. Without it, a mistake stops the build. */
+export async function load(folder, last) {
+  const c = {}, raw = {}, problems = [];
   for (const name of CONTENT_FILES) {
-    try { raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8')); }
-    catch (e) { throw new Error(`content/${name}.json cannot be read: ${e.message}`); }
+    try {
+      raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8'));
+      c[name] = checkPart(name, raw[name], folder);
+    } catch (mistake) {
+      raw[name] = (await last())?.[name];
+      if (!raw[name]) throw mistake;
+      c[name] = checkPart(name, raw[name], folder);
+      problems.push(mistake.message);
+    }
   }
-  return check(raw, folder);
+  return { c, raw, problems };
 }

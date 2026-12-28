@@ -1,6 +1,7 @@
 // The pages as HTML. `c` is the checked content. `site` has: url (address of the site, ends with /), hidden (not for
-// search engines), day (today), shows, asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
+// search engines), day (today), shows, problems and time (for the status page), asset(file), picture(file) => { src, srcset, width, height }, download(file) =>
 // { href, width, height }.
+import { BANDSINTOWN } from './shows.mjs';
 import { SERVICES, esc, lineup, longDate, paragraphs, upcoming, youtubeId } from './content.mjs';
 
 const logo = (label, box = '0 0 735.84 466.07') =>
@@ -61,6 +62,13 @@ ${body}
 `;
 }
 
+/** What the press may do with the photos: on the press kit, in each photo file and in the ZIP. */
+export const photoTerms = press => `Band photos and portraits: free for press use with the credit “Photo: ${press.photographer}”.`;
+
+const write = contact => `<p>Press, shows and labels:</p>
+      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
+      ${social(contact.links)}`;
+
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
 
 export function home(c, site) {
@@ -84,6 +92,11 @@ export function home(c, site) {
       member: c.members.members.map(m => ({ '@type': 'Person', name: m.name })),
       track: { '@type': 'MusicRecording', name: single.title, url: single.video },
       sameAs: everywhere.map(l => l.url),
+      ...(shows.length && { event: shows.map(s => ({
+        '@type': 'MusicEvent', name: `MYRR at ${s.venue}`, startDate: s.date, eventStatus: 'https://schema.org/EventScheduled',
+        location: { '@type': 'MusicVenue', name: s.venue, address: s.city }, performer: { '@type': 'MusicGroup', name: 'MYRR' },
+        image: site.url + site.asset('share.jpg'), ...(s.tickets && { offers: { '@type': 'Offer', url: s.tickets } }),
+      })) }),
     },
   }, `<div class="wall" aria-hidden="true">${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div>
 <div class="top over">
@@ -136,13 +149,13 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
     ${shows.length ? `<ul>
       ${shows.map(s => `<li data-date="${s.date}"><time datetime="${s.date}">${longDate(s.date)}</time><strong>${esc(s.venue)}, ${esc(s.city)}</strong>${s.tickets ? `<a class="btn" href="${esc(s.tickets)}" ${out} aria-label="Tickets for ${esc(s.venue)}, ${longDate(s.date)}">Tickets</a>` : ''}</li>`).join('\n      ')}
     </ul>` : ''}
+    <p><a href="${BANDSINTOWN}" ${out}>Follow us on Bandsintown</a> to hear about new shows.</p>
   </section>
 
   <section class="contact" id="contact">
     <div class="words">
       <h2>Contact</h2>
-      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
-      ${social(contact.links)}
+      ${write(contact)}
     </div>
   </section>
 </main>
@@ -202,7 +215,7 @@ export function epk(c, site) {
   </section>
 
   <section id="music">
-    <h2>“${esc(single.title)}”</h2>
+    <h2>Debut single: “${esc(single.title)}”</h2>
     ${record(site, { ...single, alt: `Cover of the single ${single.title}`, below: named([{ service: 'YouTube', url: single.video }, ...single.links]) })}
   </section>
 
@@ -218,7 +231,8 @@ export function epk(c, site) {
 
   <section id="photos">
     <h2>Photos and logos</h2>
-    <p>All band photos and portraits: ${esc(press.photographer)}</p>
+    <p>${esc(photoTerms(press))}</p>
+    <div class="btns"><a class="btn main" href="files/myrr-press-kit.zip" download>Download everything (ZIP, ${site.zipSize})</a></div>
     <ul class="files">
       ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div><p>${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span><br>${get(p.photo, p.name)}</p></li>`).join('\n      ')}
     </ul>
@@ -231,7 +245,6 @@ export function epk(c, site) {
       ${logoFile('White logo', 'white')}
       ${logoFile('Black logo', 'black')}
     </ul>
-    <div class="btns"><a class="btn main" href="files/myrr-press-kit.zip" download>Download everything (ZIP, ${site.zipSize})</a></div>
   </section>
 
   <section class="two">
@@ -241,9 +254,7 @@ export function epk(c, site) {
     </div>` : ''}
     <div id="contact">
       <h2>Contact</h2>
-      <p>Press, shows and labels:</p>
-      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
-      ${social(contact.links)}
+      ${write(contact)}
     </div>
   </section>
 </main>
@@ -263,15 +274,41 @@ export function privacy(c, site) {
   }, `${plain('', `<h1>Privacy</h1>
 <p>This site sets no cookies and collects no visitor statistics. The band MYRR, from Athens in Greece, runs it.</p>
 <h2>When you open a page</h2>
-<p>GitHub Pages delivers the site. GitHub receives your IP address and stores it for security. The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" ${out}>privacy statement of GitHub</a> explains this.</p>
+<p>GitHub Pages delivers the site. GitHub receives your IP address and stores it for security. The legal reason is our legitimate interest in a site that is safe and works. The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" ${out}>privacy statement of GitHub</a> explains this.</p>
 <h2>When you play the video</h2>
-<p>The video comes from YouTube, a service of Google. Nothing loads from YouTube before you press play. After that, Google receives your IP address and can store data in your browser. The <a href="https://policies.google.com/privacy" ${out}>privacy policy of Google</a> explains this.</p>
+<p>The video comes from YouTube, a service of Google. Nothing loads from YouTube before you press play. After that, Google receives your IP address and can store data in your browser. The legal reason is your consent: you give it when you press play. The <a href="https://policies.google.com/privacy" ${out}>privacy policy of Google</a> explains this.</p>
 <h2>When you follow a link</h2>
 <p>Links to Spotify, Instagram and other services open their own sites, with their own rules.</p>
 <h2>When you write to us</h2>
-<p>We use your address and your message only to answer you. Our mailbox is at Gmail, a service of Google.</p>
+<p>We use your address and your message only to answer you and to work with you. The legal reason is our legitimate interest in answering you. Our mailbox is at Gmail, a service of Google.</p>
+<p>We delete your messages at most 1 year after our last contact, unless we still work together.</p>
+<h2>Data outside the EU</h2>
+<p>GitHub and Google are companies from the USA and can process data there. Their privacy pages, linked above, explain how they protect it.</p>
 <h2>Your rights</h2>
-<p>You can ask what we know about you, and ask us to correct or delete it: ${mail}. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>`)}
+<p>You can ask what we know about you, get a copy, and ask us to correct it, delete it or stop using it: ${mail}. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>`)}
+${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>')}`);
+}
+
+/** For the band: is the last change online, what is wrong, and how to change the site. No page links to it. */
+export function status(c, site) {
+  return page(site, {
+    file: 'status.html', title: 'Status of the site | MYRR', css: ['epk.css'], search: false,
+    description: 'For the band: the last update of the site and how to change it.',
+  }, `${plain('', `<h1>Status of the site</h1>
+<p>Last update: ${esc(site.time)}, Athens time.</p>
+${site.problems.length ? `<h2>Not online yet</h2>
+<p>These parts have a mistake. The site shows their last correct version. Correct the mistake, and the change goes online.</p>
+<ul class="problems">${site.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<p>There are no problems. All changes up to this time are online.</p>'}
+<h2>How to change the site</h2>
+<ol class="steps">
+<li>Open <a href="https://app.pagescms.org" ${out}>Pages CMS</a> and sign in with the email address that got the invitation.</li>
+<li>Choose a part, for example “Biography”. Change it and save it.</li>
+<li>Wait 2 minutes, then load this page again. The time of the last update is new.</li>
+<li>If this page shows a mistake, correct it in the editor and save it again.</li>
+<li>If the time does not change in 10 minutes, tell the person who takes care of the site.</li>
+</ol>
+<h2>Shows</h2>
+<p>The shows come from Bandsintown: add and change them there. The site gets them each night, and after each change in the editor.</p>`)}
 ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>')}`);
 }
 

@@ -1,14 +1,14 @@
 // Makes the site in dist/ from content/, media/ and design/. Run: npm run build
 // SITE_URL is the public address. The site is hidden from search engines until that address is myrrband.com.
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { load, today } from './content.mjs';
+import { checkShows, esc, load, today } from './content.mjs';
 import { loadShows } from './shows.mjs';
-import { epk, home, notFound, privacy } from './pages.mjs';
+import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
@@ -19,12 +19,32 @@ const read = file => readFileSync(join(HERE, file));
 const write = (file, data) => writeFileSync(join(DIST, file), data);
 const mark = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
-const c = load(HERE);
-const key = process.env.BANDSINTOWN_KEY;
-if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
-const shows = key ? await loadShows(key) : [];
 const url = (process.env.SITE_URL || 'http://localhost:8080/').replace(/^http:\/\/(?!localhost)/, 'https://').replace(/\/*$/, '/');
 const hidden = !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname);
+
+// Each version of the site keeps its content in last-good.json. When a part has a mistake, or Bandsintown does not answer, that
+// part comes from the version that is online, and everything else is new
+let online;
+const last = () => online ??= process.env.CI
+  ? fetch(`${url}last-good.json`, { signal: AbortSignal.timeout(20000) }).then(a => (a.ok ? a.json() : null)).catch(() => null)
+  : Promise.resolve(null);
+const { c, raw, problems } = await load(HERE, async () => (await last())?.content);
+
+const key = process.env.BANDSINTOWN_KEY;
+if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
+let shows = [];
+if (key) {
+  try {
+    const answer = await loadShows(key);
+    shows = answer.shows;
+    problems.push(...answer.problems);
+  } catch (e) {
+    const old = (await last())?.shows;
+    if (!old) throw e;
+    shows = checkShows(old, 'shows');
+    problems.push(`${e.message}. The shows are from the last update`);
+  }
+}
 
 rmSync(DIST, { recursive: true, force: true });
 for (const folder of ['img', 'fonts', 'files']) mkdirSync(join(DIST, folder), { recursive: true });
@@ -48,10 +68,19 @@ async function makePicture(file) {
   }];
 }
 
+// The photographer's name and the terms go into each photo, where picture editors look for them
+const terms = photoTerms(c.press), credit = `Photo: ${c.press.photographer}`;
+const byPhotographer = new Set([...c.press.photos, ...c.members.members].map(p => p.photo));
+const text = (name, words, list) => `<${name}><rdf:${list}><rdf:li${list === 'Alt' ? ' xml:lang="x-default"' : ''}>${esc(words)}</rdf:li></rdf:${list}></${name}>`;
+const XMP = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" photoshop:Credit="${esc(credit)}">${
+  text('dc:creator', c.press.photographer, 'Seq')}${text('dc:rights', `© ${c.press.photographer}`, 'Alt')}${text('xmpRights:UsageTerms', terms, 'Alt')}</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
+const signed = (picture, file) => byPhotographer.has(file)
+  ? picture.withExif({ IFD0: { Artist: c.press.photographer, Copyright: c.press.photographer } }).withXmp(XMP) : picture;
+
 async function makeDownload(file) {
   const png = extname(file).toLowerCase() === '.png';
   const name = `${basename(file, extname(file))}.${png ? 'png' : 'jpg'}`;
-  const small = sharp(read(file)).autoOrient().resize(LARGEST, LARGEST, { fit: 'inside', withoutEnlargement: true });
+  const small = signed(sharp(read(file)).autoOrient().resize(LARGEST, LARGEST, { fit: 'inside', withoutEnlargement: true }), file);
   const { data, info } = await (png ? small.png() : small.jpeg({ quality: 90 })).toBuffer({ resolveWithObject: true });
   write(`files/${name}`, data);
   return [file, { href: `files/${name}`, name, data, width: info.width, height: info.height }];
@@ -65,6 +94,7 @@ for (const file of readdirSync(join(HERE, 'design/files'))) {
   kit[file] = read(`design/files/${file}`);
   write(`files/${file}`, kit[file]);
 }
+kit['photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => downloads.get(f).name), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
 const zip = zipSync(kit, { level: 0 });
 write('files/myrr-press-kit.zip', zip);
 
@@ -82,7 +112,8 @@ const symbols = readdirSync(join(HERE, 'design/icons')).map(f =>
 
 const known = (map, file) => map.get(file) ?? (() => { throw new Error(`no picture was made for ${file}`); })();
 const site = {
-  url, hidden, shows, day: today(),
+  url, hidden, shows, problems, day: today(),
+  time: new Date().toLocaleString('en-GB', { timeZone: 'Europe/Athens', dateStyle: 'long', timeStyle: 'short' }),
   asset: file => assets[file],
   picture: file => known(pictures, file),
   download: file => known(downloads, file),
@@ -90,11 +121,17 @@ const site = {
   sprite: `<svg class="sprite" aria-hidden="true"><symbol id="logo" viewBox="0 0 735.84 466.07">${path('design/logo.svg')}</symbol>${symbols.join('')}</svg>`,
 };
 
-for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, '404.html': notFound })) {
+for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, 'status.html': status, '404.html': notFound })) {
   const html = make(c, site);
   if (key && html.includes(key)) throw new Error(`${file} contains the key of Bandsintown`);
   write(file, html);
 }
+const good = JSON.stringify({ content: raw, shows });
+if (key && good.includes(key)) throw new Error('last-good.json contains the key of Bandsintown');
+write('last-good.json', good);
+// For the workflow: after the publishing, a run with problems fails, so that GitHub sends an email
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `problems=${problems.join(' | ').replace(/\s+/g, ' ')}\n`);
+for (const p of problems) console.log(`Problem: ${p}`);
 if (!hidden) {
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${url}sitemap.xml\n`);
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${

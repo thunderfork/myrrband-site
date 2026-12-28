@@ -32,7 +32,7 @@ content:
         label: Link to the video on YouTube
         type: string
         required: true
-        pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+        pattern: { regex: "^https://(youtu\\.be/|(www\\.|m\\.)?youtube\\.com/(watch\\?(\\S*&)?v=|shorts/|live/|embed/))[\\w-]{11}([?&/#]\\S*)?$", message: "A link to 1 video on YouTube, for example https://youtu.be/..." }
       - { name: videoPicture, label: Picture of the video, type: image, required: true, description: "Horizontal (16:9), 1280 pixels wide or more" }
       - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
       - { name: home, label: Text on the home page, type: text, required: true }
@@ -53,7 +53,7 @@ content:
             label: Link
             type: string
             required: true
-            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: facts
         label: Facts
         type: object
@@ -129,7 +129,7 @@ content:
       - name: photographerLink
         label: Link to the photographer
         type: string
-        pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+        pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: photos
         label: Band photos
         type: object
@@ -151,7 +151,7 @@ content:
             label: Link
             type: string
             required: true
-            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
           - { name: note, label: Date and language, type: string }
 
   - name: contact
@@ -160,7 +160,11 @@ content:
     path: content/contact.json
     operations: { delete: false }
     fields:
-      - { name: email, label: Email address, type: string, required: true }
+      - name: email
+        label: Email address
+        type: string
+        required: true
+        pattern: { regex: "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$", message: "This is not an email address" }
       - name: links
         label: Social networks
         type: object
@@ -177,7 +181,7 @@ content:
             label: Link
             type: string
             required: true
-            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: streaming
         label: Music services
         description: The page of the band on each service, not one song. The menu at the left side of the home page uses these links
@@ -195,4 +199,4 @@ content:
             label: Link
             type: string
             required: true
-            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
