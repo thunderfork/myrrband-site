@@ -36,7 +36,7 @@
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
 .name { position: absolute; left: 50%; bottom: 28px; translate: -50%; animation: out-of-the-dark 4s ease-in-out both; }
 .name h1 { position: relative; width: calc(1.579 * var(--logo)); margin: auto; }
-.name p { max-width: none; margin-top: 16px; font-size: clamp(22px, 2vw, 36px); font-weight: 600; line-height: 1.3; text-align: center; white-space: nowrap; }
+.name p { max-width: none; margin-top: 16px; font-size: clamp(22px, 2vw, 36px); font-weight: 600; line-height: 1.3; text-align: center; text-transform: uppercase; white-space: nowrap; }
 @keyframes out-of-the-dark { from { opacity: 0; } }
 /* When the logo is fully visible, a band of light moves over it 1 time: a white copy with a glow, seen only through a
    moving mask. The padding gives the glow space at the edges */
@@ -114,14 +114,13 @@
 .shows { padding: 0 var(--pad) clamp(64px, 9vw, 140px); }
 .shows h2 { margin-bottom: 26px; }
 .shows p { font-size: 26px; }
-.shows ul + p { margin-top: 26px; }
+.shows .main { margin-top: 22px; }
 .shows ul { max-width: calc(50% + 500px); }
 .shows li { display: grid; grid-template-columns: 9em 1fr auto; gap: 6px 28px; align-items: center; min-height: 77px; padding: 12px 0; font-size: 26px; }
 
 /* Contact: a heading like the other sections, without a line above it. The words are above the hand of the artwork behind the page */
 .contact { min-height: min(80svh, 760px); padding: 0 var(--pad) 40px; }
 .contact h2 { margin-bottom: 26px; }
-.contact .words p { margin-bottom: 6px; }
 .mail { font-size: clamp(32px, 4.6vw, 68px); }
 
 /* An upright phone is too narrow for the frame and a video that is easy to use: there the frame goes while the video plays */
@@ -153,7 +152,7 @@
   .first picture::after { background: linear-gradient(#0009, #0000 18%, #0000 62%, #000); }
   .name { position: relative; left: 0; bottom: 0; translate: none; margin-top: -28vw; }
   .name h1 { width: 82vw; }
-  .name p { margin-top: 14px; font-size: clamp(15px, 4.9vw, 36px); }
+  .name p { margin-top: 14px; font-size: 4.2vw; } /* as wide as the logo */
   .single { margin-top: 40px; display: flex; flex-direction: column; }
   .single .words { display: contents; }
   .single .words > * { margin-inline: var(--pad); }
@@ -171,5 +170,6 @@
   .shows li { grid-template-columns: 1fr auto; }
   .shows li time { grid-column: 1 / -1; }
   .contact { min-height: 66svh; }
+  .mail { font-size: clamp(24px, 7.8vw, 38px); } /* the address and its copy button in 1 row */
 }
 @media (prefers-reduced-motion: reduce) { .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }

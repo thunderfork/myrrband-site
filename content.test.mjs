@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId } from './content.mjs';
-import { epk, home, notFound, opening, photoTerms, pressText, privacy, status } from './pages.mjs';
+import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
+import { epk, home, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
 import { sheet } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -31,7 +31,7 @@ const example = () => ({
 });
 const site = {
   url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '', shows: [], problems: [], time: '12 March 2027 at 10:00',
-  asset: f => f, picture: () => ({ src: 'a.webp', srcset: 'a.webp 1w', width: 3, height: 2 }),
+  asset: f => f, picture: () => ({ src: 'a.webp', srcset: 'a.webp 1w', large: 'a-large.webp', width: 3, height: 2 }),
   download: () => ({ href: 'files/a.jpg', width: 3, height: 2 }),
 };
 const changed = change => { const raw = example(); change(raw); return raw; };
@@ -75,9 +75,45 @@ test('the text file for the press has all texts of the press kit', () => {
   assert.doesNotMatch(words, /undefined|[^\r]\n/);
 });
 
-test('the names below the first photo of the press kit are in the order of the photo', () => {
-  const names = epk(check(example(), HERE), site).match(/<figcaption[^>]*>(.*?)<\/figcaption>/)[1].replace(/<[^>]+>/g, '');
-  assert.equal(names, 'Gkogkomitros Savvakis Mexis Ioakeim Katsos');
+test('the surnames are below the photo in the PDF, in the order of the photo, and not on the press kit page', () => {
+  const c = check(example(), HERE);
+  assert.equal(pdf(c).match(/<p class="names">(.*?)<\/p>/)[1].replace(/<[^>]+>/g, ''), 'Gkogkomitros Savvakis Mexis Ioakeim Katsos');
+  assert.doesNotMatch(epk(c, site), /Gkogkomitros|<figcaption/);
+});
+
+test('the ZIP has a folder for each kind of picture', () => {
+  assert.deepEqual(['myrr-band-photo-portrait-1.jpg', 'myrr-member-bass-person-a.jpg', 'myrr-cover-logo-2.png', 'myrr-logo-black.svg'].map(zipPlace),
+    ['band-photos/myrr-band-photo-portrait-1.jpg', 'portraits/myrr-member-bass-person-a.jpg', 'covers/myrr-cover-logo-2.png', 'logos/myrr-logo-black.svg']);
+});
+
+test('each section of the press kit has a copy button beside its title, but not the photos', () => {
+  const c = check(changed(r => {
+    r.press.articles = [{ title: 'Article "A"', url: 'https://example.com/a', note: 'In Greek' }, { title: 'Article B', url: 'https://example.com/b' }];
+    r.album.credits = [{ name: 'Mixing', text: 'Person M' }];
+    r.second = { show: true, title: 'Next' };
+  }), HERE);
+  const html = epk(c, site);
+  assert.deepEqual([...html.matchAll(/<div class="title"><h\d>(.*?)<\/h\d><button[^>]*data-copy="([^"]+)"/g)].map(m => m[1]),
+    ['MYRR press kit', 'Quick facts', 'Debut single: “Song”', 'Second single: “Next”', 'Debut album: “Secret Album”', 'Press', 'Contact']);
+  assert.equal(html.match(/data-copy=/g).length, 7);
+  assert.match(html, /<h2>Photos and logos<\/h2>/);
+  const texts = sectionTexts(c);
+  assert.equal(texts.biography, 'Press text.\n\nSecond part.');
+  assert.equal(texts.album, 'Album text.\n\n1. Track one\n\nMixing: Person M');
+  assert.equal(texts.second, 'Release: Date to be announced');
+  assert.equal(texts.press, 'Article "A"\nIn Greek\nhttps://example.com/a\n\nArticle B\nhttps://example.com/b');
+});
+
+test('the track listing is above the full credits, and both can open and close', () => {
+  const html = epk(check(changed(r => { r.album.credits = [{ name: 'Mixing', text: 'Person M' }]; }), HERE), site);
+  assert.match(html, /<details><summary>Track listing<\/summary>[^]*Track one[^]*<details class="credits"><summary>Full credits/);
+  assert.doesNotMatch(epk(check(changed(r => { r.album.tracks = []; }), HERE), site), /Track listing/);
+});
+
+test('each picture of the press kit opens large, also the logos', () => {
+  const html = epk(check(example(), HERE), site);
+  assert.equal(html.match(/<a class="zoom" href="a-large\.webp"/g).length, html.match(/<img /g).length);
+  assert.equal(html.match(/<a class="zoom" href="files\/myrr-logo-(white|black)\.png"/g).length, 2);
 });
 
 test('only the first sentence of the biography is large, and no word changes', () => {
@@ -131,7 +167,7 @@ test('the release in the line below a title', () => {
 test('copy and download are icons with a name for screen readers', () => {
   const c = check(example(), HERE);
   for (const html of [home(c, site), epk(c, site)]) {
-    assert.match(html, /<button class="tool" type="button" data-copy="mail" aria-label="Copy the email address"/);
+    assert.match(html, /<button class="tool" type="button" data-copy="band@example\.com" aria-label="Copy the email address"/);
     assert.doesNotMatch(html, />(Download|Copy)[^<]*</);
     for (const [link] of html.matchAll(/<a [^>]*\bdownload\b[^>]*>/g)) assert.match(link, /aria-label="Download /);
   }

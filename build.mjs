@@ -6,7 +6,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, singles, today } from './content.mjs';
+import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, singles, today, zipPlace } from './content.mjs';
 import { TooLong, makePdf } from './sheet.mjs';
 import { loadShows } from './shows.mjs';
 import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
@@ -73,7 +73,7 @@ async function makePicture(file) {
   const middle = widths[Math.min(2, widths.length - 1)];
   return [file, {
     src: `${name}-${middle}.webp`, srcset: widths.map(w => `${name}-${w}.webp ${w}w`).join(', '),
-    width: autoOrient.width, height: autoOrient.height,
+    large: `${name}-${widths.at(-1)}.webp`, width: autoOrient.width, height: autoOrient.height,
   }];
 }
 
@@ -115,17 +115,18 @@ try {
   if (process.env.CI) pdf = await fetch(`${url}files/${PDF}`, { signal: AbortSignal.timeout(20000) }).then(async a => (a.ok ? Buffer.from(await a.arrayBuffer()) : null)).catch(() => null);
 }
 
-const kit = Object.fromEntries([...downloads.values()].map(d => [d.name, d.data]));
+// The ZIP: the pictures in folders, and the PDF and the 2 text files at the top
+const kit = Object.fromEntries([...downloads.values()].map(d => [zipPlace(d.name), d.data]));
 for (const file of logos) {
-  kit[file] = read(`design/files/${file}`);
-  write(`files/${file}`, kit[file]);
+  const data = kit[zipPlace(file)] = read(`design/files/${file}`);
+  write(`files/${file}`, data);
 }
 if (pdf) {
   kit[PDF] = pdf;
   write(`files/${PDF}`, pdf);
 }
 kit['myrr-biography-and-credits.txt'] = Buffer.from(`\ufeff${pressText(c, url)}`); // the mark at the start: old editors then show “ and ý correctly
-kit['myrr-photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => downloads.get(f).name), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
+kit['myrr-photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => zipPlace(downloads.get(f).name)), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
 const zip = zipSync(kit, { level: 0 });
 write('files/myrr-press-kit.zip', zip);
 

@@ -8,7 +8,10 @@ import { promisify } from 'node:util';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 import { esc, lineup, paragraphs, releaseWords, secondLabel, singles } from './content.mjs';
-import { IN_PHOTO, bare, logo, opening, rows, temporaryCover, words } from './pages.mjs';
+import { bare, logo, opening, rows, temporaryCover, words } from './pages.mjs';
+
+// The surnames below the photo, from left to right. Fixed, because the photo is fixed
+const IN_PHOTO = ['Gkogkomitros', 'Savvakis', 'Mexis', 'Ioakeim', 'Katsos'];
 
 const ALL_LINKS = 'https://www.submithub.com/link/myrr';
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
@@ -38,7 +41,7 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   <section class="${all.length > 1 ? 'half' : 'wide'}">${all.map(s => record(s, s === c.single ? 'Debut single' : secondLabel(s))).join('\n')}</section>
 </main>
 <footer>
-  <div><p>Press, shows and labels:</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div></div>
+  <div><p>Contact</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div></div>
   <div class="codes"><a href="${ALL_LINKS}">${codes.links}<p>All our links</p></a><a href="${esc(url)}epk">${codes.kit}<p>Photos and logos</p></a></div>
 </footer>`;
 }

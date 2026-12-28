@@ -73,6 +73,10 @@ export function downloadNames(pictures, taken = []) {
   return names;
 }
 
+/** The place of a picture or logo in the ZIP: 'myrr-cover-a.jpg' becomes 'covers/myrr-cover-a.jpg'. */
+export const zipPlace = name =>
+  `${{ 'band-photo': 'band-photos', member: 'portraits', cover: 'covers', logo: 'logos' }[name.match(/^myrr-(band-photo|member|cover|logo)-/)[1]]}/${name}`;
+
 export function youtubeId(url) {
   const id = url.match(/^https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];
   if (!id) throw new Error(`not a link to a YouTube video: ${url}`);
