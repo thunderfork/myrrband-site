@@ -10,15 +10,15 @@
 .top { margin-bottom: -64px; }
 .top.over { background: #0000; }
 /* On a computer the links are in the middle, in 2 groups. With the first movement down the groups move apart, and the small logo
-   appears between them. On the way up, when the large logo is back ("closed", home.js), the small logo goes at once, and the groups
-   close */
+   appears between them. On the way up, when the large logo is back ("closed", home.js), the small logo fades out, and then the
+   groups close */
 @media (min-width: 821px) {
   .top { --space: clamp(18px, 2.6vw, 40px); }
   .top > :first-child { position: absolute; left: 50%; translate: -50%; transition: opacity .5s .2s, scale .7s; }
-  .top.closed > :first-child { scale: .7; transition: none; }
+  .top.closed > :first-child { scale: .7; transition: opacity .4s, scale .7s; }
   .top.closed > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
   .menu { flex: 1; flex-wrap: nowrap; gap: calc(78px + 2 * var(--space)); transition: gap .7s cubic-bezier(.3, 0, .1, 1); }
-  .top.closed:not(:has(> :first-child:focus-visible)) .menu { gap: var(--space); }
+  .top.closed:not(:has(> :first-child:focus-visible)) .menu { gap: var(--space); transition-delay: .2s; }
   .menu span { flex: 1 1 0; display: flex; gap: var(--space); white-space: nowrap; }
   .menu span:first-child { justify-content: end; }
 }
