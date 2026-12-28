@@ -168,6 +168,7 @@ export function home(c, site) {
       })) }),
     },
   }, `<div class="wall" aria-hidden="true" data-back="${site.asset('contact-back.webp')}" data-hand="${site.asset('contact-hand.webp')}"><div>${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div></div>
+<div class="shade" aria-hidden="true"></div>
 <div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
   ${menu('Main', [['#music', 'Music'], ...(withMerch ? [['#merch', 'Merch']] : []), ['#shows', 'Shows'], ['#band', 'Band'], ['#contact', 'Contact'], ['epk', 'Press kit']])}

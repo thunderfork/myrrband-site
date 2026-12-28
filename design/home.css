@@ -7,7 +7,8 @@
 #smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
 /* The header is clear at the very top of the page, and black after the first movement down */
-.top { margin-bottom: -64px; }
+.top { margin-bottom: calc(-1 * var(--head)); }
+.shade { display: none; }
 .top.over { background: #0000; }
 
 /* The links of the band at the left side: small and quiet, larger and clear with the mouse or the keyboard on them. Only the
@@ -34,8 +35,8 @@
 }
 
 /* A menu link stops with the same space above each title. The merch has its own space at the top */
-:is(.shows, .band, .contact) { scroll-margin-top: 88px; }
-.merch { scroll-margin-top: calc(88px - var(--above)); }
+:is(.shows, .band, .contact) { scroll-margin-top: calc(var(--head) + 24px); }
+.merch { scroll-margin-top: calc(var(--head) + 24px - var(--above)); }
 
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 47% of the
    screen height. The logo (36% of the height) with the line below it stays below them at every window shape */
@@ -146,8 +147,13 @@
 
 @media (max-width: 1100px) { .goods { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
 @media (max-width: 820px) {
-  /* The black background of the header slides in from above and becomes solid at the speed of the finger (home.js) */
+  /* The black background of the header slides in from above, in 2 parts. The .shade hangs on the bottom edge of the window, which
+     the browser itself moves down while its address bar goes away. So the shade comes in exactly with the address bar, and is
+     complete when the bar is gone (100svh: the window with the address bar, 100lvh: without it). A script is too late for
+     this: Chrome tells the page only afterwards. The ::before follows the scroll (home.js): it keeps the header black further
+     down, and does all the work in a browser whose bar does not move */
   .top { background: none; transition: none; }
+  .shade { display: block; position: fixed; z-index: 4; left: 0; right: 0; bottom: max(100svh, 100lvh - var(--head)); height: var(--head); background: var(--black); pointer-events: none; }
   .top::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--black); opacity: var(--in, 0); translate: 0 calc((var(--in, 0) - 1) * 100%); }
   .menu:popover-open { bottom: 56px; } /* above the bar */
   .wall div { bottom: 56px; } /* above the bar, so that the brush never covers the footer */
@@ -170,7 +176,7 @@
   .first picture::after { background: linear-gradient(#0009, #0000 90px); }
   .name { left: 0; right: 0; bottom: 76px; translate: none; }
   .name p { margin-top: 14px; font-size: 4.2vw; } /* as wide as the logo */
-  .single { scroll-margin-top: 80px; margin-top: 40px; display: flex; flex-direction: column; }
+  .single { scroll-margin-top: calc(var(--head) + 16px); margin-top: 40px; display: flex; flex-direction: column; }
   .single .words { display: contents; }
   .single .words > * { margin-inline: var(--pad); }
   .single .icons.named { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0; }

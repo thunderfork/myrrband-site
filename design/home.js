@@ -1,16 +1,11 @@
 // The header is clear only at the very top of the page. On a computer it becomes black with the first movement down. On a phone
-// its black background comes in with the finger (--in, from 0 to 1), while the address bar of the browser goes away. Chrome first
-// hides its address bar (56 pixels: the window becomes higher than the page's own measure of it), and only then the page scrolls.
-// Safari does both at the same time
+// its black background comes in with the scroll: --in goes from 0 to 1 (home.css)
 const header = document.querySelector('.top');
 function atTop() {
   header.classList.toggle('over', scrollY <= 0);
-  const gone = Math.max(scrollY, innerHeight - document.documentElement.clientHeight);
-  header.style.setProperty('--in', Math.min(1, Math.max(0, gone / 56)));
+  header.style.setProperty('--in', Math.min(1, Math.max(0, scrollY / header.offsetHeight)));
 }
 addEventListener('scroll', atTop, { passive: true });
-addEventListener('resize', atTop);
-window.visualViewport?.addEventListener('resize', atTop);
 atTop();
 
 // The artwork behind the page: it comes when the first photo goes, moves slowly with the page, and is clear at the contact
