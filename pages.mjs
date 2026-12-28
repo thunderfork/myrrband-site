@@ -129,6 +129,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
       ${named(single.links)}
     </div>
     <div class="video">
+      ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
       <a class="frame" href="${esc(single.video)}" ${out} data-video="${id}" data-title="MYRR, ${esc(single.title)}, music video" aria-label="Play the video ${esc(single.title)}">
         ${image(site, single.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
         <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
