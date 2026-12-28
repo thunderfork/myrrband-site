@@ -255,7 +255,7 @@ export function epk(c, site) {
       ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div><p>${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span><br>${get(p.photo, p.name)}</p></li>`).join('\n      ')}
     </ul>
     <ul class="files faces">
-      ${members.map(m => `<li>${image(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
+      ${members.map(m => `<li>${image(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br><span class="quiet">${size(m.photo)}</span><br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
     </ul>
     <ul class="files">
       ${cover(single)}

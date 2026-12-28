@@ -8,7 +8,7 @@
   "links": [
     { "service": "Spotify", "url": "https://open.spotify.com/track/5cFDrNKfCQplNhe3Mz88WY" },
     { "service": "Apple Music", "url": "https://music.apple.com/us/song/for-a-ghost/6830826426" },
-    { "service": "Bandcamp", "url": "https://myrrband.bandcamp.com/" },
+    { "service": "Bandcamp", "url": "https://myrrband.bandcamp.com/track/for-a-ghost" },
     { "service": "Deezer", "url": "https://www.deezer.com/track/4391403601" },
     { "service": "Tidal", "url": "https://tidal.com/track/576003681" }
   ],
