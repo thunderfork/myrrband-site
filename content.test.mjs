@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, today, upcoming, youtubeId } from './content.mjs';
-import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
+import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, today, upcoming, youtubeId } from './content.mjs';
+import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -51,9 +51,35 @@ test('a picture is saved 1 time in each width, and never larger than it is', () 
 });
 
 test('2 pictures for the press never get the same name', () => {
-  const names = files => [...downloadNames(files, ['logo.png']).values()];
-  assert.deepEqual(names(['media/a.jpg', 'media/b.PNG', 'media/a.jpg']), ['a.jpg', 'b.png']);
-  assert.deepEqual(names(['media/a.jpg', 'media/A.webp', 'media/old/a.jpeg', 'media/logo.png']), ['a.jpg', 'A-2.jpg', 'a-3.jpg', 'logo-2.png']);
+  const names = pictures => [...downloadNames(pictures, ['logo.png']).values()];
+  assert.deepEqual(names([['media/1.jpg', 'a'], ['media/2.PNG', 'b'], ['media/1.jpg', 'c']]), ['a.jpg', 'b.png']);
+  assert.deepEqual(names([['media/1.jpg', 'a'], ['media/2.webp', 'A'], ['media/3.jpeg', 'a'], ['media/4.png', 'logo']]), ['a.jpg', 'A-2.jpg', 'a-3.jpg', 'logo-2.png']);
+});
+
+test('the pictures for the press have names that say what they show', () => {
+  const photo = file => ({ photo: file });
+  const c = {
+    press: { photos: [photo('1'), photo('2'), photo('2'), photo('3'), photo('4')] },
+    members: { members: [{ photo: '5', role: 'Bass', name: 'José O’Neil' }, { photo: '6', role: 'Vocals, guitars', name: 'Άννα' }] },
+    single: { cover: '7', title: 'For a Ghost' }, album: { cover: '8', title: ' What? “Yes”!' },
+  };
+  assert.deepEqual(pressPictures(c, file => file === '2').map(([, name]) => name), ['myrr-band-photo-landscape-1', 'myrr-band-photo-portrait-1',
+    'myrr-band-photo-landscape-2', 'myrr-band-photo-landscape-3', 'myrr-member-bass-jose-oneil', 'myrr-member-vocals-guitars', 'myrr-cover-for-a-ghost', 'myrr-cover-what-yes']);
+});
+
+test('the text file for the press has all texts of the press kit', () => {
+  const c = check(example(), HERE), words = pressText(c, site.url);
+  for (const part of ['https://example.com/test/epk', 'Second part.', 'Bass: Person A', '“Song”', VIDEO, 'Secret Album', '1. Track one', photoTerms(c.press), 'band@example.com', 'Spotify: https://example.com/band']) assert.ok(words.includes(part), part);
+  assert.doesNotMatch(words, /undefined|[^\r]\n/);
+});
+
+test('copy and download are icons with a name for screen readers', () => {
+  const c = check(example(), HERE);
+  for (const html of [home(c, site), epk(c, site)]) {
+    assert.match(html, /<button class="tool" type="button" data-copy="mail" aria-label="Copy the email address"/);
+    assert.doesNotMatch(html, />(Download|Copy)[^<]*</);
+    for (const [link] of html.matchAll(/<a [^>]*\bdownload\b[^>]*>/g)) assert.match(link, /aria-label="Download /);
+  }
 });
 
 test('YouTube links', () => {

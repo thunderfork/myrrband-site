@@ -53,9 +53,14 @@ ul, ol { list-style: none; padding: 0; }
 .icons.named { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 10px 20px; margin-left: 0; }
 .icons.named a { width: auto; height: auto; gap: 6px; padding: 6px 0; font-size: 17px; line-height: 1.2; text-decoration: none; }
 
-.mail { font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+/* Copy and download: an icon, with the words in a tooltip */
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; transition: color .2s, scale .2s; }
+.tool:hover { color: #fff; scale: 1.15; }
+.tool svg, .btn svg { width: 26px; height: 26px; fill: currentColor; }
+
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 footer { padding: 26px var(--pad) 40px; font-size: 18px; color: var(--ash); display: flex; flex-wrap: wrap; gap: 6px 32px; justify-content: space-between; }
-footer button, .copy { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: 5px; cursor: pointer; }
+footer button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: 5px; cursor: pointer; }
 
 @media (max-width: 820px) {
   body { font-size: 21px; }

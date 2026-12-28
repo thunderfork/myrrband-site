@@ -5,7 +5,7 @@
 .kit h2 { font-size: clamp(34px, 3.6vw, 50px); margin-bottom: 22px; }
 .kit section { padding-top: clamp(44px, 5vw, 68px); }
 .kit .intro { padding-top: clamp(24px, 3vw, 44px); display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
-.copy { margin-top: 10px; }
+#bio-text + .tool { margin: 6px 0 0 -9px; }
 .intro .btns { margin-top: 26px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); }
 dl { display: grid; grid-template-columns: 9em 1fr; gap: 8px 20px; align-content: start; }
@@ -33,7 +33,12 @@ details + p { margin-top: 18px; }
 .faces img { aspect-ratio: 2/3; object-fit: cover; }
 .on-light { background: var(--bone); color: #000; }
 .on-dark { background: var(--soot); color: #fff; }
-.files p { margin-top: 10px; line-height: 1.3; }
+.files p { line-height: 1.3; }
+.files .line { display: flex; justify-content: space-between; gap: 4px; margin-top: 10px; }
+.files .line .tool { margin: -6px -9px 0 0; }
+.files .line span .tool { margin: -6px 0 0 14px; }
+.everything { align-items: center; }
+.everything .btn { padding: 12px 22px; line-height: 0; }
 #photos .btns { margin-bottom: 32px; }
 .mail { font-size: clamp(28px, 2.8vw, 40px); }
 
@@ -51,6 +56,9 @@ details + p { margin-top: 18px; }
   .intro > img { order: -1; }
   .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .files.faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .files .line { flex-direction: column; align-items: start; gap: 0; }
+  .files .line .tool { margin: 0 0 0 -9px; }
+  .files .line span .tool { margin: 0 14px 0 0; }
   .files.faces p { font-size: clamp(15px, 4.6vw, 21px); }
   dl { grid-template-columns: 6em 1fr; gap: 8px 14px; }
   dt, dd { line-height: 1.3; }

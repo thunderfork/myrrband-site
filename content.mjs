@@ -1,7 +1,7 @@
 // Reads and checks the content that the band edits. A part with a mistake keeps its last good version, and the status page
 // shows the mistake.
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, extname, join, normalize } from 'node:path';
+import { extname, join, normalize } from 'node:path';
 
 export const SERVICES = {
   Spotify: 'spotify', 'Apple Music': 'applemusic', Bandcamp: 'bandcamp', Deezer: 'deezer', Tidal: 'tidal',
@@ -31,12 +31,30 @@ export function pictureWidths(width) {
   return [...new Set([...widths.filter(w => w < width), Math.min(width, widths.at(-1))])];
 }
 
-/** The name of each picture for the press, always JPG or PNG. 2 pictures never get the same name: photo.jpg and photo.webp become
- *  photo.jpg and photo-2.jpg. `taken` has the names that other files use. */
-export function downloadNames(files, taken = []) {
+/** 'Drink from the Cup of Ruin' becomes 'drink-from-the-cup-of-ruin'. */
+const slug = words => words.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** The pictures for the press, each with the start of its file name: [['media/a.jpg', 'myrr-member-bass-person-a']].
+ *  `upright(file)` tells if a photo is higher than wide. */
+export function pressPictures(c, upright) {
+  const count = { portrait: 0, landscape: 0 }, name = (...parts) => ['myrr', ...parts.map(slug)].filter(Boolean).join('-');
+  return [
+    ...[...new Set(c.press.photos.map(p => p.photo))].map(file => {
+      const kind = upright(file) ? 'portrait' : 'landscape';
+      return [file, name('band-photo', kind, String(++count[kind]))];
+    }),
+    ...c.members.members.map(m => [m.photo, name('member', m.role, m.name)]),
+    ...[c.single, c.album].map(record => [record.cover, name('cover', record.title)]),
+  ];
+}
+
+/** The full name of each picture for the press, always JPG or PNG. 2 pictures never get the same name: the second one gets -2.
+ *  `taken` has the names that other files use. */
+export function downloadNames(pictures, taken = []) {
   const used = new Set(taken.map(name => name.toLowerCase())), names = new Map();
-  for (const file of new Set(files)) {
-    const start = basename(file, extname(file)), end = extname(file).toLowerCase() === '.png' ? '.png' : '.jpg';
+  for (const [file, start] of pictures) {
+    if (names.has(file)) continue;
+    const end = extname(file).toLowerCase() === '.png' ? '.png' : '.jpg';
     let name = start + end;
     for (let i = 2; used.has(name.toLowerCase()); i++) name = `${start}-${i}${end}`;
     used.add(name.toLowerCase());

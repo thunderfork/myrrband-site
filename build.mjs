@@ -6,9 +6,9 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, downloadNames, esc, load, pictureWidths, today } from './content.mjs';
+import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, today } from './content.mjs';
 import { loadShows } from './shows.mjs';
-import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
+import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
@@ -56,7 +56,12 @@ cpSync(join(HERE, 'design/fonts'), join(DIST, 'fonts'), { recursive: true });
 const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', 'design/video-frame.webp',
   c.single.videoPicture, c.single.cover, c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
   ...c.merch.products.map(p => p.picture)];
-const forPress = [...c.press.photos.map(p => p.photo), ...c.members.members.map(m => m.photo), c.single.cover, c.album.cover];
+const uprights = new Set();
+for (const { photo } of c.press.photos) {
+  const { autoOrient } = await sharp(read(photo)).metadata();
+  if (autoOrient.height > autoOrient.width) uprights.add(photo);
+}
+const forPress = pressPictures(c, file => uprights.has(file));
 
 async function makePicture(file) {
   const data = read(file);
@@ -90,20 +95,21 @@ async function makeDownload(file) {
 }
 
 const all = (files, make) => Promise.all([...new Set(files)].map(make)).then(pairs => new Map(pairs));
-const [pictures, downloads] = await Promise.all([all(shown, makePicture), all(forPress, makeDownload)]);
+const [pictures, downloads] = await Promise.all([all(shown, makePicture), all(forPress.map(([file]) => file), makeDownload)]);
 
 const kit = Object.fromEntries([...downloads.values()].map(d => [d.name, d.data]));
 for (const file of logos) {
   kit[file] = read(`design/files/${file}`);
   write(`files/${file}`, kit[file]);
 }
-kit['photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => downloads.get(f).name), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
+kit['myrr-biography-and-credits.txt'] = Buffer.from(`\ufeff${pressText(c, url)}`); // the mark at the start: old editors then show “ and ý correctly
+kit['myrr-photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => downloads.get(f).name), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));
 const zip = zipSync(kit, { level: 0 });
 write('files/myrr-press-kit.zip', zip);
 
 // Styles, scripts and small pictures get a mark in the address, so that a browser never mixes old and new files
 const assets = {};
-for (const file of ['site.css', 'home.css', 'epk.css', 'home.js', 'epk.js', 'smoke.js', 'share.jpg', 'icon.svg', 'icon.png']) {
+for (const file of ['site.css', 'home.css', 'epk.css', 'home.js', 'epk.js', 'copy.js', 'smoke.js', 'share.jpg', 'icon.svg', 'icon.png']) {
   const data = read(`design/${file}`);
   write(file, data);
   assets[file] = `${file}?v=${mark(data)}`;

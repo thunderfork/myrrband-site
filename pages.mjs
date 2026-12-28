@@ -7,6 +7,9 @@ import { SERVICES, esc, lineup, longDate, paragraphs, upcoming, youtubeId } from
 const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
 const icon = service => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${SERVICES[service]}"/></svg>`;
+const tool = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Copies the text of the element with this id (copy.js). Hidden without the script
+const copyButton = (id, label) => `<button class="tool" type="button" data-copy="${id}" aria-label="${label}" title="${label}" hidden>${tool('copy')}</button>`;
 const out = 'target="_blank" rel="noopener"';
 // The line break stays after <br>, because the "Copy this text" button reads only the text
 const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
@@ -66,8 +69,24 @@ ${body}
 /** What the press may do with the photos: on the press kit, in each photo file and in the ZIP. */
 export const photoTerms = press => `Band photos and portraits: free for press use with the credit “Photo: ${press.photographer}”.`;
 
+/** The texts of the press kit as a plain file for the ZIP. */
+export function pressText({ single, album, biography, members, press, contact }, url) {
+  const facts = items => items.map(i => `${i.name}: ${i.text}`), links = items => items.map(l => `${l.service}: ${l.url}`);
+  const parts = [
+    ['MYRR press kit', `${url}epk`],
+    ['BIOGRAPHY', '', biography.press],
+    ['QUICK FACTS', '', `From: ${biography.from}`, `Genre: ${biography.genre}`, `For fans of: ${biography.fansOf}`, `Label: ${biography.label}`,
+      ...lineup(members.members).map(([role, people]) => `${role}: ${people.join(', ')}`)],
+    [`DEBUT SINGLE: “${single.title}”`, '', single.press, '', ...facts([...single.facts, ...single.credits]), '', `Watch the video: ${single.video}`, ...links(single.links)],
+    [`DEBUT ALBUM: “${album.title}”`, '', album.press, '', ...album.tracks.map((t, i) => `${i + 1}. ${t}`), '', ...facts([...album.facts, ...album.credits])],
+    ['PHOTOS', '', photoTerms(press)],
+    ['CONTACT', '', contact.email, ...links([...contact.links, ...contact.streaming])],
+  ];
+  return `${parts.map(lines => lines.join('\n')).join('\n\n\n')}\n`.replace(/\r?\n/g, '\r\n');
+}
+
 const write = contact => `<p>Press, shows and labels:</p>
-      <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
+      <div class="mail"><a id="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>${copyButton('mail', 'Copy the email address')}</div>
       ${social(contact.links)}`;
 
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
@@ -83,7 +102,7 @@ export function home(c, site) {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
     description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
-    scripts: ['home.js', 'smoke.js'],
+    scripts: ['home.js', 'copy.js', 'smoke.js'],
     css: ['home.css'],
     smoke: true,
     data: {
@@ -118,7 +137,10 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
     <source media="(max-width: 820px)" srcset="${phone.srcset}" sizes="100vw" width="${phone.width}" height="${phone.height}">
     <img src="${wide.src}" srcset="${wide.srcset}" sizes="100vw" width="${wide.width}" height="${wide.height}" alt="The five members of MYRR, faces half in shadow" fetchpriority="high">
   </picture>
-  <h1>${logo('MYRR')}<span class="shine">${logo()}</span></h1>
+  <div class="name">
+    <h1>${logo('MYRR')}<span class="shine">${logo()}</span></h1>
+    <p>Melodic death metal from Athens, Greece</p>
+  </div>
 </header>
 
 <main>
@@ -197,18 +219,20 @@ const record = (site, { cover, alt, below, press, facts, credits, end = '' }) =>
 export function epk(c, site) {
   const { single, album, biography, press, contact } = c;
   const members = c.members.members;
-  const get = (file, label) => `<a href="${site.download(file).href}" download aria-label="Download ${esc(label)}">Download</a>`;
+  const save = (href, label, format = '') => `<a class="tool" href="${href}" download aria-label="Download ${esc(label)}" title="Download ${esc(label)}">${format}${tool('download')}</a>`;
+  // The words below a picture, with the download icon beside them
+  const line = (file, label, words) => `<div class="line"><p>${words}</p>${save(site.download(file).href, label)}</div>`;
   const size = file => {
     const { width, height } = site.download(file);
     return `${width} × ${height}${height > width ? ', vertical' : ''}`;
   };
-  const cover = record => `<li><div class="box whole">${image(site, record.cover, `Cover of ${record.title}`, '(max-width: 820px) 45vw, 310px')}</div><p>Cover of “${esc(record.title)}”<br>${get(record.cover, `the cover of ${record.title}`)}</p></li>`;
-  const logoFile = (name, colour) => `<li><div class="box ${colour === 'white' ? 'on-dark' : 'on-light'}">${logo(name)}</div><p>${name}<br>Download <a href="files/myrr-logo-${colour}.png" download aria-label="Download the ${colour} logo as PNG">PNG</a> or <a href="files/myrr-logo-${colour}.svg" download aria-label="Download the ${colour} logo as SVG">SVG</a></p></li>`;
+  const cover = record => `<li><div class="box whole">${image(site, record.cover, `Cover of ${record.title}`, '(max-width: 820px) 45vw, 310px')}</div>${line(record.cover, `the cover of ${record.title}`, `Cover of “${esc(record.title)}”`)}</li>`;
+  const logoFile = (name, colour) => `<li><div class="box ${colour === 'white' ? 'on-dark' : 'on-light'}">${logo(name)}</div><div class="line"><p>${name}</p><span>${['PNG', 'SVG'].map(f => save(`files/myrr-logo-${colour}.${f.toLowerCase()}`, `the ${colour} logo as ${f}`, f)).join('')}</span></div></li>`;
   return page(site, {
     file: 'epk.html',
     title: 'MYRR press kit | Biography, music, photos and logos',
     description: `Press kit of MYRR, ${biography.genre.toLowerCase()} from ${biography.from}: biography, video, album, photos and logos to download, and contact.`,
-    scripts: ['epk.js'],
+    scripts: ['epk.js', 'copy.js'],
     css: ['epk.css'],
   }, `<header class="top">
   <a href="./" aria-label="MYRR, main site">${logo()}</a>
@@ -219,7 +243,7 @@ export function epk(c, site) {
     <div>
       <h1>MYRR press kit</h1>
       <div id="bio-text">${words(biography.press)}</div>
-      <button class="copy" id="copy" type="button" hidden>Copy this text</button>
+      ${copyButton('bio-text', 'Copy the biography')}
       <div class="btns"><a class="btn main" href="${esc(single.video)}" ${out}>Watch the video</a><a class="btn" href="#photos">Get photos and logos</a></div>
     </div>
     ${image(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}
@@ -251,12 +275,12 @@ export function epk(c, site) {
   <section id="photos">
     <h2>Photos and logos</h2>
     <p>${esc(photoTerms(press))}</p>
-    <div class="btns"><a class="btn main" href="files/myrr-press-kit.zip" download>Download everything (ZIP, ${site.zipSize})</a></div>
+    <div class="btns everything"><a class="btn main" href="files/myrr-press-kit.zip" download aria-label="Download everything as a ZIP file" title="Download everything as a ZIP file">${tool('download')}</a><p>Everything in 1 ZIP file, with the texts: ${site.zipSize}</p></div>
     <ul class="files">
-      ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div><p>${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span><br>${get(p.photo, p.name)}</p></li>`).join('\n      ')}
+      ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div>${line(p.photo, p.name, `${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span>`)}</li>`).join('\n      ')}
     </ul>
     <ul class="files faces">
-      ${members.map(m => `<li>${image(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br><span class="quiet">${size(m.photo)}</span><br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
+      ${members.map(m => `<li>${image(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}${line(m.photo, `the portrait of ${m.name}`, `${esc(m.name)}<br><span class="quiet">${size(m.photo)}</span>`)}</li>`).join('\n      ')}
     </ul>
     <ul class="files">
       ${cover(single)}
