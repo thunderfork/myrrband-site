@@ -28,12 +28,17 @@
 
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 55% of the
    screen height, and the logo (36% of the height) stays below them at every window shape */
-.first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 44px); position: relative; height: var(--h); overflow: hidden; }
-.first picture { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
+.first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 44px); position: relative; height: var(--h); }
+.first picture { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
 .first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .55 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
-.first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); animation: out-of-the-dark 6s ease-in-out both; }
+.first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); animation: out-of-the-dark 4s ease-in-out both; }
 @keyframes out-of-the-dark { from { opacity: 0; } }
+/* When the logo is fully visible, a band of light moves over it 1 time: a white copy with a glow, seen only through a
+   moving mask. The padding gives the glow space at the edges */
+.shine { --band: linear-gradient(105deg, #0000 42%, #000 50%, #0000 58%) 100% 0 / 300% 100% no-repeat; position: absolute; inset: -20px; padding: 20px; color: #fff; pointer-events: none; -webkit-mask: var(--band); mask: var(--band); animation: shine 1.6s 4s ease-in-out both; }
+.shine .logo { filter: drop-shadow(0 0 7px #fffc); }
+@keyframes shine { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 
 /* The single: the video and the words side by side in 1 screen, on the smoke */
 .single h2 { margin-bottom: 22px; }
@@ -148,4 +153,4 @@
   .shows li time { grid-column: 1 / -1; }
   .contact { min-height: 66svh; }
 }
-@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }

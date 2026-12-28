@@ -118,7 +118,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
     <source media="(max-width: 820px)" srcset="${phone.srcset}" sizes="100vw" width="${phone.width}" height="${phone.height}">
     <img src="${wide.src}" srcset="${wide.srcset}" sizes="100vw" width="${wide.width}" height="${wide.height}" alt="The five members of MYRR, faces half in shadow" fetchpriority="high">
   </picture>
-  <h1>${logo('MYRR')}</h1>
+  <h1>${logo('MYRR')}<span class="shine">${logo()}</span></h1>
 </header>
 
 <main>
