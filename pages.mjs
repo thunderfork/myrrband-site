@@ -140,7 +140,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 
   <section class="contact" id="contact">
     <div class="words">
-      <h2 class="quiet">Contact</h2>
+      <h2>Contact</h2>
       <a class="mail" href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>
       ${social(contact.links)}
     </div>

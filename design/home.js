@@ -13,7 +13,7 @@ function moveWall() {
   const end = part((innerHeight - place.top) / Math.min(place.height, innerHeight));
   wall.style.opacity = part((scrollY / innerHeight - .3) / .5) * (.4 + .6 * end);
   const way = part(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
-  art.style.transform = calm.matches ? '' : `translateY(${20 - 12 * way}%)`;
+  art.style.transform = calm.matches ? '' : `translateY(${12 - 12 * way}%)`;
 }
 for (const event of ['scroll', 'resize', 'load']) addEventListener(event, moveWall, { passive: true });
 moveWall();
