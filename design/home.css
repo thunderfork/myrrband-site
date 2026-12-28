@@ -65,14 +65,11 @@
 .shine .logo { filter: drop-shadow(0 0 4px #fff6); }
 @keyframes shine { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 
-/* On a computer the sections are in the middle, with small titles in capitals. Only the text about the band has 2 columns from the
-   left edge */
-@media (min-width: 821px) {
-  main { --title: clamp(32px, 2.6vw, 48px); }
-  main h2 { font-size: var(--title); font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
-  :is(.single, .merch, .shows, .contact) { text-align: center; }
-  :is(.single, .merch, .shows) p { margin-inline: auto; }
-}
+/* The sections are in the middle, with small titles in capitals. Only the text about the band starts at the left edge */
+main { --title: clamp(32px, 2.6vw, 48px); }
+main h2 { font-size: var(--title); font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
+:is(.single, .merch, .shows, .contact) { text-align: center; }
+:is(.single, .merch, .shows) p { margin-inline: auto; }
 
 /* The single: the video with the words below it, in 1 screen, on the smoke */
 @media (min-width: 821px) {
@@ -97,7 +94,7 @@
 
 /* Merch: 4 products in 1 row, the others with the arrows (home.js) or a swipe */
 .merch { --above: clamp(56px, 6vw, 104px); padding: var(--above) 0 clamp(64px, 9vw, 140px); }
-.merch-head { min-height: 52px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: end; }
+.merch-head { padding: 0 var(--pad); }
 .arrows { display: flex; gap: 8px; }
 .arrows button { width: 52px; height: 52px; padding: 0; border: 0; background: var(--soot); color: var(--bone); cursor: pointer; display: grid; place-items: center; transition: background .2s, opacity .2s; }
 .arrows button:hover { background: var(--blood); }
@@ -114,7 +111,6 @@
 /* On a computer the arrows stand at the left and the right of the products, at the middle of the pictures */
 @media (min-width: 821px) {
   .merch { --count: 4; --beside: calc(var(--pad) + 68px); position: relative; }
-  .merch-head { display: block; min-height: 0; }
   .goods { margin: 30px var(--beside) 0; }
   .arrows button { position: absolute; top: calc(var(--above) + 1.1 * var(--title) + 30px + (100vw - 2 * var(--beside) - (var(--count) - 1) * 20px) / var(--count) / 2 - 26px); background: none; }
   .arrows button:disabled { background: none; }
@@ -162,15 +158,14 @@
 /* Contact: a heading like the other sections, without a line above it. The words are above the hand of the artwork behind the page */
 .contact { min-height: min(80svh, 760px); padding: 0 var(--pad) 40px; }
 .contact h2 { margin-bottom: 26px; }
+/* The address is exactly in the middle: its copy button takes no space */
+.contact .words { display: flex; flex-direction: column; align-items: center; }
+.mail { position: relative; font-size: clamp(28px, 2.4vw, 40px); font-weight: 400; }
+.mail .tool { position: absolute; left: calc(100% + 8px); }
+.contact .icons { margin: 18px 0 0; }
 /* On a computer the section and the footer (92px) fill the screen, and the words are in the middle between the header (64px) and the
-   footer. The address is exactly in the middle: its copy button takes no space */
-@media (min-width: 821px) {
-  .contact { scroll-margin-top: 0; min-height: calc(100svh - 92px); padding-block: 64px 0; display: grid; align-content: center; }
-  .contact .words { display: flex; flex-direction: column; align-items: center; }
-  .mail { position: relative; font-size: clamp(28px, 2.4vw, 40px); font-weight: 400; }
-  .mail .tool { position: absolute; left: calc(100% + 8px); }
-  .contact .icons { margin: 18px 0 0; }
-}
+   footer */
+@media (min-width: 821px) { .contact { scroll-margin-top: 0; min-height: calc(100svh - 92px); padding-block: 64px 0; display: grid; align-content: center; } }
 
 /* An upright phone is too narrow for the frame and a video that is easy to use: there the frame goes while the video plays */
 @media (max-width: 500px) and (orientation: portrait) {
@@ -216,12 +211,12 @@
   .five figure { scroll-snap-align: center; padding-bottom: 6px; }
   .band-words { columns: 1; font-size: 23px; }
   .arrows { display: none; }
-  .merch-head { min-height: 0; }
   .goods { margin-inline: 0; padding-inline: var(--pad); scroll-padding-inline: var(--pad); grid-auto-columns: 70vw; gap: 12px; }
   .merch-end { font-size: 23px; }
   .shows li { grid-template-columns: 1fr auto; }
   .shows li time { grid-column: 1 / -1; }
   .contact { min-height: 66svh; }
-  .mail { font-size: clamp(24px, 7.8vw, 38px); } /* the address and its copy button in 1 row */
+  .mail { font-size: clamp(22px, 7.2vw, 34px); } /* the address and its copy button in 1 row */
+  .mail .tool { left: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .top > :first-child, .menu { transition: none !important; } .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
