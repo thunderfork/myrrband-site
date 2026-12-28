@@ -98,7 +98,7 @@ export function check(raw, folder) {
     album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
     members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
-    contact: { email, links },
+    contact: { email, links, streaming: links },
   };
   return Object.fromEntries(Object.entries(files).map(([name, checks]) => [name, fields(checks)(raw[name], name)]));
 }

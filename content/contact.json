@@ -3,7 +3,14 @@
   "links": [
     { "service": "Instagram", "url": "https://www.instagram.com/myrrband/" },
     { "service": "Facebook", "url": "https://www.facebook.com/myrrband" },
-    { "service": "YouTube", "url": "https://www.youtube.com/@myrrband" },
-    { "service": "TikTok", "url": "https://www.tiktok.com/@myrrband" }
+    { "service": "TikTok", "url": "https://www.tiktok.com/@myrrband" },
+    { "service": "YouTube", "url": "https://www.youtube.com/@myrrband" }
+  ],
+  "streaming": [
+    { "service": "Spotify", "url": "https://open.spotify.com/artist/3IRuFQEdN5mU3fNlI4tTSb" },
+    { "service": "Apple Music", "url": "https://music.apple.com/us/artist/myrr/6830826036" },
+    { "service": "Bandcamp", "url": "https://myrrband.bandcamp.com/" },
+    { "service": "Deezer", "url": "https://www.deezer.com/artist/435451531" },
+    { "service": "Tidal", "url": "https://tidal.com/artist/10642130" }
   ]
 }

@@ -12,8 +12,9 @@ const rows = items => `<dl>${items.map(i => `<dt>${esc(i.name)}</dt><dd>${esc(i.
 
 const named = links => links.length ? `<div class="icons named">${links.map(l =>
   `<a href="${esc(l.url)}" ${out}>${icon(l.service)}${esc(l.service)}</a>`).join('\n')}</div>` : '';
-const social = links => links.length ? `<div class="icons">${links.map(l =>
-  `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}" title="${esc(l.service)}">${icon(l.service)}</a>`).join('\n')}</div>` : '';
+const bare = links => links.map(l =>
+  `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}" title="${esc(l.service)}">${icon(l.service)}</a>`).join('\n');
+const social = links => links.length ? `<div class="icons">${bare(links)}</div>` : '';
 
 function image(site, file, alt, sizes, first = false) {
   const p = site.picture(file);
@@ -67,6 +68,7 @@ export function home(c, site) {
   const shows = upcoming(c.shows.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
   const id = youtubeId(single.video);
+  const everywhere = [...contact.links, ...contact.streaming];
   return page(site, {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
@@ -81,7 +83,7 @@ export function home(c, site) {
       image: site.url + site.asset('share.jpg'), email: contact.email,
       member: c.members.members.map(m => ({ '@type': 'Person', name: m.name })),
       track: { '@type': 'MusicRecording', name: single.title, url: single.video },
-      sameAs: contact.links.map(l => l.url),
+      sameAs: everywhere.map(l => l.url),
     },
   }, `<div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
@@ -93,6 +95,7 @@ export function home(c, site) {
     <a href="epk">Press kit</a>
   </nav>
 </div>
+${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${bare(everywhere)}</nav>` : ''}
 <header class="first">
   <picture>
     <source media="(max-width: 820px)" srcset="${phone.srcset}" sizes="100vw" width="${phone.width}" height="${phone.height}">
@@ -219,7 +222,7 @@ export function epk(c, site) {
       ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${image(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div><p>${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span><br>${get(p.photo, p.name)}</p></li>`).join('\n      ')}
     </ul>
     <ul class="files faces">
-      ${members.map(m => `<li>${image(site, m.portrait, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
+      ${members.map(m => `<li>${image(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}<p>${esc(m.name)}<br>${get(m.photo, `the portrait of ${m.name}`)}</p></li>`).join('\n      ')}
     </ul>
     <ul class="files">
       ${cover(single)}

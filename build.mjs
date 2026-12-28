@@ -28,7 +28,7 @@ cpSync(join(HERE, 'design/fonts'), join(DIST, 'fonts'), { recursive: true });
 
 // Pictures for the pages: several widths as WebP. Pictures for the press: JPG or PNG without hidden data
 const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', c.single.videoPicture, c.single.cover,
-  c.album.cover, ...c.members.members.map(m => m.portrait), ...c.press.photos.map(p => p.photo)];
+  c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo)];
 const forPress = [...c.press.photos.map(p => p.photo), ...c.members.members.map(m => m.photo), c.single.cover, c.album.cover];
 
 async function makePicture(file) {

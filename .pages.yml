@@ -138,8 +138,8 @@ content:
         fields:
           - { name: name, label: Name, type: string, required: true }
           - { name: role, label: Role, type: string, required: true, description: "For example Vocals, Guitars, Bass or Drums" }
-          - { name: portrait, label: Portrait on the site, type: image, required: true, description: "Square, with the face in the middle of the red circle, as in the other portraits" }
-          - { name: photo, label: Photo to download, type: image, required: true, description: The large photo for the press }
+          - { name: portrait, label: Portrait on the home page, type: image, required: true, description: "Square, with the face in the middle of the red circle, as in the other portraits" }
+          - { name: photo, label: Photo to download, type: image, required: true, description: The large photo for the press. The press kit shows it }
 
   - name: press
     label: Press
@@ -195,6 +195,24 @@ content:
             required: true
             options:
               values: [Instagram, Facebook, YouTube, TikTok]
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://.+$", message: "The link starts with https://" }
+      - name: streaming
+        label: Music services
+        description: The page of the band on each service, not one song. The menu at the left side of the home page uses these links
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{service}" }
+        fields:
+          - name: service
+            label: Service
+            type: select
+            required: true
+            options:
+              values: [Spotify, Apple Music, Bandcamp, Deezer, Tidal]
           - name: url
             label: Link
             type: string

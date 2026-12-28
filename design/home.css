@@ -1,16 +1,30 @@
 /* Slow smoke behind the page. It shows where the page has no photo */
 #smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
-/* The header is clear over the photo, and black with the small logo after that */
+/* The header is clear at the very top of the page, and black with the small logo after the first movement down */
 .top { margin-bottom: -64px; }
 .top .logo { transition: opacity .3s; }
 .top.over { background: #0000; }
 .top.over > a { visibility: hidden; }
 
+/* The links of the band at the left side: small and quiet, larger and clear with the mouse or the keyboard on them. Only the
+   drawing grows, so that the icon under the mouse stays under the mouse. A phone has no free space at the side */
+.side { display: none; }
+@media (min-width: 821px) {
+  :root { --pad: clamp(76px, 5.3vw, 84px); }
+  .side { --step: min(54px, (100vh - 96px) / 9); position: fixed; z-index: 4; left: 0; top: calc(50% + 32px); translate: 0 -50%; display: block; opacity: .5; transition: opacity .25s; }
+  .side a { display: grid; place-items: center; width: 64px; height: var(--step); transition: color .2s; }
+  .side svg { width: min(34px, .7 * var(--step)); aspect-ratio: 1; fill: currentColor; scale: .65; transition: scale .25s; }
+  .side:is(:hover, :focus-within) { opacity: 1; }
+  .side:is(:hover, :focus-within) svg { scale: 1; }
+  .side a:is(:hover, :focus-visible) { color: #e0243a; }
+  .side a:focus-visible { outline-offset: -4px; }
+}
+
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 55% of the
    screen height, and the logo (36% of the height) stays below them at every window shape */
 .first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 44px); position: relative; height: var(--h); overflow: hidden; }
-.first picture { position: absolute; inset: 0; animation: out-of-the-dark 1s ease-out both; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
+.first picture { position: absolute; inset: 0; animation: out-of-the-dark 2.4s ease-out both; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
 .first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .55 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
 .first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); }

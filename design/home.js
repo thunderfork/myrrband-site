@@ -1,7 +1,8 @@
-// The header is clear while the first screen is visible
+// The header is clear only at the very top of the page. It becomes black with the first movement down
 const header = document.querySelector('.top');
-new IntersectionObserver(seen => header.classList.toggle('over', seen.at(-1).isIntersecting), { rootMargin: '-64px 0px 0px' })
-  .observe(document.querySelector('.first'));
+const atTop = () => header.classList.toggle('over', scrollY <= 0);
+addEventListener('scroll', atTop, { passive: true });
+atTop();
 
 // The player of YouTube replaces the picture only after the click. Without this script the link opens YouTube
 document.querySelector('.video .frame').addEventListener('click', e => {

@@ -16,7 +16,7 @@ const example = () => ({
   album: { title: 'Secret Album', cover: PICTURE, press: 'Album text.', tracks: ['Track one'], facts: [], credits: [], privateLink: true },
   members: { members: [{ name: 'Person A', role: 'Bass', portrait: PICTURE, photo: PICTURE }] },
   press: { photographer: 'Person P', photos: [{ photo: PICTURE, name: 'Photo', description: 'A photo' }], articles: [] },
-  contact: { email: 'band@example.com', links: [] },
+  contact: { email: 'band@example.com', links: [], streaming: [{ service: 'Spotify', url: 'https://example.com/band' }] },
 });
 const site = {
   url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '',
@@ -86,6 +86,19 @@ test('the album is only in the press kit', () => {
   const c = check(example(), HERE);
   assert.ok(epk(c, site).includes('Secret Album'));
   for (const make of [home, privacy, notFound]) assert.ok(!make(c, site).includes('Secret Album'));
+});
+
+test('the side menu opens the pages of the band, and the press kit shows the photo that it offers', () => {
+  const c = check(changed(r => {
+    r.contact.links = [{ service: 'Instagram', url: 'https://example.com/social' }];
+    r.members.members[0].portrait = '/media/portrait-nick-gkogkomitros.jpg';
+  }), HERE);
+  const own = { ...site, picture: file => ({ src: file, srcset: file, width: 3, height: 2 }) };
+  const side = home(c, own).match(/<nav class="side"[^]*?<\/nav>/)[0];
+  assert.deepEqual([...side.matchAll(/href="(https[^"]+)"/g)].map(m => m[1]), ['https://example.com/social', 'https://example.com/band']);
+  assert.ok(home(c, own).includes('media/portrait-'));
+  assert.ok(!epk(c, own).includes('media/portrait-'));
+  assert.ok(!home(check(changed(r => { r.contact.streaming = []; }), HERE), own).includes('class="side"'));
 });
 
 test('no page loads anything from another site, and search engines wait for the launch', () => {
