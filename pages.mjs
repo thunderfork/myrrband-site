@@ -13,7 +13,7 @@ const copyButton = (text, label) => `<button class="tool" type="button" data-cop
 /** The title of a section in the press kit, with its copy button beside it. */
 const title = (words, text, label, level = 'h2') => `<div class="title"><${level}>${esc(words)}</${level}>${copyButton(text, label)}</div>`;
 const out = 'target="_blank" rel="noopener"';
-/** The links of the header. On a phone they are in a menu over the page, behind the burger button (header.js). */
+/** The links of the header. On a phone they are in a menu over the page, behind the burger button (menu.js). */
 const menu = (label, links) => `<button class="burger" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M2 5h20M2 12h20M2 19h20"/><path class="cross" d="M4 4l16 16M20 4L4 20"/></svg></button>
   <nav class="menu" id="menu" aria-label="${label}" popover>${links.map(([href, words]) => `<a href="${href}">${words}</a>`).join('')}</nav>`;
 // The line break stays after <br>, so that a visitor who selects and copies the text gets it too
@@ -68,7 +68,7 @@ ${site.hidden || !search ? '<meta name="robots" content="noindex, nofollow">' : 
 <link rel="apple-touch-icon" href="${root}${site.asset('icon.png')}">
 <link rel="preload" href="${root}fonts/grenze-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${['site.css', ...css].map(f => `<link rel="stylesheet" href="${root}${site.asset(f)}">`).join('\n')}
-${['header.js', ...scripts].map(f => `<script src="${root}${site.asset(f)}" defer></script>`).join('\n')}
+${scripts.map(f => `<script src="${root}${site.asset(f)}" defer></script>`).join('\n')}
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>` : ''}
 </head>
 <body>
@@ -150,7 +150,7 @@ export function home(c, site) {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
     description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
-    scripts: ['home.js', 'copy.js', 'smoke.js', 'hand.js'],
+    scripts: ['menu.js', 'home.js', 'copy.js', 'smoke.js', 'hand.js'],
     css: ['home.css'],
     smoke: true,
     data: {
@@ -265,7 +265,7 @@ export function epk(c, site) {
     file: 'epk.html',
     title: 'MYRR press kit | Biography, music, photos and logos',
     description: `Press kit of MYRR, ${biography.genre.toLowerCase()} from ${biography.from}: biography, video, album, photos and logos to download, and contact.`,
-    scripts: ['epk.js', 'copy.js'],
+    scripts: ['menu.js', 'epk.js', 'copy.js'],
     css: ['epk.css'],
   }, `<header class="top">
   <a href="./" aria-label="MYRR, main site">${logo()}</a>

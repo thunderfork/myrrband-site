@@ -146,6 +146,9 @@
 
 @media (max-width: 1100px) { .goods { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
 @media (max-width: 820px) {
+  /* The black background of the header slides in from above and becomes solid at the speed of the finger (home.js) */
+  .top { background: none; transition: none; }
+  .top::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--black); opacity: var(--in, 0); translate: 0 calc((var(--in, 0) - 1) * 100%); }
   .menu:popover-open { bottom: 56px; } /* above the bar */
   .wall div { bottom: 56px; } /* above the bar, so that the brush never covers the footer */
   /* 7 links fit well: the bar does not show Deezer and Tidal. The space at the end of the page keeps the footer above the bar */
