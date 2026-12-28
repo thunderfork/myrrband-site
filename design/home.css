@@ -27,6 +27,15 @@
   .side:not(.rest) a:hover, .side a:focus-visible { color: #e0243a; }
   .side a:focus-visible { outline-offset: -4px; }
 }
+/* A touch screen has no mouse that makes the side menu clear: there it is always clear */
+@media (min-width: 821px) and (hover: none) {
+  .side { opacity: 1; }
+  .side svg { scale: 1; }
+}
+
+/* A menu link stops with the same space above each title. The merch has its own space at the top */
+:is(.shows, .band, .contact) { scroll-margin-top: 88px; }
+.merch { scroll-margin-top: calc(88px - var(--above)); }
 
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 47% of the
    screen height. The logo (36% of the height) with the line below it stays below them at every window shape */
@@ -55,6 +64,8 @@
   .turned .video { order: 2; }
   .single h2 { font-size: clamp(44px, 5.2vw, 92px); }
 }
+/* Beside the video there is no space for 5 music services in 1 row */
+@media (min-width: 821px) and (max-width: 1100px) { .single .icons.named { grid-template-columns: repeat(3, auto); } }
 
 /* The video in a painting frame, darker while the video plays. The frame picture is 1824 x 1124, with an opening of
    1600 x 900 for the video */
@@ -69,7 +80,7 @@
 .video .frame:hover .play { scale: 1.08; background: var(--blood-light); }
 
 /* Merch: 4 products in 1 row, the others with the arrows (home.js) or a swipe */
-.merch { padding: clamp(56px, 6vw, 104px) 0 clamp(64px, 9vw, 140px); }
+.merch { --above: clamp(56px, 6vw, 104px); padding: var(--above) 0 clamp(64px, 9vw, 140px); }
 .merch-head { min-height: 52px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: end; }
 .arrows { display: flex; gap: 8px; }
 .arrows button { width: 52px; height: 52px; padding: 0; border: 0; background: var(--soot); color: var(--bone); cursor: pointer; display: grid; place-items: center; transition: background .2s, opacity .2s; }
@@ -135,10 +146,7 @@
 
 @media (max-width: 1100px) { .goods { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
 @media (max-width: 820px) {
-  /* The 6 links of the menu in 1 row, also on a phone that is 320px wide */
-  .top { gap: 8px; }
-  .top .logo { width: 54px; }
-  .menu { font-size: clamp(13px, 4.05vw, 19px); gap: 0 clamp(5px, 1.9vw, 20px); }
+  .menu:popover-open { bottom: 56px; } /* above the bar */
   .wall div { bottom: 56px; } /* above the bar, so that the brush never covers the footer */
   /* 7 links fit well: the bar does not show Deezer and Tidal. The space at the end of the page keeps the footer above the bar */
   .side { position: fixed; z-index: 4; inset: auto 0 0; height: 56px; padding: 0 6px; display: flex; background: #0e0d0d; }
@@ -156,7 +164,7 @@
   .name { position: relative; left: 0; bottom: 0; translate: none; margin-top: -28vw; }
   .name h1 { width: 82vw; }
   .name p { margin-top: 14px; font-size: 4.2vw; } /* as wide as the logo */
-  .single { margin-top: 40px; display: flex; flex-direction: column; }
+  .single { scroll-margin-top: 80px; margin-top: 40px; display: flex; flex-direction: column; }
   .single .words { display: contents; }
   .single .words > * { margin-inline: var(--pad); }
   .single .icons.named { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0; }
@@ -168,6 +176,7 @@
   .five figure { scroll-snap-align: center; padding-bottom: 6px; }
   .band-words { columns: 1; font-size: 23px; }
   .arrows { display: none; }
+  .merch-head { min-height: 0; }
   .goods { margin-inline: 0; padding-inline: var(--pad); scroll-padding-inline: var(--pad); grid-auto-columns: 70vw; gap: 12px; }
   .merch-end { font-size: 23px; }
   .shows li { grid-template-columns: 1fr auto; }

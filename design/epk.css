@@ -23,6 +23,8 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .song { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
 .song dl { margin: 22px 0; }
 .song .icons.named { grid-template-columns: repeat(3, 1fr); justify-content: stretch; }
+.watch { margin-top: 20px; }
+.watch svg { width: 13px; height: 16px; margin-right: 12px; vertical-align: -1px; }
 /* A record without a cover */
 .temp { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; line-height: 1.1; background: radial-gradient(#4a0a10, #0d0b0b 70%); }
 .temp .logo { width: 50%; }
@@ -79,17 +81,15 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .text h2 { font-size: 30px; margin: 34px 0 10px; }
 
 @media (max-width: 820px) {
-  /* The 6 links of the menu in 1 row, as on the home page */
-  .top { gap: 8px; }
-  .top .logo { width: 54px; }
-  .menu { font-size: clamp(13px, 4.05vw, 19px); gap: 0 clamp(5px, 1.9vw, 20px); }
   .kit .intro, .two, .song { grid-template-columns: minmax(0, 1fr); }
   .kit .two { gap: 8px; }
   .kit .two .title { margin-top: 20px; }
   .intro > figure { order: -1; }
   .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .files.faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .files .line { flex-direction: column; align-items: start; gap: 0; }
+  /* The download icons of a row have the same height, also when a name needs 2 lines */
+  .files li { display: flex; flex-direction: column; }
+  .files .line { flex: 1; flex-direction: column; align-items: start; gap: 0; }
   .files .line .tool { margin: 0 0 0 -9px; }
   .files .line span .tool { margin: 0 14px 0 0; }
   .files.faces p { font-size: clamp(15px, 4.6vw, 21px); }

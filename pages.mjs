@@ -13,6 +13,9 @@ const copyButton = (text, label) => `<button class="tool" type="button" data-cop
 /** The title of a section in the press kit, with its copy button beside it. */
 const title = (words, text, label, level = 'h2') => `<div class="title"><${level}>${esc(words)}</${level}>${copyButton(text, label)}</div>`;
 const out = 'target="_blank" rel="noopener"';
+/** The links of the header. On a phone they are in a menu over the page, behind the burger button (menu.js). */
+const menu = (label, links) => `<button class="burger" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M2 5h20M2 12h20M2 19h20"/><path class="cross" d="M4 4l16 16M20 4L4 20"/></svg></button>
+  <nav class="menu" id="menu" aria-label="${label}" popover>${links.map(([href, words]) => `<a href="${href}">${words}</a>`).join('')}</nav>`;
 // The line break stays after <br>, so that a visitor who selects and copies the text gets it too
 export const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
 // The first sentence of a text becomes large. The words stay in the same paragraph
@@ -147,7 +150,7 @@ export function home(c, site) {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
     description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
-    scripts: ['home.js', 'copy.js', 'smoke.js', 'hand.js'],
+    scripts: ['menu.js', 'home.js', 'copy.js', 'smoke.js', 'hand.js'],
     css: ['home.css'],
     smoke: true,
     data: {
@@ -167,14 +170,7 @@ export function home(c, site) {
   }, `<div class="wall" aria-hidden="true" data-back="${site.asset('contact-back.webp')}" data-hand="${site.asset('contact-hand.webp')}"><div>${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div></div>
 <div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
-  <nav class="menu" aria-label="Main">
-    <a href="#music">Music</a>
-    ${withMerch ? '<a href="#merch">Merch</a>' : ''}
-    <a href="#shows">Shows</a>
-    <a href="#band">Band</a>
-    <a href="#contact">Contact</a>
-    <a href="epk">Press kit</a>
-  </nav>
+  ${menu('Main', [['#music', 'Music'], ...(withMerch ? [['#merch', 'Merch']] : []), ['#shows', 'Shows'], ['#band', 'Band'], ['#contact', 'Contact'], ['epk', 'Press kit']])}
 </div>
 ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${bare(everywhere)}</nav>` : ''}
 <header class="first">
@@ -237,11 +233,12 @@ ${footer(site,
     '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
 
-/** A record in the press kit: the cover with the links below it, the text, the tracks and the credits beside it. */
-const record = (site, { title, cover, alt, below = '', press, facts, tracks = [], credits, end = '' }) => `<div class="song">
+/** A record in the press kit: the cover with the links below it, the text, the button for the video, the tracks and the credits beside it. */
+const record = (site, { title, cover, alt, below = '', press, video, facts, tracks = [], credits, end = '' }) => `<div class="song">
   <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${below}</div>
   <div>
     ${words(press)}
+    ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the video</a>` : ''}
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
     ${credits.length ? `<details class="credits"><summary>Full credits</summary>${rows(credits)}</details>` : ''}
@@ -260,21 +257,19 @@ export function epk(c, site) {
     : `<button class="btn" type="button" disabled aria-label="Download ${label}">${tool('download')}</button>`}<p>${words}</p></div>`;
   // The words below a picture, with the download icon beside them
   const line = (file, label, words) => `<div class="line"><p>${words}</p>${save(site.download(file).href, label)}</div>`;
-  const size = file => {
-    const { width, height } = site.download(file);
-    return `${width} × ${height}${height > width ? ', vertical' : ''}`;
-  };
+  const size = file => `${site.download(file).width} × ${site.download(file).height}`;
+  const vertical = file => site.download(file).height > site.download(file).width;
   const cover = record => `<li><div class="box whole">${zoomImage(site, record.cover, `Cover of ${record.title}`, '(max-width: 820px) 45vw, 310px')}</div>${line(record.cover, `the cover of ${record.title}`, `Cover of “${esc(record.title)}”`)}</li>`;
   const logoFile = (name, colour) => `<li><div class="box ${colour === 'white' ? 'on-dark' : 'on-light'}">${zoom(`files/myrr-logo-${colour}.png`, name, logo())}</div><div class="line"><p>${name}</p><span>${['PNG', 'SVG'].map(f => save(`files/myrr-logo-${colour}.${f.toLowerCase()}`, `the ${colour} logo as ${f}`, f)).join('')}</span></div></li>`;
   return page(site, {
     file: 'epk.html',
     title: 'MYRR press kit | Biography, music, photos and logos',
     description: `Press kit of MYRR, ${biography.genre.toLowerCase()} from ${biography.from}: biography, video, album, photos and logos to download, and contact.`,
-    scripts: ['epk.js', 'copy.js'],
+    scripts: ['menu.js', 'epk.js', 'copy.js'],
     css: ['epk.css'],
   }, `<header class="top">
   <a href="./" aria-label="MYRR, main site">${logo()}</a>
-  <nav class="menu" aria-label="Press kit"><a href="./">Home</a><a href="#bio">Bio</a><a href="#music">Music</a><a href="#album">Album</a><a href="#photos">Photos</a><a href="#contact">Contact</a></nav>
+  ${menu('Press kit', [['./', 'Home'], ['#bio', 'Bio'], ['#music', 'Music'], ['#album', 'Album'], ['#photos', 'Photos'], ['#resources', 'Downloads'], ['#contact', 'Contact']])}
 </header>
 <main class="kit">
   <section class="intro" id="bio">
@@ -320,7 +315,7 @@ export function epk(c, site) {
     <h2>Photos and logos</h2>
     <p>${esc(photoTerms(press))}</p>
     <ul class="files">
-      ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${zoomImage(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div>${line(p.photo, p.name, `${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span>`)}</li>`).join('\n      ')}
+      ${press.photos.map(p => `<li><div class="box${vertical(p.photo) ? ' whole' : ''}">${zoomImage(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div>${line(p.photo, p.name, `${esc(p.name)}<br><span class="quiet">${size(p.photo)}${vertical(p.photo) ? ', vertical' : ''}</span>`)}</li>`).join('\n      ')}
     </ul>
     <ul class="files faces">
       ${members.map(m => `<li>${zoomImage(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}${line(m.photo, `the portrait of ${m.name}`, `${esc(m.name)}<br><span class="quiet">${size(m.photo)}</span>`)}</li>`).join('\n      ')}

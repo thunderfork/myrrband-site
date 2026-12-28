@@ -40,7 +40,10 @@ ul, ol { list-style: none; padding: 0; }
 /* Header: stays at the top */
 .top { position: sticky; top: 0; z-index: 5; height: 64px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--black); transition: background .3s; }
 .top .logo { width: 78px; }
-.menu { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.6vw, 40px); align-items: center; }
+/* The menu is a popover for the phone. The first line removes how a browser shows a popover */
+.menu { position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit;
+  display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.6vw, 40px); align-items: center; }
+.burger { display: none; }
 .menu a { text-decoration: none; padding: 8px 0; }
 .menu a:hover { text-decoration: underline; }
 
@@ -64,9 +67,18 @@ footer button { padding: 0; border: 0; background: none; color: inherit; font: i
 
 @media (max-width: 820px) {
   body { font-size: 21px; }
-  .top { gap: 12px; }
-  .top .logo { width: 62px; }
-  .menu { gap: 0 clamp(8px, 2.6vw, 22px); font-size: clamp(16px, 4.7vw, 19px); flex-wrap: nowrap; white-space: nowrap; }
+  /* The logo in the middle and the burger button at the right. The menu opens below the header, over the page */
+  .top { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .top > :first-child { grid-column: 2; }
+  .top:has(.menu:popover-open) { background: var(--black); }
+  .burger { display: grid; place-items: center; justify-self: end; width: 48px; height: 48px; margin-right: -10px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .burger svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .burger .cross, .top:has(:popover-open) .lines { display: none; }
+  .top:has(:popover-open) .cross { display: inline; }
+  .menu:not(:popover-open) { display: none; }
+  .menu:popover-open { position: fixed; inset: 64px 0 0; padding: 12px var(--pad) 24px; flex-flow: column; align-items: stretch; gap: 0; overflow-y: auto; background: var(--black); font-size: 32px; font-weight: 600; line-height: 1.2; }
+  .menu:popover-open a { padding: 11px 0; }
+  html:has(.menu:popover-open) { overflow: hidden; }
   .icons.named a { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

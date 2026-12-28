@@ -191,7 +191,7 @@ test('copy and download are icons with a name for screen readers', () => {
   const c = check(example(), HERE);
   for (const html of [home(c, site), epk(c, site)]) {
     assert.match(html, /<button class="tool" type="button" data-copy="band@example\.com" aria-label="Copy the email address"/);
-    assert.doesNotMatch(html, />(Download|Copy)[^<]*<(?!\/h2>)/); // the title “Download resources” is not a button
+    assert.doesNotMatch(html, />(Download|Copy)\b[^<]*<(?!\/h2>)/); // the title “Download resources” and the menu link “Downloads” are not buttons
     for (const [link] of html.matchAll(/<a [^>]*\bdownload\b[^>]*>/g)) assert.match(link, /aria-label="Download /);
   }
 });
@@ -307,6 +307,14 @@ test('the sections and the menu have the same order', () => {
   const order = ['music', 'merch', 'shows', 'band', 'contact'];
   assert.deepEqual([...html.matchAll(/<section[^>]* id="(\w+)"/g)].map(m => m[1]), order);
   assert.deepEqual([...menu.matchAll(/href="#(\w+)"/g)].map(m => m[1]), order);
+});
+
+test('press kit: each menu link opens a section, and a record with a video has the button', () => {
+  const kit = change => epk(check(changed(change), HERE), site), html = kit(() => {});
+  const links = [...html.match(/<nav class="menu"[^]*?<\/nav>/)[0].matchAll(/href="#(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(links, ['bio', 'music', 'album', 'photos', 'resources', 'contact']);
+  assert.deepEqual([...html.matchAll(/ id="(\w+)"/g)].map(m => m[1]).filter(id => links.includes(id)), links);
+  assert.equal(html.match(/>Watch the video</g).length, 1); // the single, not the album
 });
 
 test('merch: a product with a link has a button, and the section goes when it is off or empty', () => {
