@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, esc, lineup, load, longDate, paragraphs, pictureWidths, today, upcoming, youtubeId } from './content.mjs';
+import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, today, upcoming, youtubeId } from './content.mjs';
 import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -48,6 +48,12 @@ test('a picture is saved 1 time in each width, and never larger than it is', () 
   assert.deepEqual(pictureWidths(800), [400, 800]);
   assert.deepEqual(pictureWidths(1400), [400, 800, 1200, 1400]);
   for (const width of [2800, 7008]) assert.deepEqual(pictureWidths(width), [400, 800, 1200, 1800, 2800]);
+});
+
+test('2 pictures for the press never get the same name', () => {
+  const names = files => [...downloadNames(files, ['logo.png']).values()];
+  assert.deepEqual(names(['media/a.jpg', 'media/b.PNG', 'media/a.jpg']), ['a.jpg', 'b.png']);
+  assert.deepEqual(names(['media/a.jpg', 'media/A.webp', 'media/old/a.jpeg', 'media/logo.png']), ['a.jpg', 'A-2.jpg', 'a-3.jpg', 'logo-2.png']);
 });
 
 test('YouTube links', () => {
@@ -97,6 +103,16 @@ test('a part with a mistake keeps the version that is online, the other parts ar
   const damaged = await load(HERE, async () => example());
   assert.equal(damaged.c.album.title, 'Secret Album');
   assert.ok(damaged.problems.includes('Album: the file content/album.json is missing or damaged'));
+});
+
+test('a part with a damaged picture keeps the version that is online', async () => {
+  const raw = changed(r => { r.album.cover = '/media/portrait-a.jpg'; });
+  for (const name of CONTENT_FILES) writeFileSync(join(HERE, `content/${name}.json`), JSON.stringify(raw[name]));
+  const readable = async file => file !== 'media/portrait-a.jpg';
+  const { c, problems } = await load(HERE, async () => example(), readable);
+  assert.equal(c.album.cover, 'media/photo.jpg');
+  assert.deepEqual(problems, ['Album, Cover: the picture /media/portrait-a.jpg is damaged. Upload it again']);
+  await assert.rejects(load(HERE, async () => null, readable), /is damaged/);
 });
 
 test('the status page shows the problems', () => {

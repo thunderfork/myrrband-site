@@ -6,7 +6,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, esc, load, pictureWidths, today } from './content.mjs';
+import { checkShows, downloadNames, esc, load, pictureWidths, today } from './content.mjs';
 import { loadShows } from './shows.mjs';
 import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
 
@@ -27,7 +27,10 @@ let online;
 const last = () => online ??= process.env.CI
   ? fetch(`${url}last-good.json`, { signal: AbortSignal.timeout(20000) }).then(a => (a.ok ? a.json() : null)).catch(() => null)
   : Promise.resolve(null);
-const { c, raw, problems } = await load(HERE, async () => (await last())?.content);
+const readable = async file => {
+  try { return !!await sharp(read(file)).resize(100).toBuffer(); } catch { return false; } // an empty file fails at once, others later
+};
+const { c, raw, problems } = await load(HERE, async () => (await last())?.content, readable);
 
 const key = process.env.BANDSINTOWN_KEY;
 if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
@@ -77,9 +80,9 @@ const XMP = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:
 const signed = (picture, file) => byPhotographer.has(file)
   ? picture.withExif({ IFD0: { Artist: c.press.photographer, Copyright: c.press.photographer } }).withXmp(XMP) : picture;
 
+const logos = readdirSync(join(HERE, 'design/files')), names = downloadNames(forPress, logos);
 async function makeDownload(file) {
-  const png = extname(file).toLowerCase() === '.png';
-  const name = `${basename(file, extname(file))}.${png ? 'png' : 'jpg'}`;
+  const name = names.get(file), png = name.endsWith('.png');
   const small = signed(sharp(read(file)).autoOrient().resize(LARGEST, LARGEST, { fit: 'inside', withoutEnlargement: true }), file);
   const { data, info } = await (png ? small.png() : small.jpeg({ quality: 90 })).toBuffer({ resolveWithObject: true });
   write(`files/${name}`, data);
@@ -90,7 +93,7 @@ const all = (files, make) => Promise.all([...new Set(files)].map(make)).then(pai
 const [pictures, downloads] = await Promise.all([all(shown, makePicture), all(forPress, makeDownload)]);
 
 const kit = Object.fromEntries([...downloads.values()].map(d => [d.name, d.data]));
-for (const file of readdirSync(join(HERE, 'design/files'))) {
+for (const file of logos) {
   kit[file] = read(`design/files/${file}`);
   write(`files/${file}`, kit[file]);
 }

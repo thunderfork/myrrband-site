@@ -1,7 +1,7 @@
 // Reads and checks the content that the band edits. A part with a mistake keeps its last good version, and the status page
 // shows the mistake.
 import { existsSync, readFileSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { basename, extname, join, normalize } from 'node:path';
 
 export const SERVICES = {
   Spotify: 'spotify', 'Apple Music': 'applemusic', Bandcamp: 'bandcamp', Deezer: 'deezer', Tidal: 'tidal',
@@ -29,6 +29,20 @@ export const upcoming = (shows, day) =>
 export function pictureWidths(width) {
   const widths = [400, 800, 1200, 1800, 2800];
   return [...new Set([...widths.filter(w => w < width), Math.min(width, widths.at(-1))])];
+}
+
+/** The name of each picture for the press, always JPG or PNG. 2 pictures never get the same name: photo.jpg and photo.webp become
+ *  photo.jpg and photo-2.jpg. `taken` has the names that other files use. */
+export function downloadNames(files, taken = []) {
+  const used = new Set(taken.map(name => name.toLowerCase())), names = new Map();
+  for (const file of new Set(files)) {
+    const start = basename(file, extname(file)), end = extname(file).toLowerCase() === '.png' ? '.png' : '.jpg';
+    let name = start + end;
+    for (let i = 2; used.has(name.toLowerCase()); i++) name = `${start}-${i}${end}`;
+    used.add(name.toLowerCase());
+    names.set(file, name);
+  }
+  return names;
 }
 
 export function youtubeId(url) {
@@ -102,12 +116,13 @@ const details = list(fields({ name: text, text }));
 export const checkShow = fields({ date, venue: text, city: text, tickets: optional(link) });
 export const checkShows = list(checkShow);
 
-/** The checks of each content file. */
-function checksFor(folder) {
+/** The checks of each content file. They add each picture and its place to `pictures`. */
+function checksFor(folder, pictures) {
   const picture = (v, at) => {
     const path = normalize(text(v, at)).replaceAll('\\', '/');
     if (!/^\/media\/.+\.(jpe?g|png|webp)$/i.test(path)) throw new Error(`${at} is not a picture (JPG, PNG or WebP) from the media folder`);
     if (!existsSync(join(folder, path))) throw new Error(`${at}: the picture ${path} does not exist`);
+    pictures.push({ file: path.slice(1), at });
     return path.slice(1);
   };
   return {
@@ -121,25 +136,30 @@ function checksFor(folder) {
   };
 }
 
-export const checkPart = (name, value, folder) => fields(checksFor(folder)[name])(value, capital(name));
+const checkPart = (name, value, folder, pictures = []) => fields(checksFor(folder, pictures)[name])(value, capital(name));
 export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
 
 export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact', 'merch'];
 
 /** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
- *  part with a mistake comes from there. Without it, a mistake stops the build. */
-export async function load(folder, last) {
+ *  part with a mistake comes from there. Without it, a mistake stops the build. `readable(file)` tells if a picture can be opened. */
+export async function load(folder, last, readable = async () => true) {
   const c = {}, raw = {}, problems = [];
+  const checked = async name => {
+    const pictures = [], part = checkPart(name, raw[name], folder, pictures);
+    for (const { file, at } of pictures) if (!await readable(file)) throw new Error(`${at}: the picture /${file} is damaged. Upload it again`);
+    return part;
+  };
   for (const name of CONTENT_FILES) {
     try {
       try {
         raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8'));
       } catch { throw new Error(`${capital(name)}: the file content/${name}.json is missing or damaged`); }
-      c[name] = checkPart(name, raw[name], folder);
+      c[name] = await checked(name);
     } catch (mistake) {
       raw[name] = (await last())?.[name];
       if (!raw[name]) throw mistake;
-      c[name] = checkPart(name, raw[name], folder);
+      c[name] = await checked(name);
       problems.push(mistake.message);
     }
   }
