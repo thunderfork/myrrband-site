@@ -70,9 +70,8 @@
 .shows ul { max-width: calc(50% + 500px); }
 .shows li { display: grid; grid-template-columns: 9em 1fr auto; gap: 6px 28px; align-items: center; min-height: 77px; padding: 12px 0; font-size: 26px; }
 
-/* Contact: a line and a heading like the other sections. The words are above the hand of the artwork behind the page */
+/* Contact: a heading like the other sections, without a line above it. The words are above the hand of the artwork behind the page */
 .contact { min-height: min(80svh, 760px); padding: 0 var(--pad) 40px; }
-.contact .words { border-top: 1px solid #e8e4e14d; padding-top: clamp(48px, 5vw, 88px); }
 .contact h2 { margin-bottom: 26px; }
 .contact .words p { margin-bottom: 6px; }
 .mail { font-size: clamp(32px, 4.6vw, 68px); }
