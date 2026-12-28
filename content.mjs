@@ -25,6 +25,12 @@ export const today = (now = new Date()) => now.toLocaleDateString('en-CA', { tim
 export const upcoming = (shows, day) =>
   shows.filter(s => s.date >= day).sort((a, b) => a.date.localeCompare(b.date));
 
+/** The widths in which a picture is saved, each one 1 time: never wider than the picture itself. */
+export function pictureWidths(width) {
+  const widths = [400, 800, 1200, 1800, 2800];
+  return [...new Set([...widths.filter(w => w < width), Math.min(width, widths.at(-1))])];
+}
+
 export function youtubeId(url) {
   const id = url.match(/^https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];
   if (!id) throw new Error(`not a link to a YouTube video: ${url}`);
@@ -126,7 +132,9 @@ export async function load(folder, last) {
   const c = {}, raw = {}, problems = [];
   for (const name of CONTENT_FILES) {
     try {
-      raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8'));
+      try {
+        raw[name] = JSON.parse(readFileSync(join(folder, 'content', `${name}.json`), 'utf8'));
+      } catch { throw new Error(`${capital(name)}: the file content/${name}.json is missing or damaged`); }
       c[name] = checkPart(name, raw[name], folder);
     } catch (mistake) {
       raw[name] = (await last())?.[name];

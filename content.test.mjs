@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, esc, lineup, load, longDate, paragraphs, today, upcoming, youtubeId } from './content.mjs';
+import { CONTENT_FILES, check, checkShows, esc, lineup, load, longDate, paragraphs, pictureWidths, today, upcoming, youtubeId } from './content.mjs';
 import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -41,6 +41,13 @@ test('small functions', () => {
   assert.deepEqual(paragraphs('One.\nStill one.\r\n\r\nTwo.\n\n\n'), ['One.\nStill one.', 'Two.']);
   assert.equal(longDate('2027-03-02'), '2 March 2027');
   assert.equal(today(new Date('2027-03-01T22:30:00Z')), '2027-03-02'); // after midnight in Athens
+});
+
+test('a picture is saved 1 time in each width, and never larger than it is', () => {
+  assert.deepEqual(pictureWidths(300), [300]);
+  assert.deepEqual(pictureWidths(800), [400, 800]);
+  assert.deepEqual(pictureWidths(1400), [400, 800, 1200, 1400]);
+  for (const width of [2800, 7008]) assert.deepEqual(pictureWidths(width), [400, 800, 1200, 1800, 2800]);
 });
 
 test('YouTube links', () => {
@@ -87,7 +94,9 @@ test('a part with a mistake keeps the version that is online, the other parts ar
   assert.deepEqual(problems, ['Contact, Email address is not an email address']);
   await assert.rejects(load(HERE, async () => null), /not an email address/);
   writeFileSync(join(HERE, 'content/album.json'), '{');
-  assert.equal((await load(HERE, async () => example())).c.album.title, 'Secret Album');
+  const damaged = await load(HERE, async () => example());
+  assert.equal(damaged.c.album.title, 'Secret Album');
+  assert.ok(damaged.problems.includes('Album: the file content/album.json is missing or damaged'));
 });
 
 test('the status page shows the problems', () => {

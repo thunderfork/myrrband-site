@@ -6,13 +6,12 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, esc, load, today } from './content.mjs';
+import { checkShows, esc, load, pictureWidths, today } from './content.mjs';
 import { loadShows } from './shows.mjs';
 import { epk, home, notFound, photoTerms, privacy, status } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
-const WIDTHS = [400, 800, 1200, 1800, 2800];
 const LARGEST = 4500; // the long side of a photo for the press
 
 const read = file => readFileSync(join(HERE, file));
@@ -60,7 +59,7 @@ async function makePicture(file) {
   const data = read(file);
   const { autoOrient } = await sharp(data).metadata();
   const name = `img/${basename(file, extname(file))}-${mark(data)}`;
-  const widths = [...WIDTHS.filter(w => w < autoOrient.width), Math.min(autoOrient.width, WIDTHS.at(-1))];
+  const widths = pictureWidths(autoOrient.width);
   await Promise.all(widths.map(w => sharp(data).autoOrient().resize(w).webp({ quality: 74 }).toFile(join(DIST, `${name}-${w}.webp`))));
   const middle = widths[Math.min(2, widths.length - 1)];
   return [file, {
