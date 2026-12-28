@@ -1,13 +1,4 @@
 {
-  "show": false,
-  "kind": "Single",
-  "title": "",
-  "video": "",
-  "videoPicture": "",
-  "cover": "",
-  "home": "",
-  "press": "",
-  "links": [],
-  "facts": [],
-  "credits": []
+  "show": true,
+  "kind": "Single"
 }
