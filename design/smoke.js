@@ -2,7 +2,7 @@
 // steps on a phone, and it stops while the video plays. It also stops with the button in the footer
 // and for people who turned off animations.
 (() => {
-  const canvas = document.getElementById('smoke'), gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+  const canvas = document.getElementById('smoke'), gl = canvas.getContext('webgl', { antialias: false });
   if (!gl) return;
   const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
   const program = gl.createProgram();
@@ -27,7 +27,8 @@
       float s = cloud(p + 2.4 * bend + vec2(t * .6, -t * 1.6));
       s = smoothstep(.38, .85, s) * (.35 + bend.x);
       s /= 1. + s; // never so bright that text on it is hard to read
-      gl_FragColor = vec4(vec3(.27, .254, .246) * s + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
+      vec3 c = max(vec3(.27, .254, .246) * s + (hash(gl_FragCoord.xy) - .5) / 200., 0.);
+      gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); // clear where there is no smoke: the artwork is behind it
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
