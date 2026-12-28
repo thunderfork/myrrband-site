@@ -1,0 +1,13 @@
+{
+  "show": true,
+  "text": "Our first merch is on its way. You will find it on Bandcamp.",
+  "link": "https://myrrband.bandcamp.com/track/for-a-ghost",
+  "products": [
+    { "name": "T-shirt", "picture": "/media/merch-example-t-shirt.webp", "note": "Coming soon", "url": "" },
+    { "name": "T-shirt “For a Ghost”", "picture": "/media/merch-example-t-shirt-for-a-ghost.webp", "note": "Coming soon", "url": "" },
+    { "name": "Hoodie", "picture": "/media/merch-example-hoodie.webp", "note": "Coming soon", "url": "" },
+    { "name": "Tote bag", "picture": "/media/merch-example-tote-bag.webp", "note": "Coming soon", "url": "" },
+    { "name": "Patch", "picture": "/media/merch-example-patch.webp", "note": "Coming soon", "url": "" },
+    { "name": "Poster", "picture": "/media/merch-example-poster.webp", "note": "Coming soon", "url": "" }
+  ]
+}

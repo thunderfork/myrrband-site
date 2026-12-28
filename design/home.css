@@ -13,10 +13,8 @@
    space at the side */
 .side { display: none; }
 @media (min-width: 821px) {
-  /* Free space for the side menu, and a soft outer edge of the first and the last portrait */
+  /* Free space for the side menu */
   .five { width: calc(100% - 132px); }
-  .five figure:is(:first-child, :last-child) img { --side: 90deg; mask-image: linear-gradient(#0000, #000 10%, #000 70%, #0000), linear-gradient(var(--side), #0000, #000 9%); mask-composite: intersect; }
-  .five figure:last-child img { --side: -90deg; }
   /* In a large window the free space at the sides is half of what a 1400px column leaves. The header uses the full width */
   :root { --edge: clamp(76px, 5.3vw, 84px); --pad: max(var(--edge), (var(--edge) + (100vw - 1400px) / 2) / 2); }
   .top { padding: 0 var(--edge); }
@@ -54,14 +52,51 @@
 .video .play svg { width: 36%; margin-left: 8%; fill: var(--on-blood); }
 .video .frame:hover .play { scale: 1.08; background: var(--blood-light); }
 
-/* The band: the portraits in the order of the band photo, the circles in 1 row */
-.five { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: calc(50% + 714px); margin: clamp(72px, 9vw, 140px) auto 0; }
+/* Merch: 4 products in 1 row, the others with the arrows (home.js) or a swipe */
+.merch { padding: clamp(56px, 6vw, 104px) 0 clamp(64px, 9vw, 140px); }
+.merch-head { min-height: 52px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: end; }
+.arrows { display: flex; gap: 8px; }
+.arrows button { width: 52px; height: 52px; padding: 0; border: 0; background: var(--soot); color: var(--bone); cursor: pointer; display: grid; place-items: center; transition: background .2s, opacity .2s; }
+.arrows button:hover { background: var(--blood); }
+.arrows button:disabled { opacity: .35; cursor: default; background: var(--soot); }
+.arrows svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+.goods { margin: 22px var(--pad) 0; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 20px) / 4); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.goods li { scroll-snap-align: start; text-align: center; padding-bottom: 6px; }
+.goods img { aspect-ratio: 1; object-fit: contain; }
+.goods p { margin: 0 auto; padding: 0 8px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; line-height: 1.15; }
+.goods span { display: block; margin-top: 4px; font-weight: 400; color: var(--ash); }
+.goods .btn { margin-top: 14px; }
+.merch-end { padding: 30px var(--pad) 0; font-size: 26px; }
+.merch-end .btn { margin-top: 22px; }
+
+/* The band: the portraits in the order of the band photo, the circles in 1 row. All edges of a portrait are soft: --low is the
+   end of its solid part, --l and --r are the widths of the soft sides. The artwork is darker behind the names and the text */
+@property --low { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
+@property --l { syntax: '<percentage>'; inherits: false; initial-value: 3.5%; }
+@property --r { syntax: '<percentage>'; inherits: false; initial-value: 3.5%; }
+.band { background: linear-gradient(#0000 42%, #0009 62%, #0009 88%, #0000); }
+.band h2 { padding: 0 var(--pad); }
+.five { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: calc(50% + 714px); margin: clamp(4px, .8vw, 14px) auto 0; }
 .five figure { margin: 0; text-align: center; }
 .five figcaption { padding: 0 8px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; line-height: 1.15; }
 .five figcaption span { display: block; margin-top: 4px; font-weight: 400; color: var(--ash); }
-.five img { width: calc(100% + 1px); max-width: none; margin-left: -1px; aspect-ratio: 1; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 10%, #000 70%, #0000); mask-image: linear-gradient(#0000, #000 10%, #000 70%, #0000); }
-.band-words { padding: clamp(36px, 5vw, 80px) var(--pad) clamp(64px, 9vw, 140px); display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px clamp(32px, 7vw, 120px); }
-.band-words div { align-self: end; }
+.five img { --low: 70%; --l: 3.5%; --r: 3.5%; aspect-ratio: 1; object-fit: cover; mask-image: linear-gradient(#0000 2%, #0005 8%, #000 20%, #000 var(--low), #0000), linear-gradient(90deg, #0000, #000 var(--l), #000 calc(100% - var(--r)), #0000); mask-composite: intersect; }
+.band-words { padding: clamp(30px, 3vw, 48px) var(--pad) clamp(64px, 9vw, 140px); columns: 2; column-gap: clamp(32px, 5vw, 96px); font-size: 26px; line-height: 1.42; }
+.band-words p { max-width: none; break-inside: avoid; }
+@media (min-width: 821px) {
+  .five figure:first-child img { --l: 14%; }
+  .five figure:last-child img { --r: 14%; }
+}
+/* The portrait under the mouse is larger and brighter, and the others are darker. The name stays in its place */
+@media (min-width: 821px) and (hover: hover) {
+  .five figure, .five figcaption { position: relative; }
+  .five img { transform-origin: 50% 100%; transition: scale .5s ease-out, filter .5s, --low .5s, --l .5s, --r .5s; }
+  .five figcaption span { transition: color .5s; }
+  .five figure:hover { z-index: 1; }
+  .five figure:hover img { scale: 1.05; filter: brightness(1.12); --low: 88%; --l: 9%; --r: 9%; }
+  .five figure:hover figcaption span { color: var(--bone); }
+  .five:has(figure:hover) figure:not(:hover) img { filter: brightness(.55); }
+}
 
 .shows { padding: 0 var(--pad) clamp(64px, 9vw, 140px); }
 .shows h2 { margin-bottom: 26px; }
@@ -76,7 +111,12 @@
 .contact .words p { margin-bottom: 6px; }
 .mail { font-size: clamp(32px, 4.6vw, 68px); }
 
+@media (max-width: 1100px) { .goods { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
 @media (max-width: 820px) {
+  /* The 6 links of the menu in 1 row, also on a phone that is 320px wide */
+  .top { gap: 8px; }
+  .top .logo { width: 54px; }
+  .menu { font-size: clamp(13px, 4.05vw, 19px); gap: 0 clamp(5px, 1.9vw, 20px); }
   .first { height: auto; }
   .first picture { position: relative; display: block; }
   .first picture img { position: static; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 45%; -webkit-mask-image: none; mask-image: none; }
@@ -92,9 +132,12 @@
   .five { grid-auto-columns: 76vw; overflow-x: auto; scroll-snap-type: x mandatory; }
   /* The space below the names stops a vertical scroll bar: the letters reach a little below their line */
   .five figure { scroll-snap-align: center; padding-bottom: 6px; }
-  .band-words { grid-template-columns: minmax(0, 1fr); }
+  .band-words { columns: 1; font-size: 23px; }
+  .arrows { display: none; }
+  .goods { margin-inline: 0; padding-inline: var(--pad); scroll-padding-inline: var(--pad); grid-auto-columns: 70vw; gap: 12px; }
+  .merch-end { font-size: 23px; }
   .shows li { grid-template-columns: 1fr auto; }
   .shows li time { grid-column: 1 / -1; }
   .contact { min-height: 66svh; }
 }
-@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }

@@ -83,6 +83,7 @@ const LABELS = {
   videoPicture: 'Picture of the video', coverDescription: 'What the cover shows', portrait: 'Portrait on the home page',
   photo: 'Photo', photographerLink: 'Link to the photographer', photos: 'Band photos', articles: 'Articles about the band',
   description: 'What the photo shows', email: 'Email address', streaming: 'Music services', credits: 'Full credits',
+  link: 'Link to Bandcamp', note: 'Small text',
 };
 const capital = word => word[0].toUpperCase() + word.slice(1);
 const fields = checks => (v, at) => {
@@ -110,13 +111,14 @@ function checksFor(folder) {
     members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
     contact: { email, links, streaming: links },
+    merch: { show: yes, text: optional(text), link, products: list(fields({ name: text, picture, note: optional(text), url: optional(link) })) },
   };
 }
 
 export const checkPart = (name, value, folder) => fields(checksFor(folder)[name])(value, capital(name));
 export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
 
-export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact'];
+export const CONTENT_FILES = ['biography', 'single', 'album', 'members', 'press', 'contact', 'merch'];
 
 /** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
  *  part with a mistake comes from there. Without it, a mistake stops the build. */

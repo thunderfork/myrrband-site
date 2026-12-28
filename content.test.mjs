@@ -25,6 +25,7 @@ const example = () => ({
   members: { members: [{ name: 'Person A', role: 'Bass', portrait: PICTURE, photo: PICTURE }] },
   press: { photographer: 'Person P', photos: [{ photo: PICTURE, name: 'Photo', description: 'A photo' }], articles: [] },
   contact: { email: 'band@example.com', links: [], streaming: [{ service: 'Spotify', url: 'https://example.com/band' }] },
+  merch: { show: true, text: 'Merch text.', link: 'https://example.com/shop', products: [{ name: 'Shirt', picture: PICTURE, note: 'Coming soon' }] },
 });
 const site = {
   url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '', shows: [], problems: [], time: '12 March 2027 at 10:00',
@@ -121,12 +122,32 @@ test('the shows section is always there, with the shows from today on or a sente
   }
   const html = page([show('2027-03-12', { venue: 'A <b> venue', tickets: 'https://example.com/t' }), show('2027-04-01')]);
   assert.match(html, /<p id="no-shows" hidden>/);
-  assert.ok(html.indexOf('id="band"') < html.indexOf('id="shows"') && html.indexOf('id="shows"') < html.indexOf('id="contact"'));
   assert.match(html, /12 March 2027/);
   assert.match(html, /A &lt;b&gt; venue/);
   assert.equal(html.match(/>Tickets</g).length, 1);
   const { event } = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1]);
   assert.deepEqual(event.map(e => [e.startDate, e.location.name, e.offers?.url]), [['2027-03-12', 'A <b> venue', 'https://example.com/t'], ['2027-04-01', 'Venue', undefined]]);
+});
+
+test('the sections and the menu have the same order', () => {
+  const html = home(check(example(), HERE), site), menu = html.match(/<nav class="menu"[^]*?<\/nav>/)[0];
+  const order = ['music', 'merch', 'shows', 'band', 'contact'];
+  assert.deepEqual([...html.matchAll(/<section[^>]* id="(\w+)"/g)].map(m => m[1]), order);
+  assert.deepEqual([...menu.matchAll(/href="#(\w+)"/g)].map(m => m[1]), order);
+});
+
+test('merch: a product with a link has a button, and the section goes when it is off or empty', () => {
+  const page = change => home(check(changed(r => change(r.merch)), HERE), site);
+  const soon = page(() => {});
+  assert.match(soon, /Coming soon/);
+  assert.match(soon, /href="https:\/\/example\.com\/shop"[^>]*>Follow us on Bandcamp</);
+  assert.doesNotMatch(soon, />Buy</);
+  const sale = page(m => { m.products[0] = { name: 'A <b> shirt', picture: PICTURE, url: 'https://example.com/shirt' }; m.text = ''; });
+  assert.match(sale, /href="https:\/\/example\.com\/shirt"[^>]*aria-label="Buy A &lt;b&gt; shirt on Bandcamp">Buy</);
+  assert.match(sale, />All merch on Bandcamp</);
+  for (const off of [m => { m.show = false; }, m => { m.products = []; }, m => { m.products = null; }]) assert.doesNotMatch(page(off), /id="merch"|#merch/);
+  fails(r => { r.merch.link = 'bandcamp'; }, /Merch, Link to Bandcamp must be a link/);
+  fails(r => { r.merch.products[0].name = ''; }, /Merch, Products 1, Name is empty/);
 });
 
 // The form of an event: the description of the Bandsintown service, version 3.0.0

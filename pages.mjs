@@ -72,7 +72,8 @@ const write = contact => `<p>Press, shows and labels:</p>
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
 
 export function home(c, site) {
-  const { single, biography, press, contact } = c;
+  const { single, biography, press, contact, merch } = c;
+  const withMerch = merch.show && merch.products.length > 0;
   const shows = upcoming(site.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
   const id = youtubeId(single.video);
@@ -103,8 +104,9 @@ export function home(c, site) {
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
   <nav class="menu" aria-label="Main">
     <a href="#music">Music</a>
-    <a href="#band">Band</a>
+    ${withMerch ? '<a href="#merch">Merch</a>' : ''}
     <a href="#shows">Shows</a>
+    <a href="#band">Band</a>
     <a href="#contact">Contact</a>
     <a href="epk">Press kit</a>
   </nav>
@@ -133,15 +135,22 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
     </div>
   </section>
 
-  <section id="band" aria-labelledby="band-title">
-    <div class="five" tabindex="0" role="group" aria-label="Portraits of the members">
-      ${c.members.members.map(m => `<figure>${image(site, m.portrait, `${m.name}, portrait`, '(max-width: 820px) 76vw, 20vw')}<figcaption>${esc(m.name)} <span>${esc(m.role)}</span></figcaption></figure>`).join('\n      ')}
+  ${withMerch ? `<section class="merch" id="merch">
+    <div class="merch-head">
+      <h2>Merch</h2>
+      <div class="arrows" hidden>
+        <button type="button" aria-label="Previous products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button type="button" aria-label="Next products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
     </div>
-    <div class="band-words">
-      <h2 id="band-title">The band</h2>
-      <div>${words(biography.home)}</div>
+    <ul class="goods" tabindex="0" aria-label="Products">
+      ${merch.products.map(p => `<li>${image(site, p.picture, '', '(max-width: 820px) 70vw, (max-width: 1100px) 30vw, 23vw')}<p>${esc(p.name)}${p.note ? ` <span>${esc(p.note)}</span>` : ''}</p>${p.url ? `<a class="btn" href="${esc(p.url)}" ${out} aria-label="Buy ${esc(p.name)} on Bandcamp">Buy</a>` : ''}</li>`).join('\n      ')}
+    </ul>
+    <div class="merch-end">
+      ${words(merch.text)}
+      <a class="btn main" href="${esc(merch.link)}" ${out}>${merch.products.some(p => p.url) ? 'All merch on Bandcamp' : 'Follow us on Bandcamp'}</a>
     </div>
-  </section>
+  </section>` : ''}
 
   <section class="shows" id="shows">
     <h2>Shows</h2>
@@ -150,6 +159,14 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
       ${shows.map(s => `<li data-date="${s.date}"><time datetime="${s.date}">${longDate(s.date)}</time><strong>${esc(s.venue)}, ${esc(s.city)}</strong>${s.tickets ? `<a class="btn" href="${esc(s.tickets)}" ${out} aria-label="Tickets for ${esc(s.venue)}, ${longDate(s.date)}">Tickets</a>` : ''}</li>`).join('\n      ')}
     </ul>` : ''}
     <p><a href="${BANDSINTOWN}" ${out}>Follow us on Bandsintown</a> to hear about new shows.</p>
+  </section>
+
+  <section class="band" id="band">
+    <h2>The band</h2>
+    <div class="five" tabindex="0" role="group" aria-label="Portraits of the members">
+      ${c.members.members.map(m => `<figure>${image(site, m.portrait, `${m.name}, portrait`, '(max-width: 820px) 76vw, 20vw')}<figcaption>${esc(m.name)} <span>${esc(m.role)}</span></figcaption></figure>`).join('\n      ')}
+    </div>
+    <div class="band-words">${words(biography.home)}</div>
   </section>
 
   <section class="contact" id="contact">

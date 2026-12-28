@@ -40,6 +40,23 @@ const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' }
 for (const show of document.querySelectorAll('[data-date]')) if (show.dataset.date < day) show.remove();
 if (!document.querySelector('[data-date]')) document.getElementById('no-shows').hidden = false;
 
+// The arrows of the merch: 1 product for each click. They are there only when some products do not fit
+const goods = document.querySelector('.goods');
+if (goods) {
+  const arrows = document.querySelector('.arrows'), [back, next] = arrows.children;
+  const check = () => {
+    arrows.hidden = goods.scrollWidth <= goods.clientWidth + 4;
+    back.disabled = goods.scrollLeft < 4;
+    next.disabled = goods.scrollLeft + goods.clientWidth > goods.scrollWidth - 4;
+  };
+  const move = way => goods.scrollBy({ left: way * (goods.children[1].offsetLeft - goods.children[0].offsetLeft), behavior: calm.matches ? 'auto' : 'smooth' });
+  back.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  goods.addEventListener('scroll', check, { passive: true });
+  addEventListener('resize', check);
+  check();
+}
+
 // The side menu is small again after a click, although the mouse is still on it. It wakes up when the mouse leaves it, or
 // when the mouse moves on it after a return from the other tab
 const side = document.querySelector('.side');

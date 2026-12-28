@@ -154,6 +154,35 @@ content:
             pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
           - { name: note, label: Date and language, type: string }
 
+  - name: merch
+    label: Merch
+    type: file
+    path: content/merch.json
+    operations: { delete: false }
+    fields:
+      - { name: show, label: Show the merch section, type: boolean, description: "Off: the section and its link in the menu are hidden" }
+      - { name: text, label: Text below the products, type: text }
+      - name: link
+        label: Link to Bandcamp
+        type: string
+        required: true
+        description: The red button opens this page
+        pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
+      - name: products
+        label: Products
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: picture, label: Picture, type: image, required: true, description: "Square, 1000 pixels or more" }
+          - { name: note, label: Small text, type: string, description: "Below the name, for example the price or “Coming soon”" }
+          - name: url
+            label: Link
+            type: string
+            description: "The page of the product on Bandcamp. With a link, the site shows a “Buy” button"
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
+
   - name: contact
     label: Contact
     type: file
