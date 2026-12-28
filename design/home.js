@@ -1,10 +1,6 @@
-// The header is clear only at the very top of the page. On a computer it becomes black with the first movement down. On a phone
-// its black background comes in with the scroll: --in goes from 0 to 1 (home.css)
+// The header is clear only at the very top of the page. It becomes black with the first movement down
 const header = document.querySelector('.top');
-function atTop() {
-  header.classList.toggle('over', scrollY <= 0);
-  header.style.setProperty('--in', Math.min(1, Math.max(0, scrollY / header.offsetHeight)));
-}
+const atTop = () => header.classList.toggle('over', scrollY <= 0);
 addEventListener('scroll', atTop, { passive: true });
 atTop();
 
