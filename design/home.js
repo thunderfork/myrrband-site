@@ -1,8 +1,17 @@
 // The header is clear only at the very top of the page. It becomes black with the first movement down
 const header = document.querySelector('.top');
-const atTop = () => header.classList.toggle('over', scrollY <= 0);
-addEventListener('scroll', atTop, { passive: true });
-atTop();
+// On a computer the small logo comes with the first movement down (not "closed"). On the way up it goes when the whole large logo
+// is visible again: at the very top would be too late, because a browser slows down before it stops there
+const large = document.querySelector('.name');
+let last = 0;
+function moveHeader() {
+  header.classList.toggle('over', scrollY <= 0);
+  if (scrollY > last) header.classList.remove('closed');
+  else if (scrollY <= 0 || (scrollY < last && large.getBoundingClientRect().top >= header.offsetHeight)) header.classList.add('closed');
+  last = scrollY;
+}
+addEventListener('scroll', moveHeader, { passive: true });
+moveHeader();
 
 // The artwork behind the page: it comes when the first photo goes, moves slowly with the page, and is clear at the contact
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
