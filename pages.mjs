@@ -89,8 +89,8 @@ export function home(c, site) {
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
   <nav class="menu" aria-label="Main">
     <a href="#music">Music</a>
-    ${shows.length ? '<a href="#shows" data-shows>Shows</a>' : ''}
     <a href="#band">Band</a>
+    <a href="#shows">Shows</a>
     <a href="#contact">Contact</a>
     <a href="epk">Press kit</a>
   </nav>
@@ -128,14 +128,15 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
       <div>${words(biography.home)}</div>
     </div>
   </section>
-${shows.length ? `
-  <section class="shows" id="shows" data-shows>
+
+  <section class="shows" id="shows">
     <h2>Shows</h2>
-    <ul>
+    <p id="no-shows"${shows.length ? ' hidden' : ''}>No shows are announced at the moment.</p>
+    ${shows.length ? `<ul>
       ${shows.map(s => `<li data-date="${s.date}"><time datetime="${s.date}">${longDate(s.date)}</time><strong>${esc(s.venue)}, ${esc(s.city)}</strong>${s.tickets ? `<a class="btn" href="${esc(s.tickets)}" ${out} aria-label="Tickets for ${esc(s.venue)}, ${longDate(s.date)}">Tickets</a>` : ''}</li>`).join('\n      ')}
-    </ul>
+    </ul>` : ''}
   </section>
-` : ''}
+
   <section class="contact" id="contact">
     ${image(site, 'design/contact.jpg', 'A hand paints a black line with a brush', '100vw')}
     <div class="words">

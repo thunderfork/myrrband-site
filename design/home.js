@@ -24,4 +24,14 @@ document.querySelector('.video .frame').addEventListener('click', e => {
 // A past show goes away on the next day (in Athens), also when nobody published the site since then
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
 for (const show of document.querySelectorAll('[data-date]')) if (show.dataset.date < day) show.remove();
-if (!document.querySelector('[data-date]')) for (const part of document.querySelectorAll('[data-shows]')) part.remove();
+if (!document.querySelector('[data-date]')) document.getElementById('no-shows').hidden = false;
+
+// The side menu is small again after a click, although the mouse is still on it. It wakes up when the mouse leaves it, or
+// when the mouse moves on it after a return from the other tab
+const side = document.querySelector('.side');
+if (side) {
+  const wake = () => side.classList.remove('rest');
+  side.addEventListener('click', e => { if (e.detail) side.classList.add('rest'); }); // 0: a click with the keyboard
+  side.addEventListener('pointerleave', wake);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) side.addEventListener('pointermove', wake, { once: true }); });
+}

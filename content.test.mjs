@@ -73,12 +73,16 @@ test('empty optional fields are fine in every form', () => {
   for (const empty of [undefined, null]) assert.deepEqual(check(changed(r => { r.contact.links = empty; }), HERE).contact.links, []);
 });
 
-test('the shows section is there only with a show from today on', () => {
+test('the shows section is always there, with the shows from today on or a sentence', () => {
   const page = shows => home(check(example(), HERE), { ...site, shows });
-  assert.ok(!page([]).includes('Shows'));
-  assert.ok(!page([show('2027-03-11')]).includes('Shows'));
+  for (const none of [[], [show('2027-03-11')]]) {
+    assert.match(page(none), /href="#shows"/);
+    assert.match(page(none), /<p id="no-shows">/);
+    assert.doesNotMatch(page(none), /data-date/);
+  }
   const html = page([show('2027-03-12', { venue: 'A <b> venue', tickets: 'https://example.com/t' }), show('2027-04-01')]);
-  assert.match(html, /href="#shows"/);
+  assert.match(html, /<p id="no-shows" hidden>/);
+  assert.ok(html.indexOf('id="band"') < html.indexOf('id="shows"') && html.indexOf('id="shows"') < html.indexOf('id="contact"'));
   assert.match(html, /12 March 2027/);
   assert.match(html, /A &lt;b&gt; venue/);
   assert.equal(html.match(/>Tickets</g).length, 1);

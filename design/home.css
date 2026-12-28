@@ -8,26 +8,27 @@
 .top.over > a { visibility: hidden; }
 
 /* The links of the band at the left side: small and quiet, larger and clear with the mouse or the keyboard on them. Only the
-   drawing grows, so that the icon under the mouse stays under the mouse. A phone has no free space at the side */
+   drawing grows, so that the icon under the mouse stays under the mouse. After a click it is small again (home.js). A phone has no free
+   space at the side */
 .side { display: none; }
 @media (min-width: 821px) {
   :root { --pad: clamp(76px, 5.3vw, 84px); }
   .side { --step: min(54px, (100vh - 96px) / 9); position: fixed; z-index: 4; left: 0; top: calc(50% + 32px); translate: 0 -50%; display: block; opacity: .5; transition: opacity .25s; }
   .side a { display: grid; place-items: center; width: 64px; height: var(--step); transition: color .2s; }
   .side svg { width: min(34px, .7 * var(--step)); aspect-ratio: 1; fill: currentColor; scale: .65; transition: scale .25s; }
-  .side:is(:hover, :focus-within) { opacity: 1; }
-  .side:is(:hover, :focus-within) svg { scale: 1; }
-  .side a:is(:hover, :focus-visible) { color: #e0243a; }
+  .side:is(:hover:not(.rest), :has(:focus-visible)) { opacity: 1; }
+  .side:is(:hover:not(.rest), :has(:focus-visible)) svg { scale: 1; }
+  .side:not(.rest) a:hover, .side a:focus-visible { color: #e0243a; }
   .side a:focus-visible { outline-offset: -4px; }
 }
 
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 55% of the
    screen height, and the logo (36% of the height) stays below them at every window shape */
 .first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 44px); position: relative; height: var(--h); overflow: hidden; }
-.first picture { position: absolute; inset: 0; animation: out-of-the-dark 2.4s ease-out both; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
+.first picture { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
 .first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .55 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
-.first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); }
+.first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); animation: out-of-the-dark 2.5s ease-out both; }
 @keyframes out-of-the-dark { from { opacity: 0; } }
 
 /* The single: the video and the words side by side in 1 screen, on the smoke */
@@ -57,6 +58,7 @@
 
 .shows { padding: 0 var(--pad) clamp(64px, 9vw, 140px); }
 .shows h2 { margin-bottom: 26px; }
+.shows p { font-size: 26px; }
 .shows li { display: grid; grid-template-columns: 9em 1fr auto; gap: 6px 28px; align-items: center; min-height: 77px; padding: 12px 0; font-size: 26px; }
 
 /* Contact on the artwork of the single: the words are in the dark part, above the hand */
@@ -88,4 +90,4 @@
   .contact > img { aspect-ratio: 4/3; min-height: 0; object-position: 42% 50%; }
   .contact .words { position: static; padding: 0 var(--pad); }
 }
-@media (prefers-reduced-motion: reduce) { .first picture { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } }
