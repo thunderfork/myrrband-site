@@ -8,7 +8,8 @@ const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
 const icon = service => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${SERVICES[service]}"/></svg>`;
 const out = 'target="_blank" rel="noopener"';
-const words = text => paragraphs(text).map(p => `<p>${esc(p)}</p>`).join('\n');
+// The line break stays after <br>, because the "Copy this text" button reads only the text
+const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
 const rows = items => `<dl>${items.map(i => `<dt>${esc(i.name)}</dt><dd>${esc(i.text)}</dd>`).join('\n')}</dl>`;
 
 const named = links => links.length ? `<div class="icons named">${links.map(l =>

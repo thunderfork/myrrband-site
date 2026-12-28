@@ -129,6 +129,11 @@ test('the shows section is always there, with the shows from today on or a sente
   assert.deepEqual(event.map(e => [e.startDate, e.location.name, e.offers?.url]), [['2027-03-12', 'A <b> venue', 'https://example.com/t'], ['2027-04-01', 'Venue', undefined]]);
 });
 
+test('a single line break in a text shows as a new line', () => {
+  const html = home(check(changed(r => { r.biography.home = 'One <b>.\r\nTwo.\n\nThree.'; }), HERE), site);
+  assert.ok(html.includes('<p>One &lt;b&gt;.<br>\nTwo.</p>\n<p>Three.</p>'));
+});
+
 test('the sections and the menu have the same order', () => {
   const html = home(check(example(), HERE), site), menu = html.match(/<nav class="menu"[^]*?<\/nav>/)[0];
   const order = ['music', 'merch', 'shows', 'band', 'contact'];

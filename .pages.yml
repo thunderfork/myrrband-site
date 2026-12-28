@@ -14,8 +14,8 @@ content:
     path: content/biography.json
     operations: { delete: false }
     fields:
-      - { name: home, label: Text on the home page, type: text, required: true, description: An empty line starts a new paragraph }
-      - { name: press, label: Text in the press kit, type: text, required: true, description: An empty line starts a new paragraph }
+      - { name: home, label: Text on the home page, type: text, required: true, description: "An empty line starts a new paragraph, and Enter starts a new line" }
+      - { name: press, label: Text in the press kit, type: text, required: true, description: "An empty line starts a new paragraph, and Enter starts a new line" }
       - { name: from, label: From, type: string, required: true }
       - { name: genre, label: Genre, type: string, required: true }
       - { name: fansOf, label: For fans of, type: string, required: true }
