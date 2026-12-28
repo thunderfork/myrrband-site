@@ -38,19 +38,18 @@
 .merch { scroll-margin-top: calc(88px - var(--above)); }
 
 /* First screen. In the photo the chins are at 31.7% of its width: the photo moves up until they are at 47% of the
-   screen height. The logo (36% of the height) with the line below it stays below them at every window shape */
+   screen height. The logo (36% of the height) stays below them at every window shape */
 .first { --h: max(620px, min(100svh, 70vw)); --logo: min(.36 * var(--h), var(--h) - 18vw - 116px); position: relative; height: var(--h); }
 .first picture { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 72%, #0000); mask-image: linear-gradient(#000 72%, #0000); }
 .first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .47 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
-.name { position: absolute; left: 50%; bottom: 28px; translate: -50%; animation: out-of-the-dark 4s ease-in-out both; }
+.name { position: absolute; left: 50%; bottom: 56px; translate: -50%; animation: out-of-the-dark 4s ease-in-out both; }
 .name h1 { position: relative; width: calc(1.579 * var(--logo)); margin: auto; }
-.name p { max-width: none; margin-top: 16px; font-size: clamp(22px, 2vw, 36px); font-weight: 600; line-height: 1.3; text-align: center; text-transform: uppercase; white-space: nowrap; }
 @keyframes out-of-the-dark { from { opacity: 0; } }
-/* When the logo is fully visible, a band of light moves over it 1 time: a white copy with a glow, seen only through a
-   moving mask. The padding gives the glow space at the edges */
-.shine { --band: linear-gradient(105deg, #0000 42%, #000 50%, #0000 58%) 100% 0 / 300% 100% no-repeat; position: absolute; inset: -20px; padding: 20px; color: #fff; pointer-events: none; -webkit-mask: var(--band); mask: var(--band); animation: shine 1.6s 4s ease-in-out both; }
-.shine .logo { filter: drop-shadow(0 0 7px #fffc); }
+/* When the logo is fully visible, a wide, weak band of light moves over it 1 time: a white copy with a small glow, seen only
+   through a moving mask. The padding gives the glow space at the edges */
+.shine { --band: linear-gradient(105deg, #0000 38%, #000 50%, #0000 62%) 100% 0 / 300% 100% no-repeat; position: absolute; inset: -20px; padding: 20px; color: #fff; pointer-events: none; -webkit-mask: var(--band); mask: var(--band); animation: shine 2.6s 4s ease-in-out both; }
+.shine .logo { filter: drop-shadow(0 0 4px #fff6); }
 @keyframes shine { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 
 /* The single: the video and the words side by side in 1 screen, on the smoke */
@@ -162,16 +161,15 @@
   .side svg { width: 27px; height: 27px; fill: currentColor; }
   html:has(.side) { scroll-padding-bottom: 56px; }
   body:has(.side) { padding-bottom: 56px; }
-  /* The first screen fills the phone exactly, also while the bars of the browser are visible (svh). The logo and the line stand
+  /* The first screen fills the phone exactly, also while the bars of the browser are visible (svh). The logo stands
      above the bar with the icons. --t is the top of the logo, --p the width of the photo. In the photo the heads begin at 21.7% of
      its width and the lowest face ends at 79.6%: on a high screen the photo is larger, on a low screen it moves up and the
      logo is smaller, so that the logo covers no face */
-  .first { --h: max(100svh, 100vw + 130px); --logo: min(52vw, var(--h) - 130px - 64.5vw); --t: calc(var(--h) - 90px - 5.5vw - var(--logo)); --p: clamp(100vw, (var(--t) - 30px) / .796, 125vw); }
+  .first { --h: max(100svh, 100vw + 130px); --logo: min(52vw, var(--h) - 136px - 59vw); --t: calc(var(--h) - 96px - var(--logo)); --p: clamp(100vw, (var(--t) - 30px) / .796, 125vw); }
   .first picture { --fade: linear-gradient(#000 calc(var(--t) - 20vw), #0000 min(var(--t) + 28vw, 1.23 * var(--p))); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
   .first picture img { width: var(--p); max-width: none; left: max(100vw - var(--p), 50vw - .525 * var(--p)); top: calc(-1 * clamp(0px, 80vw - var(--t), 21vw - 40px)); -webkit-mask-image: none; mask-image: none; }
   .first picture::after { background: linear-gradient(#0009, #0000 90px); }
-  .name { left: 0; right: 0; bottom: 76px; translate: none; }
-  .name p { margin-top: 14px; font-size: 4.2vw; } /* as wide as the logo */
+  .name { left: 0; right: 0; bottom: 96px; translate: none; }
   .single { scroll-margin-top: 80px; margin-top: 40px; display: flex; flex-direction: column; }
   .single .words { display: contents; }
   .single .words > * { margin-inline: var(--pad); }

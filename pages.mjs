@@ -180,7 +180,6 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
   </picture>
   <div class="name">
     <h1>${logo('MYRR')}<span class="shine">${logo()}</span></h1>
-    <p>Melodic death metal from Athens, Greece</p>
   </div>
 </header>
 
@@ -223,7 +222,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 
   <section class="contact" id="contact">
     <div class="words">
-      <h2>Contact</h2>
+      <h2>Connect with us</h2>
       ${write(contact, copyButton(contact.email, copyMail))}
     </div>
   </section>
