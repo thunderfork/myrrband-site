@@ -320,7 +320,7 @@ export function epk(c, site) {
     <ul class="files faces">
       ${members.map(m => `<li>${zoomImage(site, m.photo, `Portrait of ${m.name}`, '(max-width: 820px) 30vw, 240px')}${line(m.photo, `the portrait of ${m.name}`, `${esc(m.name)}<br><span class="quiet">${size(m.photo)}</span>`)}</li>`).join('\n      ')}
     </ul>
-    <ul class="files">
+    <ul class="files covers">
       ${singles(c).filter(s => s.cover).map(cover).join('\n      ')}
       ${cover(album)}
       ${logoFile('White logo', 'white')}

@@ -1,4 +1,16 @@
 {
-  "show": false,
-  "kind": "Single"
+  "show": true,
+  "kind": "Single",
+  "title": "Spit Black Soul",
+  "cover": "/media/myrr-spit-black-soul-cover.jpg",
+  "press": "“Spit Black Soul” is a funeral rite. Looking back at both a younger self and a father, the song explores the weight of wounds carried across generations, confronting the mistakes of one while embracing the pain of the other. A final act of mourning and forgiveness, in pursuit of the freedom to exist in the present.",
+  "facts": [
+    { "name": "Release", "text": "Date to be announced" },
+    { "name": "Music and lyrics", "text": "Kostas Mexis" }
+  ],
+  "credits": [
+    { "name": "Recording", "text": "Produced, recorded and mixed by Kostas Mexis" },
+    { "name": "Mastering", "text": "George Nerantzis" },
+    { "name": "Video", "text": "Andrea Mantelli" }
+  ]
 }
