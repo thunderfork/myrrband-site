@@ -4,23 +4,10 @@ const atTop = () => header.classList.toggle('over', scrollY <= 0);
 addEventListener('scroll', atTop, { passive: true });
 atTop();
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const part = n => Math.min(1, Math.max(0, n));
-
-// On a computer the menu links move apart for the small logo while the page moves (home.css): 0 until the large logo reaches the
-// header, 1 where the menu link "Music" stops
-const large = document.querySelector('.name'), music = document.getElementById('music');
-function openHeader() {
-  const start = large.getBoundingClientRect().top - header.offsetHeight, end = music.getBoundingClientRect().top;
-  const way = part(-start / (end - start)), open = calm.matches ? Math.round(way) : way * way * (3 - 2 * way);
-  header.style.setProperty('--open', open.toFixed(3));
-  header.classList.toggle('closed', open < .5);
-}
-for (const event of ['scroll', 'resize', 'load']) addEventListener(event, openHeader, { passive: true });
-openHeader();
-
 // The artwork behind the page: it comes when the first photo goes, moves slowly with the page, and is clear at the contact
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wall = document.querySelector('.wall'), art = wall.firstElementChild, contact = document.getElementById('contact');
+const part = n => Math.min(1, Math.max(0, n));
 function moveWall() {
   const place = contact.getBoundingClientRect();
   const end = part((innerHeight - place.top) / Math.min(place.height, innerHeight));

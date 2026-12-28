@@ -9,14 +9,15 @@
 /* The header is clear at the very top of the page, and black after the first movement down. */
 .top { margin-bottom: -64px; }
 .top.over { background: #0000; }
-/* On a computer the links are in the middle, in 2 groups. While the large logo leaves the screen, the groups move apart and the small
-   logo appears between them: --open goes from 0 to 1 with the page (home.js). The logo waits until it has enough space */
+.top.over:not(:has(.menu:popover-open)) > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* On a computer the links are in the middle, in 2 groups. With the first movement down the groups move apart, and the small logo
+   appears between them. Back at the very top the logo goes at once, and the groups close */
 @media (min-width: 821px) {
-  .top { --open: 1; --space: clamp(18px, 2.6vw, 40px); }
-  .top:has(> :first-child:focus-visible) { --open: 1 !important; }
-  .top > :first-child { position: absolute; left: 50%; translate: -50%; scale: calc(.7 + .3 * var(--open)); opacity: calc((var(--open) - .35) / .65); }
-  .top.closed > :first-child:not(:focus-visible) { pointer-events: none; }
-  .menu { flex: 1; flex-wrap: nowrap; gap: calc(var(--space) + var(--open) * (78px + var(--space))); }
+  .top { --space: clamp(18px, 2.6vw, 40px); }
+  .top > :first-child { position: absolute; left: 50%; translate: -50%; transition: opacity .5s .2s, scale .7s; }
+  .top.over > :first-child { scale: .7; transition: none; }
+  .menu { flex: 1; flex-wrap: nowrap; gap: calc(78px + 2 * var(--space)); transition: gap .7s cubic-bezier(.3, 0, .1, 1); }
+  .top.over:not(:has(> :first-child:focus-visible)) .menu { gap: var(--space); }
   .menu span { flex: 1 1 0; display: flex; gap: var(--space); white-space: nowrap; }
   .menu span:first-child { justify-content: end; }
 }
@@ -182,7 +183,6 @@
   /* At the very top of the page only the burger button is visible: the large logo is there. With the first movement down, the black
      background and the small logo fade in together. The open menu shows both at once */
   .top, .top > :first-child { transition: background .8s, opacity .8s; }
-  .top.over:not(:has(.menu:popover-open)) > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
   .menu span { display: contents; }
   .top:has(.menu:popover-open), .top:has(.menu:popover-open) > :first-child { transition: none; }
   .menu:popover-open { bottom: 56px; } /* above the bar */
@@ -222,4 +222,4 @@
   .contact { min-height: 66svh; }
   .mail { font-size: clamp(24px, 7.8vw, 38px); } /* the address and its copy button in 1 row */
 }
-@media (prefers-reduced-motion: reduce) { .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .top > :first-child, .menu { transition: none !important; } .name { animation: none; } .shine { display: none; } .five img, .five figcaption span { transition: none; } .five figure:hover img { scale: 1; } }
