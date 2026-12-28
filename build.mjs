@@ -6,7 +6,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import sharp from 'sharp';
-import { checkShows, downloadNames, esc, load, pictureWidths, pressPictures, singles, today, zipPlace } from './content.mjs';
+import { checkShows, downloadNames, esc, homeSingles, load, pictureWidths, pressPictures, singles, today, zipPlace } from './content.mjs';
 import { TooLong, makePdf } from './sheet.mjs';
 import { loadShows } from './shows.mjs';
 import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
@@ -29,6 +29,7 @@ const last = () => online ??= process.env.CI
   ? fetch(`${url}last-good.json`, { signal: AbortSignal.timeout(20000) }).then(a => (a.ok ? a.json() : null)).catch(() => null)
   : Promise.resolve(null);
 const readable = async file => {
+  if (/\.pdf$/i.test(file)) return read(file).subarray(0, 1024).includes('%PDF-');
   try { return !!await sharp(read(file)).resize(100).toBuffer(); } catch { return false; } // an empty file fails at once, others later
 };
 const { c, raw, problems } = await load(HERE, async () => (await last())?.content, readable);
@@ -55,7 +56,7 @@ cpSync(join(HERE, 'design/fonts'), join(DIST, 'fonts'), { recursive: true });
 
 // Pictures for the pages: several widths as WebP. Pictures for the press: JPG or PNG without hidden data
 const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', 'design/video-frame.webp',
-  c.single.videoPicture, ...singles(c).map(s => s.cover).filter(Boolean), c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
+  ...homeSingles(c).map(s => s.videoPicture), ...singles(c).map(s => s.cover).filter(Boolean), c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
   ...c.merch.products.map(p => p.picture)];
 const uprights = new Set();
 for (const { photo } of c.press.photos) {
@@ -115,7 +116,7 @@ try {
   if (process.env.CI) pdf = await fetch(`${url}files/${PDF}`, { signal: AbortSignal.timeout(20000) }).then(async a => (a.ok ? Buffer.from(await a.arrayBuffer()) : null)).catch(() => null);
 }
 
-// The ZIP: the pictures in folders, and the PDF and the 2 text files at the top
+// The ZIP: the pictures in folders, and the PDFs and the 2 text files at the top
 const kit = Object.fromEntries([...downloads.values()].map(d => [zipPlace(d.name), d.data]));
 for (const file of logos) {
   const data = kit[zipPlace(file)] = read(`design/files/${file}`);
@@ -124,6 +125,10 @@ for (const file of logos) {
 if (pdf) {
   kit[PDF] = pdf;
   write(`files/${PDF}`, pdf);
+}
+if (c.press.techRider) {
+  const name = 'myrr-tech-rider.pdf';
+  write(`files/${name}`, kit[name] = read(c.press.techRider));
 }
 kit['myrr-biography-and-credits.txt'] = Buffer.from(`\ufeff${pressText(c, url)}`); // the mark at the start: old editors then show “ and ý correctly
 kit['myrr-photo-credit.txt'] = Buffer.from(['MYRR press kit', '', terms, '', ...[...byPhotographer].map(f => zipPlace(downloads.get(f).name)), '', `Contact: ${c.contact.email}`, ''].join('\r\n'));

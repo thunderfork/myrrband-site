@@ -1,8 +1,16 @@
 media:
-  input: media
-  output: /media
-  extensions: [jpg, jpeg, png, webp]
-  rename: safe
+  - name: media
+    label: Pictures
+    input: media
+    output: /media
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+  - name: documents
+    label: Documents
+    input: documents
+    output: /documents
+    extensions: [pdf]
+    rename: safe
 
 settings:
   config: false
@@ -72,23 +80,26 @@ content:
           - { name: text, label: Text, type: text, required: true }
 
   - name: second
-    label: Second single (only in the press kit)
+    label: Second single
     type: file
     path: content/second.json
     operations: { delete: false }
     fields:
-      - { name: show, label: Show the second single, type: boolean, description: "Off: the press kit and its PDF do not show it. But everyone can read the text that you save here: write nothing secret, also when this is off" }
+      - { name: show, label: Show the second single, type: boolean, description: "On: it is on the home page (when it has a video), in the press kit and in the PDF. Off: the site does not show it. But everyone can read the text that you save here: write nothing secret, also when this is off" }
       - name: kind
         label: Kind
         type: select
         options:
           values: [Single, Lyric video]
       - { name: title, label: Title, type: string }
-      - { name: cover, label: Cover, type: image, description: "Square, 1400 pixels or more. Without a cover, the site shows a temporary one" }
       - name: video
         label: Link to the video on YouTube
         type: string
+        description: The home page shows the second single only when it has a video
         pattern: { regex: "^https://(youtu\\.be/|(www\\.|m\\.)?youtube\\.com/(watch\\?(\\S*&)?v=|shorts/|live/|embed/))[\\w-]{11}([?&/#]\\S*)?$", message: "A link to 1 video on YouTube, for example https://youtu.be/..." }
+      - { name: videoPicture, label: Picture of the video, type: image, description: "Horizontal (16:9), 1280 pixels wide or more. Necessary when there is a video" }
+      - { name: cover, label: Cover, type: image, description: "Square, 1400 pixels or more. Without a cover, the press kit shows a temporary one" }
+      - { name: home, label: Text on the home page, type: text }
       - { name: press, label: Text in the press kit, type: text }
       - name: links
         label: Links to the song
@@ -135,6 +146,24 @@ content:
       - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
       - { name: coverDescription, label: What the cover shows, type: string, description: "For people who cannot see the picture" }
       - { name: press, label: Text, type: text, required: true }
+      - name: links
+        label: Links to the album
+        description: The icons below the cover. Until the album is released, they can open the page of the band on each service
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{service}" }
+        fields:
+          - name: service
+            label: Service
+            type: select
+            required: true
+            options:
+              values: [Spotify, Apple Music, Bandcamp, Deezer, Tidal]
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - { name: tracks, label: Tracks, type: string, list: true }
       - name: facts
         label: Facts
@@ -152,7 +181,7 @@ content:
         fields:
           - { name: name, label: Name, type: string, required: true }
           - { name: text, label: Text, type: text, required: true }
-      - { name: privateLink, label: Offer a private link to the press, type: boolean, description: Turn this off after the release }
+      - { name: privateLink, label: Offer a private link to the press, type: boolean, description: "On: the press kit and its PDF say that the press can hear the full album before the release. Turn this off after the release" }
 
   - name: members
     label: Members
@@ -207,6 +236,13 @@ content:
             required: true
             pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
           - { name: note, label: Date and language, type: string }
+      - name: techRider
+        label: Tech rider
+        type: file
+        description: "A PDF, for “Download resources” in the press kit. Without it, the button is grey with “coming soon”. Everyone can download the file: no phone numbers in it"
+        options:
+          media: documents
+          extensions: [pdf]
 
   - name: merch
     label: Merch

@@ -26,10 +26,12 @@ const resting = () => calm.matches || paused || document.querySelector('.video i
 pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Start motion' : 'Pause motion'; });
 
 // The player of YouTube replaces the picture only after the click. Without this script the link opens YouTube
-document.querySelector('.video .frame').addEventListener('click', e => {
+// Only 1 video plays: a click on the other one gives the first one its picture back
+let stop = () => {};
+for (const link of document.querySelectorAll('.video .frame')) link.addEventListener('click', e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
-  const link = e.currentTarget;
+  stop();
   const player = Object.assign(document.createElement('iframe'), {
     src: `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1`,
     title: link.dataset.title,
@@ -39,6 +41,7 @@ document.querySelector('.video .frame').addEventListener('click', e => {
   const frame = Object.assign(document.createElement('div'), { className: 'frame' });
   frame.append(player);
   link.replaceWith(frame);
+  stop = () => frame.replaceWith(link);
   player.focus();
 });
 

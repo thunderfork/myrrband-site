@@ -94,9 +94,10 @@ test('each section of the press kit has a copy button beside its title, but not 
   }), HERE);
   const html = epk(c, site);
   assert.deepEqual([...html.matchAll(/<div class="title"><h\d>(.*?)<\/h\d><button[^>]*data-copy="([^"]+)"/g)].map(m => m[1]),
-    ['MYRR press kit', 'Quick facts', 'Debut single: “Song”', 'Second single: “Next”', 'Debut album: “Secret Album”', 'Press', 'Contact']);
+    ['MYRR press kit', 'Debut single: “Song”', 'Second single: “Next”', 'Debut album: “Secret Album”', 'Press', 'Contact']);
   assert.equal(html.match(/data-copy=/g).length, 7);
   assert.match(html, /<h2>Photos and logos<\/h2>/);
+  assert.match(html, /<\/dl>\s*<\/div>\s*<button[^>]*data-copy="From: [^>]*aria-label="Copy the facts"/); // the facts have no title: the button is below them
   const texts = sectionTexts(c);
   assert.equal(texts.biography, 'Press text.\n\nSecond part.');
   assert.equal(texts.album, 'Album text.\n\n1. Track one\n\nMixing: Person M');
@@ -129,19 +130,22 @@ test('only the first sentence of the biography is large, and no word changes', (
 const withSecond = (more, contact = {}) => check(changed(r => { r.second = { show: true, kind: 'Single', title: 'Next <b> song', ...more }; Object.assign(r.contact, contact); }), HERE);
 const pdf = c => sheet(c, { sprite: '', url: site.url, codes: { links: '', kit: '' }, covers: new Map([['media/photo.jpg', 'cover-1.jpg']]) });
 
-test('the second single: hidden when it is off, and only in the press kit', () => {
-  const off = check(changed(r => { r.second = { show: false, title: 'Hidden song' }; }), HERE);
-  for (const words of [epk(off, site), pressText(off, site.url), pdf(off)]) assert.doesNotMatch(words, /Hidden song|Second single/i);
+test('the second single: hidden when it is off, and on the home page when it has a video', () => {
+  const off = check(changed(r => { r.second = { show: false, title: 'Hidden song', video: VIDEO }; }), HERE);
+  for (const words of [home(off, site), epk(off, site), pressText(off, site.url), pdf(off)]) assert.doesNotMatch(words, /Hidden song|Second single/i);
   const on = withSecond();
   assert.match(epk(on, site), /Second single: “Next &lt;b&gt; song”[^]*Temporary artwork[^]*Date to be announced/);
   assert.match(pressText(on, site.url), /SECOND SINGLE: “Next <b> song”/);
   assert.doesNotMatch(epk(on, site) + pressText(on, site.url) + pdf(on), /undefined/);
   assert.ok(!home(on, site).includes('Next &lt;'));
   assert.ok(!pressPictures(on, () => false).some(([, name]) => name.includes('next'))); // the temporary cover is not for the press
-  const ready = withSecond({ kind: 'Lyric video', cover: '/media/portrait-a.jpg', video: VIDEO, facts: [{ name: 'Released', text: '1 May 2027' }] });
+  const ready = withSecond({ kind: 'Lyric video', cover: '/media/portrait-a.jpg', video: VIDEO, videoPicture: PICTURE, home: 'About the next.', facts: [{ name: 'Released', text: '1 May 2027' }] });
   assert.match(epk(ready, site), /Lyric video: “/);
   assert.doesNotMatch(epk(ready, site), /Temporary artwork/);
   assert.ok(pressPictures(ready, () => false).some(([, name]) => name === 'myrr-cover-next-b-song'));
+  assert.match(home(ready, site), /class="single" id="music"[^]*class="single turned" id="second"[^]*Next &lt;b&gt; song<\/h2>\s*<p>About the next\.[^]*lyric video"[^]*id="merch"/);
+  assert.doesNotMatch(home(ready, site), /undefined/);
+  fails(r => { r.second = { show: true, title: 'A', video: VIDEO }; }, /Second single, Picture of the video is empty/);
   fails(r => { r.second = { show: true }; }, /Second single, Title is empty/);
   fails(r => { r.second = { show: true, title: 'A', kind: 'Other' }; }, /Second single, Kind is not/);
 });
@@ -157,6 +161,25 @@ test('the PDF: 1 single has the full width, 2 singles have half the width each',
   assert.ok(epk(check(example(), HERE), { ...site, pdf: true }).includes('files/myrr-press-kit.pdf'));
 });
 
+test('the downloads are in 1 section, and the tech rider waits for its file', () => {
+  const part = raw => epk(check(raw, HERE), { ...site, pdf: true }).match(/<section id="resources">[^]*?<\/section>/)[0];
+  const files = html => [...html.matchAll(/href="([^"]+)" download/g)].map(m => m[1]);
+  assert.deepEqual(files(part(example())), ['files/myrr-press-kit.zip', 'files/myrr-press-kit.pdf']);
+  assert.match(part(example()), /<button class="btn" type="button" disabled[^]*Tech rider: coming soon/);
+  mkdirSync(join(HERE, 'documents'), { recursive: true });
+  writeFileSync(join(HERE, 'documents/rider.pdf'), '%PDF-');
+  const ready = part(changed(r => { r.press.techRider = '/documents/rider.pdf'; }));
+  assert.equal(files(ready)[2], 'files/myrr-tech-rider.pdf');
+  assert.doesNotMatch(ready, /disabled|coming soon/);
+  fails(r => { r.press.techRider = '/media/photo.jpg'; }, /Press, Tech rider is not a PDF/);
+  fails(r => { r.press.techRider = '/documents/missing.pdf'; }, /Press, Tech rider: the file .* does not exist/);
+});
+
+test('the links of the album are below its cover', () => {
+  const html = epk(check(changed(r => { r.album.links = [{ service: 'Tidal', url: 'https://example.com/album' }]; }), HERE), site);
+  assert.match(html, /id="album"[^]*<div class="icons named"><a href="https:\/\/example\.com\/album"/);
+});
+
 test('the release in the line below a title', () => {
   const words = text => releaseWords({ facts: text ? [{ name: 'Release', text }] : [] });
   assert.equal(words('Date to be announced, on CD and streaming'), 'date to be announced');
@@ -168,7 +191,7 @@ test('copy and download are icons with a name for screen readers', () => {
   const c = check(example(), HERE);
   for (const html of [home(c, site), epk(c, site)]) {
     assert.match(html, /<button class="tool" type="button" data-copy="band@example\.com" aria-label="Copy the email address"/);
-    assert.doesNotMatch(html, />(Download|Copy)[^<]*</);
+    assert.doesNotMatch(html, />(Download|Copy)[^<]*<(?!\/h2>)/); // the title “Download resources” is not a button
     for (const [link] of html.matchAll(/<a [^>]*\bdownload\b[^>]*>/g)) assert.match(link, /aria-label="Download /);
   }
 });

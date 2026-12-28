@@ -2,7 +2,7 @@
 // search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { src, srcset, large, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
-import { SERVICES, esc, factsWithRelease, lineup, longDate, paragraphs, secondLabel, singles, upcoming, youtubeId } from './content.mjs';
+import { SERVICES, esc, factsWithRelease, homeSingles, lineup, longDate, paragraphs, secondLabel, singles, upcoming, youtubeId } from './content.mjs';
 
 export const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
@@ -103,7 +103,7 @@ export function pressText(c, url) {
   const parts = [
     `MYRR press kit\n${url}epk`,
     `BIOGRAPHY\n\n${texts.biography}`,
-    `QUICK FACTS\n\n${texts.facts}`,
+    `FACTS\n\n${texts.facts}`,
     `DEBUT SINGLE: “${single.title}”\n\n${texts.single}`,
     ...(singles(c).includes(second) ? [`${secondLabel(second).toUpperCase()}: “${second.title}”\n\n${texts.second}`] : []),
     `DEBUT ALBUM: “${album.title}”\n\n${texts.album}`,
@@ -120,12 +120,28 @@ const write = (contact, button = '') => `<div class="mail"><a href="mailto:${esc
 
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
 
+/** A single on the home page: the video on the left and the words on the right, or the other way round (`turned`). */
+const song = (site, s, id, turned = false) => `<section class="single${turned ? ' turned' : ''}" id="${id}">
+    <div class="words">
+      <h2>${esc(s.title)}</h2>
+      ${words(s.home)}
+      ${named(s.links)}
+    </div>
+    <div class="video">
+      ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
+      <a class="frame" href="${esc(s.video)}" ${out} data-video="${youtubeId(s.video)}" data-title="MYRR, ${esc(s.title)}, ${s.kind === 'Lyric video' ? 'lyric' : 'music'} video" aria-label="Play the video ${esc(s.title)}">
+        ${image(site, s.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
+        <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
+      </a>
+    </div>
+  </section>`;
+
 export function home(c, site) {
   const { single, biography, press, contact, merch } = c;
   const withMerch = merch.show && merch.products.length > 0;
   const shows = upcoming(site.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
-  const id = youtubeId(single.video);
+  const songs = homeSingles(c);
   const everywhere = [...contact.links, ...contact.streaming];
   return page(site, {
     file: 'index.html',
@@ -140,7 +156,7 @@ export function home(c, site) {
       foundingLocation: { '@type': 'Place', name: biography.from },
       image: site.url + site.asset('share.jpg'), email: contact.email,
       member: c.members.members.map(m => ({ '@type': 'Person', name: m.name })),
-      track: { '@type': 'MusicRecording', name: single.title, url: single.video },
+      track: songs.map(s => ({ '@type': 'MusicRecording', name: s.title, url: s.video })),
       sameAs: everywhere.map(l => l.url),
       ...(shows.length && { event: shows.map(s => ({
         '@type': 'MusicEvent', name: `MYRR at ${s.venue}`, startDate: s.date, eventStatus: 'https://schema.org/EventScheduled',
@@ -173,20 +189,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 </header>
 
 <main>
-  <section class="single" id="music">
-    <div class="words">
-      <h2>${esc(single.title)}</h2>
-      ${words(single.home)}
-      ${named(single.links)}
-    </div>
-    <div class="video">
-      ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
-      <a class="frame" href="${esc(single.video)}" ${out} data-video="${id}" data-title="MYRR, ${esc(single.title)}, music video" aria-label="Play the video ${esc(single.title)}">
-        ${image(site, single.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
-        <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
-      </a>
-    </div>
-  </section>
+  ${songs.map((s, i) => song(site, s, i ? 'second' : 'music', i > 0)).join('\n\n  ')}
 
   ${withMerch ? `<section class="merch" id="merch">
     <div class="merch-head">
@@ -251,6 +254,10 @@ export function epk(c, site) {
   const members = c.members.members, texts = sectionTexts(c);
   const recordTitle = (label, r, text) => title(`${label}: “${r.title}”`, `${label}: “${r.title}”\n\n${text}`, `Copy the text about “${esc(r.title)}”`);
   const save = (href, label, format = '') => `<a class="tool" href="${href}" download aria-label="Download ${esc(label)}" title="Download ${esc(label)}">${format}${tool('download')}</a>`;
+  // A large download button with words beside it. Without a file, the button is grey and does nothing
+  const resource = (href, label, words) => `<div class="btns everything">${href
+    ? `<a class="btn main" href="${href}" download aria-label="Download ${label}" title="Download ${label}">${tool('download')}</a>`
+    : `<button class="btn" type="button" disabled aria-label="Download ${label}">${tool('download')}</button>`}<p>${words}</p></div>`;
   // The words below a picture, with the download icon beside them
   const line = (file, label, words) => `<div class="line"><p>${words}</p>${save(site.download(file).href, label)}</div>`;
   const size = file => {
@@ -274,13 +281,11 @@ export function epk(c, site) {
     <div>
       ${title('MYRR press kit', texts.biography, 'Copy the biography', 'h1')}
       ${opening(biography.press)}
-      <div class="btns"><a class="btn main" href="${esc(single.video)}" ${out}>Watch the video</a><a class="btn" href="#photos">Get photos and logos</a></div>
     </div>
     <figure>${zoomImage(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}</figure>
   </section>
 
-  <section id="facts">
-    ${title('Quick facts', texts.facts, 'Copy the quick facts')}
+  <section id="facts" aria-label="Facts">
     <div class="two">
       ${rows([
         { name: 'From', text: biography.from }, { name: 'Genre', text: biography.genre },
@@ -288,6 +293,7 @@ export function epk(c, site) {
       ])}
       ${rows(lineup(members).map(([name, people]) => ({ name, text: people.join(', ') })))}
     </div>
+    ${copyButton(texts.facts, 'Copy the facts')}
   </section>
 
   <section id="music">
@@ -304,7 +310,7 @@ export function epk(c, site) {
   <section id="album">
     ${recordTitle('Debut album', album, texts.album)}
     ${record(site, {
-      ...album,
+      ...album, below: named(album.links),
       alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}`,
       end: album.privateLink ? '<p>Press and labels can hear the full album before the release: <a href="#contact">write to us</a> for a private link.</p>' : '',
     })}
@@ -313,8 +319,6 @@ export function epk(c, site) {
   <section id="photos">
     <h2>Photos and logos</h2>
     <p>${esc(photoTerms(press))}</p>
-    <div class="btns everything"><a class="btn main" href="files/myrr-press-kit.zip" download aria-label="Download everything as a ZIP file" title="Download everything as a ZIP file">${tool('download')}</a><p>Complete press kit as a ZIP file (${site.zipSize}): all photos, portraits, covers, logos and texts</p></div>
-    ${site.pdf ? `<div class="btns everything"><a class="btn main" href="files/myrr-press-kit.pdf" download aria-label="Download the short press kit as a PDF file" title="Download the short press kit as a PDF file">${tool('download')}</a><p>Short press kit as a PDF file (1 page): biography, facts, music and contact</p></div>` : ''}
     <ul class="files">
       ${press.photos.map(p => `<li><div class="box${site.download(p.photo).height > site.download(p.photo).width ? ' whole' : ''}">${zoomImage(site, p.photo, p.description, '(max-width: 820px) 45vw, 310px')}</div>${line(p.photo, p.name, `${esc(p.name)}<br><span class="quiet">${size(p.photo)}</span>`)}</li>`).join('\n      ')}
     </ul>
@@ -327,6 +331,14 @@ export function epk(c, site) {
       ${logoFile('White logo', 'white')}
       ${logoFile('Black logo', 'black')}
     </ul>
+  </section>
+
+  <section id="resources">
+    <h2>Download resources</h2>
+    ${resource('files/myrr-press-kit.zip', 'everything as a ZIP file', `Complete press kit as a ZIP file (${site.zipSize}): all photos, portraits, covers, logos and texts`)}
+    ${site.pdf ? resource('files/myrr-press-kit.pdf', 'the EPK as a PDF file', 'EPK as a PDF file (1 page): biography, facts, music and contact') : ''}
+    ${press.techRider ? resource('files/myrr-tech-rider.pdf', 'the tech rider as a PDF file', 'Tech rider as a PDF file')
+      : resource('', 'the tech rider: coming soon', 'Tech rider: coming soon')}
   </section>
 
   <section class="two">

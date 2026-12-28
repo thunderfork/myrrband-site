@@ -36,6 +36,8 @@ const slug = words => words.normalize('NFKD').replace(/[\u0300-\u036f’']/g, ''
 
 /** The singles that the press kit shows. The second one can be off. */
 export const singles = c => (c.second.show ? [c.single, c.second] : [c.single]);
+/** The singles on the home page: the second one comes when it has a video. */
+export const homeSingles = c => singles(c).filter(s => s.video);
 export const secondLabel = second => (second.kind === 'Lyric video' ? 'Lyric video' : 'Second single');
 
 const releaseFact = record => record.facts.find(f => /^release/i.test(f.name));
@@ -139,7 +141,7 @@ const LABELS = {
   videoPicture: 'Picture of the video', coverDescription: 'What the cover shows', portrait: 'Portrait on the home page',
   photo: 'Photo', photographerLink: 'Link to the photographer', photos: 'Band photos', articles: 'Articles about the band',
   description: 'What the photo shows', email: 'Email address', streaming: 'Music services', credits: 'Full credits',
-  link: 'Link to Bandcamp', note: 'Small text',
+  link: 'Link to Bandcamp', note: 'Small text', techRider: 'Tech rider',
 };
 const capital = word => word[0].toUpperCase() + word.slice(1);
 const fields = checks => (v, at) => {
@@ -152,22 +154,24 @@ const details = list(fields({ name: text, text }));
 export const checkShow = fields({ date, venue: text, city: text, tickets: optional(link) });
 export const checkShows = list(checkShow);
 
-/** The checks of each content file. They add each picture and its place to `pictures`. */
-function checksFor(folder, pictures) {
-  const picture = (v, at) => {
+/** The checks of each content file. They add each picture and PDF, with its place, to `files`. */
+function checksFor(folder, files) {
+  const stored = (form, what, word) => (v, at) => {
     const path = normalize(text(v, at)).replaceAll('\\', '/');
-    if (!/^\/media\/.+\.(jpe?g|png|webp)$/i.test(path)) throw new Error(`${at} is not a picture (JPG, PNG or WebP) from the media folder`);
-    if (!existsSync(join(folder, path))) throw new Error(`${at}: the picture ${path} does not exist`);
-    pictures.push({ file: path.slice(1), at });
+    if (!form.test(path)) throw new Error(`${at} is not ${what}`);
+    if (!existsSync(join(folder, path))) throw new Error(`${at}: the ${word} ${path} does not exist`);
+    files.push({ file: path.slice(1), at, word });
     return path.slice(1);
   };
+  const picture = stored(/^\/media\/.+\.(jpe?g|png|webp)$/i, 'a picture (JPG, PNG or WebP) from the media folder', 'picture');
+  const pdf = stored(/^\/documents\/.+\.pdf$/i, 'a PDF from the documents folder', 'file');
   return {
     biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
     single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
-    second: { show: yes, kind: optional(kind), title: optional(text), cover: optional(picture), video: optional(video), press: optional(text), links, facts: details, credits: details },
-    album: { title: text, cover: picture, coverDescription: optional(text), press: text, tracks: list(text), facts: details, credits: details, privateLink: yes },
+    second: { show: yes, kind: optional(kind), title: optional(text), video: optional(video), videoPicture: optional(picture), cover: optional(picture), home: optional(text), press: optional(text), links, facts: details, credits: details },
+    album: { title: text, cover: picture, coverDescription: optional(text), press: text, links, tracks: list(text), facts: details, credits: details, privateLink: yes },
     members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
-    press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })) },
+    press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })), techRider: optional(pdf) },
     contact: { email, links, streaming: links },
     merch: { show: yes, text: optional(text), link, products: list(fields({ name: text, picture, note: optional(text), url: optional(link) })) },
   };
@@ -175,9 +179,10 @@ function checksFor(folder, pictures) {
 
 // The name of a part in a message, as the editor names it
 const partName = name => (name === 'second' ? 'Second single' : capital(name));
-function checkPart(name, value, folder, pictures = []) {
-  const part = fields(checksFor(folder, pictures)[name])(value, partName(name));
+function checkPart(name, value, folder, files = []) {
+  const part = fields(checksFor(folder, files)[name])(value, partName(name));
   if (name === 'second' && part.show && !part.title) throw new Error('Second single, Title is empty');
+  if (name === 'second' && part.show && part.video && !part.videoPicture) throw new Error('Second single, Picture of the video is empty');
   return part;
 }
 export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
@@ -185,12 +190,12 @@ export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name 
 export const CONTENT_FILES = ['biography', 'single', 'second', 'album', 'members', 'press', 'contact', 'merch'];
 
 /** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
- *  part with a mistake comes from there. Without it, a mistake stops the build. `readable(file)` tells if a picture can be opened. */
+ *  part with a mistake comes from there. Without it, a mistake stops the build. `readable(file)` tells if a picture or PDF can be opened. */
 export async function load(folder, last, readable = async () => true) {
   const c = {}, raw = {}, problems = [];
   const checked = async name => {
-    const pictures = [], part = checkPart(name, raw[name], folder, pictures);
-    for (const { file, at } of pictures) if (!await readable(file)) throw new Error(`${at}: the picture /${file} is damaged. Upload it again`);
+    const files = [], part = checkPart(name, raw[name], folder, files);
+    for (const { file, at, word } of files) if (!await readable(file)) throw new Error(`${at}: the ${word} /${file} is damaged. Upload it again`);
     return part;
   };
   for (const name of CONTENT_FILES) {

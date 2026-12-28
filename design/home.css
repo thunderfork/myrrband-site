@@ -50,6 +50,9 @@
   /* The menu link stops lower than for the other sections, so that no part of the large logo is visible above */
   .single { scroll-margin-top: 20px; min-height: min(100svh - 20px, 62vw + 44px, 900px); padding: 84px var(--pad) 40px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(28px, 3.6vw, 64px); align-items: center; }
   .single .words { order: 1; }
+  /* The second single: the words on the left, the video on the right */
+  .single.turned { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+  .turned .video { order: 2; }
   .single h2 { font-size: clamp(44px, 5.2vw, 92px); }
 }
 

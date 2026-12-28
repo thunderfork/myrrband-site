@@ -3,6 +3,13 @@
   "cover": "/media/myrr-drink-from-the-cup-of-ruin-cover.jpg",
   "coverDescription": "a woman holds the skull of an animal",
   "press": "The album takes the story and moral of Icarus from Greek mythology and turns it around, to speak about generational trauma, abandonment and depression: the price of one’s liberation, and freedom in death.",
+  "links": [
+    { "service": "Spotify", "url": "https://open.spotify.com/artist/3IRuFQEdN5mU3fNlI4tTSb" },
+    { "service": "Apple Music", "url": "https://music.apple.com/us/artist/myrr/6830826036" },
+    { "service": "Bandcamp", "url": "https://myrrband.bandcamp.com/" },
+    { "service": "Deezer", "url": "https://www.deezer.com/artist/435451531" },
+    { "service": "Tidal", "url": "https://tidal.com/artist/10642130" }
+  ],
   "tracks": [
     "Drink from the Cup of Ruin",
     "Spit Black Soul",
@@ -25,5 +32,5 @@
     { "name": "Guests", "text": "Manos J. Kouris (orchestral arrangements on “Drink from the Cup of Ruin”), Christina Tsakiris (additional vocals on “Pale Mourning Sun”)" },
     { "name": "Artwork", "text": "Natalia Drepina. Model: Dust of Reason. Layout: John Toussas / Graphic No Jutsu" }
   ],
-  "privateLink": true
+  "privateLink": false
 }
