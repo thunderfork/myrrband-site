@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, today, upcoming, youtubeId } from './content.mjs';
-import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
+import { epk, home, notFound, opening, photoTerms, pressText, privacy, status } from './pages.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -76,6 +76,16 @@ test('the text file for the press has all texts of the press kit', () => {
 test('the names below the first photo of the press kit are in the order of the photo', () => {
   const names = epk(check(example(), HERE), site).match(/<figcaption[^>]*>(.*?)<\/figcaption>/)[1].replace(/<[^>]+>/g, '');
   assert.equal(names, 'Gkogkomitros Savvakis Mexis Ioakeim Katsos');
+});
+
+test('only the first sentence of the biography is large, and no word changes', () => {
+  const large = text => opening(text).match(/<span class="opening">(.*?)<\/span>(?=\s|<\/p>)/)?.[1];
+  assert.equal(large('A band from No. 5 street. They play.\n\nMore.'), 'A band from No. 5 street.');
+  assert.equal(large('One sentence.\n\nMore. Text.'), 'One sentence.');
+  assert.equal(large('No full stop'), undefined);
+  const text = 'A dark / slow band. They play.';
+  assert.match(opening(text), /<span class="keep">dark \/<\/span> slow/);
+  assert.equal(opening(text).replace(/<[^>]+>/g, ''), text);
 });
 
 test('copy and download are icons with a name for screen readers', () => {

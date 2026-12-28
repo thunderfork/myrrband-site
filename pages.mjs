@@ -13,6 +13,9 @@ const copyButton = (id, label) => `<button class="tool" type="button" data-copy=
 const out = 'target="_blank" rel="noopener"';
 // The line break stays after <br>, because the "Copy this text" button reads only the text
 const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
+// The first sentence of a text becomes large. The words stay in the same paragraph, because the copy button copies each paragraph
+export const opening = text => words(text)
+  .replace(/^<p>(.+?[.!?])(?=\s+[\p{Lu}“]|<\/p>)/u, (_, first) => `<p><span class="opening">${first.replace(/\S+ \/(?= )/g, '<span class="keep">$&</span>')}</span>`);
 const rows = items => `<dl>${items.map(i => `<dt>${esc(i.name)}</dt><dd>${esc(i.text)}</dd>`).join('\n')}</dl>`;
 
 const named = links => links.length ? `<div class="icons named">${links.map(l =>
@@ -245,7 +248,7 @@ export function epk(c, site) {
   <section class="intro" id="bio">
     <div>
       <h1>MYRR press kit</h1>
-      <div id="bio-text">${words(biography.press)}</div>
+      <div id="bio-text">${opening(biography.press)}</div>
       ${copyButton('bio-text', 'Copy the biography')}
       <div class="btns"><a class="btn main" href="${esc(single.video)}" ${out}>Watch the video</a><a class="btn" href="#photos">Get photos and logos</a></div>
     </div>
