@@ -13,11 +13,11 @@ const copyButton = (text, label) => `<button class="tool" type="button" data-cop
 /** The title of a section in the press kit, with its copy button beside it. */
 const title = (words, text, label, level = 'h2') => `<div class="title"><${level}>${esc(words)}</${level}>${copyButton(text, label)}</div>`;
 const out = 'target="_blank" rel="noopener"';
-/** The links of the header. On a phone they are in a menu over the page, behind the burger button (menu.js). */
-// 2 groups of links: on a computer the logo stands between them (home.css)
+/** The links of the header, in 2 groups: on a computer the logo stands between them. On a phone they are in a menu over the page,
+ * behind the burger button (menu.js). */
 const menu = (label, ...groups) => `<button class="burger" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M2 5h20M2 12h20M2 19h20"/><path class="cross" d="M4 4l16 16M20 4L4 20"/></svg></button>
-  <nav class="menu" id="menu" aria-label="${label}" popover>${groups.map(links => links.map(([href, words]) => `<a href="${href}">${words}</a>`).join(''))
-    .map(links => groups.length > 1 ? `<span>${links}</span>` : links).join('')}</nav>`;
+  <nav class="menu" id="menu" aria-label="${label}" popover>${groups.map(links =>
+    `<span>${links.map(([href, words]) => `<a href="${href}">${words}</a>`).join('')}</span>`).join('')}</nav>`;
 // The line break stays after <br>, so that a visitor who selects and copies the text gets it too
 export const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
 // The first sentence of a text becomes large. The words stay in the same paragraph
@@ -269,12 +269,12 @@ export function epk(c, site) {
     css: ['epk.css'],
   }, `<header class="top">
   <a href="./" aria-label="MYRR, main site">${logo()}</a>
-  ${menu('Press kit', [['./', 'Home'], ['#bio', 'Bio'], ['#music', 'Music'], ['#album', 'Album'], ['#photos', 'Photos'], ['#resources', 'Downloads'], ['#contact', 'Contact']])}
+  ${menu('Press kit', [['./', 'Home'], ['#bio', 'Bio'], ['#music', 'Music']], [['#photos', 'Photos'], ['#resources', 'Downloads'], ['#contact', 'Contact']])}
 </header>
 <main class="kit">
   <section class="intro" id="bio">
+    ${title('MYRR press kit', texts.biography, 'Copy the biography', 'h1')}
     <div>
-      ${title('MYRR press kit', texts.biography, 'Copy the biography', 'h1')}
       ${opening(biography.press)}
     </div>
     <figure>${zoomImage(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}</figure>

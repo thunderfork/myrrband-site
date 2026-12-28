@@ -9,18 +9,14 @@
 /* The header is clear at the very top of the page, and black after the first movement down. */
 .top { margin-bottom: -64px; }
 .top.over { background: #0000; }
-/* On a computer the links are in the middle, in 2 groups. With the first movement down the groups move apart, and the small logo
-   appears between them. On the way up, when the large logo is back ("closed", home.js), the small logo fades out, and then the
-   groups close */
+/* On a computer: with the first movement down the 2 groups of links move apart, and the small logo appears between them. On the way
+   up, when the large logo is back ("closed", home.js), the small logo fades out, and then the groups close */
 @media (min-width: 821px) {
-  .top { --space: clamp(18px, 2.6vw, 40px); }
-  .top > :first-child { position: absolute; left: 50%; translate: -50%; transition: opacity .5s .2s, scale .7s; }
+  .top > :first-child { transition: opacity .5s .2s, scale .7s; }
   .top.closed > :first-child { scale: .7; transition: opacity .4s, scale .7s; }
   .top.closed > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
-  .menu { flex: 1; flex-wrap: nowrap; gap: calc(78px + 2 * var(--space)); transition: gap .7s cubic-bezier(.3, 0, .1, 1); }
+  .menu { transition: gap .7s cubic-bezier(.3, 0, .1, 1); }
   .top.closed:not(:has(> :first-child:focus-visible)) .menu { gap: var(--space); transition-delay: .2s; }
-  .menu span { flex: 1 1 0; display: flex; gap: var(--space); white-space: nowrap; }
-  .menu span:first-child { justify-content: end; }
 }
 
 /* The links of the band at the left side: small and quiet, larger and clear with the mouse or the keyboard on them. Only the
@@ -65,9 +61,7 @@
 .shine .logo { filter: drop-shadow(0 0 4px #fff6); }
 @keyframes shine { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 
-/* The sections are in the middle, with small titles in capitals. Only the text about the band starts at the left edge */
-main { --title: clamp(32px, 2.6vw, 48px); }
-main h2 { font-size: var(--title); font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
+/* The sections are in the middle. Only the text about the band starts at the left edge */
 :is(.single, .merch, .shows, .contact) { text-align: center; }
 :is(.single, .merch, .shows) p { margin-inline: auto; }
 
@@ -180,7 +174,6 @@ main h2 { font-size: var(--title); font-weight: 400; line-height: 1.1; letter-sp
      background and the small logo fade in together. The open menu shows both at once */
   .top, .top > :first-child { transition: background .8s, opacity .8s; }
   .top.over:not(:has(.menu:popover-open)) > :first-child:not(:focus-visible) { opacity: 0; pointer-events: none; }
-  .menu span { display: contents; }
   .top:has(.menu:popover-open), .top:has(.menu:popover-open) > :first-child { transition: none; }
   .menu:popover-open { bottom: 56px; } /* above the bar */
   .wall div { bottom: 56px; } /* above the bar, so that the brush never covers the footer */

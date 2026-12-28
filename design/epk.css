@@ -1,15 +1,16 @@
 /* Press kit: quiet, quick to read. The privacy page and the "not found" page use the same frame */
 .top, footer { padding-inline: max(var(--pad), 50% - 680px + var(--pad)); }
 .kit { padding: 0 var(--pad) 60px; max-width: 1360px; margin: auto; }
-.kit h1 { font-size: clamp(46px, 5.4vw, 80px); }
-.kit h2 { font-size: clamp(34px, 3.6vw, 50px); }
-.title, #photos h2, #resources h2, .text h1 { margin-bottom: 22px; }
-/* A title with its copy button after the last word. The free space at the right keeps the button on the line of that word */
-.title { padding-right: 52px; line-height: 1; text-wrap: balance; }
+.title, #photos h2, #resources h2 { margin-bottom: 30px; }
+/* A title with its copy button after the last word. The button takes no space, so the words are exactly in the middle, and the free
+   space at the right keeps it on the line of the last word */
+.title { padding-inline: 52px; line-height: 1; text-align: center; text-wrap: balance; }
 .title :is(h1, h2) { display: inline; }
-.title .tool { margin: -8px -52px -8px 8px; vertical-align: middle; }
-.kit section { padding-top: clamp(44px, 5vw, 68px); }
-.kit .intro { padding-top: clamp(24px, 3vw, 44px); display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+.title .tool { position: relative; top: -.2em; margin: -8px -52px -8px 8px; vertical-align: middle; } /* -.2em: at the middle of the capitals */
+.kit section { padding-top: clamp(60px, 6.5vw, 96px); }
+/* The first title is over the full width, above the text and the photo */
+.kit .intro { padding-top: clamp(28px, 3vw, 44px); display: grid; grid-template-columns: 1fr 1.1fr; gap: 0 clamp(28px, 4vw, 64px); align-items: center; }
+.intro > .title { grid-column: 1 / -1; }
 .opening { display: block; margin-bottom: .5em; font-size: clamp(27px, 2.3vw, 34px); line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .keep { white-space: nowrap; }
 /* The facts have no title: their copy button is below them, at the right edge */
@@ -38,7 +39,7 @@ details + p { margin-top: 18px; }
 .files { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
 .files + .files { margin-top: 28px; }
 .files.faces { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-#photos h2 + p { max-width: none; margin-bottom: 22px; text-wrap: balance; }
+#photos h2 + p { max-width: none; margin-bottom: 26px; text-align: center; text-wrap: balance; }
 .files .box { position: relative; aspect-ratio: 3/2; overflow: hidden; }
 .files .box .zoom { position: absolute; inset: 0; display: grid; place-items: center; }
 .files .box img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
@@ -56,9 +57,13 @@ details + p { margin-top: 18px; }
 .everything .btn { padding: 12px 22px; line-height: 0; }
 .everything .btn:disabled { background: var(--soot); color: var(--ash); cursor: default; }
 .everything:has(:disabled) p { color: var(--ash); }
-#resources .btns { flex-wrap: nowrap; }
+/* The downloads: 1 group in the middle, with the buttons in 1 line below each other */
+#resources .btns { flex-wrap: nowrap; width: min(100%, 800px); margin-inline: auto; }
 .btns + .btns { margin-top: 12px; }
-.mail { font-size: clamp(28px, 2.8vw, 40px); }
+#press, #contact { text-align: center; }
+#press p { margin-inline: auto; }
+.mail { justify-content: center; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; }
+#contact .icons { justify-content: center; margin: 16px 0 0; }
 
 /* The viewer: a click on a picture opens it over the page (epk.js) */
 .zoom { display: block; cursor: zoom-in; }
@@ -73,7 +78,10 @@ details + p { margin-top: 18px; }
 .viewer svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
 html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
+/* The pages with only text: large titles at the left edge */
 .text { padding-top: clamp(24px, 3vw, 44px); min-height: 70svh; }
+.text :is(h1, h2) { font-weight: 600; line-height: 1; letter-spacing: 0; text-transform: none; text-align: left; }
+.text h1 { margin-bottom: 22px; font-size: clamp(46px, 5.4vw, 80px); }
 .text :is(.steps, .problems) { padding-left: 1.3em; max-width: 58ch; }
 .text .steps { list-style: decimal; }
 .text .problems { margin-top: .8em; list-style: disc; }
@@ -84,7 +92,8 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .kit .intro, .two, .song { grid-template-columns: minmax(0, 1fr); }
   .kit .two { gap: 8px; }
   .kit .two .title { margin-top: 20px; }
-  .intro > figure { order: -1; }
+  .intro > .title { order: -2; }
+  .intro > figure { order: -1; margin-bottom: 26px; }
   .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .files.faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The download icons of a row have the same height, also when a name needs 2 lines */

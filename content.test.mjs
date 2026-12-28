@@ -313,7 +313,7 @@ test('the sections and the menu have the same order', () => {
 test('press kit: each menu link opens a section, and a record with a video has the button', () => {
   const kit = change => epk(check(changed(change), HERE), site), html = kit(() => {});
   const links = [...html.match(/<nav class="menu"[^]*?<\/nav>/)[0].matchAll(/href="#(\w+)"/g)].map(m => m[1]);
-  assert.deepEqual(links, ['bio', 'music', 'album', 'photos', 'resources', 'contact']);
+  assert.deepEqual(links, ['bio', 'music', 'photos', 'resources', 'contact']);
   assert.deepEqual([...html.matchAll(/ id="(\w+)"/g)].map(m => m[1]).filter(id => links.includes(id)), links);
   assert.equal(html.match(/>Watch the video</g).length, 1); // the single, not the album
 });

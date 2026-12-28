@@ -11,6 +11,7 @@
   --blood-light: #a80f1c;
   --on-blood: #fff;
   --pad: clamp(20px, 4.5vw, 72px);
+  --title: clamp(32px, 2.6vw, 48px);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -20,8 +21,8 @@ img { display: block; width: 100%; height: auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; }
-h1, h2, h3 { font-weight: 600; line-height: 1; text-wrap: balance; }
-h2 { font-size: clamp(46px, 6.4vw, 92px); letter-spacing: -.01em; }
+/* Small titles in capitals, in the middle. The pages with only text have their own titles (.text in epk.css) */
+h1, h2 { font-size: var(--title); font-weight: 400; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; text-align: center; text-wrap: balance; }
 p { max-width: 58ch; overflow-wrap: break-word; }
 p + p { margin-top: .8em; }
 ul, ol { list-style: none; padding: 0; }
@@ -42,10 +43,18 @@ ul, ol { list-style: none; padding: 0; }
 .top .logo { width: 78px; }
 /* The menu is a popover for the phone. The first line removes how a browser shows a popover */
 .menu { position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit;
-  display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.6vw, 40px); align-items: center; }
+  display: flex; align-items: center; }
 .burger { display: none; }
 .menu a { text-decoration: none; padding: 8px 0; }
 .menu a:hover { text-decoration: underline; }
+/* On a computer the links are in the middle, in 2 groups, and the small logo stands between them */
+@media (min-width: 821px) {
+  .top { --space: clamp(18px, 2.6vw, 40px); }
+  .top:has(.menu) > :first-child { position: absolute; left: 50%; translate: -50%; }
+  .menu { flex: 1; gap: calc(78px + 2 * var(--space)); }
+  .menu span { flex: 1 1 0; display: flex; gap: var(--space); white-space: nowrap; }
+  .menu span:first-child { justify-content: end; }
+}
 
 /* Links to other services: icons. Music services have the name below; social networks show it when the mouse is on the
    icon */
@@ -77,6 +86,7 @@ footer button { padding: 0; border: 0; background: none; color: inherit; font: i
   .top:has(:popover-open) .cross { display: inline; }
   .menu:not(:popover-open) { display: none; }
   .menu:popover-open { position: fixed; inset: 64px 0 0; padding: 12px var(--pad) 24px; flex-flow: column; align-items: stretch; gap: 0; overflow-y: auto; background: var(--black); font-size: 32px; font-weight: 600; line-height: 1.2; }
+  .menu span { display: contents; }
   .menu:popover-open a { padding: 11px 0; }
   html:has(.menu:popover-open) { overflow: hidden; }
   .icons.named a { font-size: 16px; }
