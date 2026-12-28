@@ -85,7 +85,7 @@ export function home(c, site) {
       track: { '@type': 'MusicRecording', name: single.title, url: single.video },
       sameAs: everywhere.map(l => l.url),
     },
-  }, `<div class="wall" aria-hidden="true">${image(site, 'design/contact.jpg', '', '(max-width: 820px) 310vw, 130vw')}</div>
+  }, `<div class="wall" aria-hidden="true">${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div>
 <div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
   <nav class="menu" aria-label="Main">

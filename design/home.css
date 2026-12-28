@@ -1,7 +1,7 @@
-/* Behind the page: the artwork, and slow smoke on it. The artwork is higher than the window and moves slowly with the page. It
-   comes after the first photo, is quiet behind the text, and is clear at the contact section (home.js) */
+/* Behind the page: the artwork, and slow smoke on it. The full width of the artwork is visible (on a phone the hand and the
+   brush). It stands at the bottom, its top becomes black, and it moves slowly with the page. It comes after the first photo, is quiet behind the text, and is clear at the contact section (home.js) */
 .wall { position: fixed; z-index: -2; inset: 0; height: 100lvh; overflow: hidden; opacity: 0; }
-.wall img { height: 130%; object-fit: cover; object-position: 42% 50%; }
+.wall img { --width: max(100vw, 130lvh); position: absolute; bottom: 0; left: calc((100vw - var(--width)) * .42); width: var(--width); max-width: none; transform: translateY(8%); -webkit-mask-image: linear-gradient(#0000, #000 28%); mask-image: linear-gradient(#0000, #000 28%); }
 #smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
 /* The header is clear at the very top of the page, and black after the first movement down */
@@ -36,9 +36,6 @@
 .first picture img { position: absolute; top: calc(-1 * clamp(4vw, 31.7vw - .55 * var(--h), 14vw)); -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
 .first picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0009, #0000 16%, #0000 50%, #000c 82%, #000); }
 .first h1 { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: calc(1.579 * var(--logo)); animation: out-of-the-dark 6s ease-in-out both; }
-/* 2 copies of the logo, which show for a moment in thin strips (home.js) */
-.first h1 .ghost { position: absolute; inset: 0; opacity: 0; }
-.first h1 .ghost.red { fill: #b3122a; }
 @keyframes out-of-the-dark { from { opacity: 0; } }
 
 /* The single: the video and the words side by side in 1 screen, on the smoke */
@@ -99,4 +96,4 @@
   .shows li time { grid-column: 1 / -1; }
   .contact { min-height: 66svh; display: block; }
 }
-@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } .wall img { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .first h1 { animation: none; } }
