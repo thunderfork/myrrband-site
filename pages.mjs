@@ -14,8 +14,10 @@ const copyButton = (text, label) => `<button class="tool" type="button" data-cop
 const title = (words, text, label, level = 'h2') => `<div class="title"><${level}>${esc(words)}</${level}>${copyButton(text, label)}</div>`;
 const out = 'target="_blank" rel="noopener"';
 /** The links of the header. On a phone they are in a menu over the page, behind the burger button (menu.js). */
-const menu = (label, links) => `<button class="burger" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M2 5h20M2 12h20M2 19h20"/><path class="cross" d="M4 4l16 16M20 4L4 20"/></svg></button>
-  <nav class="menu" id="menu" aria-label="${label}" popover>${links.map(([href, words]) => `<a href="${href}">${words}</a>`).join('')}</nav>`;
+// 2 groups of links: on a computer the logo stands between them (home.css)
+const menu = (label, ...groups) => `<button class="burger" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M2 5h20M2 12h20M2 19h20"/><path class="cross" d="M4 4l16 16M20 4L4 20"/></svg></button>
+  <nav class="menu" id="menu" aria-label="${label}" popover>${groups.map(links => links.map(([href, words]) => `<a href="${href}">${words}</a>`).join(''))
+    .map(links => groups.length > 1 ? `<span>${links}</span>` : links).join('')}</nav>`;
 // The line break stays after <br>, so that a visitor who selects and copies the text gets it too
 export const words = text => paragraphs(text).map(p => `<p>${esc(p).replace(/\s*\n\s*/g, '<br>\n')}</p>`).join('\n');
 // The first sentence of a text becomes large. The words stay in the same paragraph
@@ -123,19 +125,18 @@ const write = (contact, button = '') => `<div class="mail"><a href="mailto:${esc
 
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
 
-/** A single on the home page: the video on the left and the words on the right, or the other way round (`turned`). */
-const song = (site, s, id, turned = false) => `<section class="single${turned ? ' turned' : ''}" id="${id}">
-    <div class="words">
-      <h2>${esc(s.title)}</h2>
-      ${words(s.home)}
-      ${named(s.links)}
-    </div>
+/** A single on the home page: the video with the words below it. The title is only for screen readers: the picture shows it. */
+const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${esc(s.title)}">
     <div class="video">
       ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
       <a class="frame" href="${esc(s.video)}" ${out} data-video="${youtubeId(s.video)}" data-title="MYRR, ${esc(s.title)}, ${s.kind === 'Lyric video' ? 'lyric' : 'music'} video" aria-label="Play the video ${esc(s.title)}">
         ${image(site, s.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
         <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
       </a>
+    </div>
+    <div class="words">
+      ${words(s.home)}
+      ${named(s.links)}
     </div>
   </section>`;
 
@@ -170,7 +171,7 @@ export function home(c, site) {
   }, `<div class="wall" aria-hidden="true" data-back="${site.asset('contact-back.webp')}" data-hand="${site.asset('contact-hand.webp')}"><div>${image(site, 'design/contact.jpg', '', '(max-width: 820px) 290vw, 100vw')}</div></div>
 <div class="top over">
   <a href="./" aria-label="MYRR, back to the top">${logo()}</a>
-  ${menu('Main', [['#music', 'Music'], ...(withMerch ? [['#merch', 'Merch']] : []), ['#shows', 'Shows'], ['#band', 'Band'], ['#contact', 'Contact'], ['epk', 'Press kit']])}
+  ${menu('Main', [['#music', 'Music'], ...(withMerch ? [['#merch', 'Merch']] : []), ['#shows', 'Shows']], [['#band', 'Band'], ['#contact', 'Contact'], ['epk', 'Press kit']])}
 </div>
 ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${bare(everywhere)}</nav>` : ''}
 <header class="first">
@@ -184,7 +185,7 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 </header>
 
 <main>
-  ${songs.map((s, i) => song(site, s, i ? 'second' : 'music', i > 0)).join('\n\n  ')}
+  ${songs.map((s, i) => song(site, s, i ? 'second' : 'music')).join('\n\n  ')}
 
   ${withMerch ? `<section class="merch" id="merch">
     <div class="merch-head">

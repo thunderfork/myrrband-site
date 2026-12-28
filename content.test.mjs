@@ -143,7 +143,7 @@ test('the second single: hidden when it is off, and on the home page when it has
   assert.match(epk(ready, site), /Lyric video: “/);
   assert.doesNotMatch(epk(ready, site), /Temporary artwork/);
   assert.ok(pressPictures(ready, () => false).some(([, name]) => name === 'myrr-cover-next-b-song'));
-  assert.match(home(ready, site), /class="single" id="music"[^]*class="single turned" id="second"[^]*Next &lt;b&gt; song<\/h2>\s*<p>About the next\.[^]*lyric video"[^]*id="merch"/);
+  assert.match(home(ready, site), /class="single" id="music"[^]*class="single" id="second" aria-label="Next &lt;b&gt; song"[^]*lyric video"[^]*<p>About the next\.[^]*id="merch"/);
   assert.doesNotMatch(home(ready, site), /undefined/);
   fails(r => { r.second = { show: true, title: 'A', video: VIDEO }; }, /Second single, Picture of the video is empty/);
   fails(r => { r.second = { show: true }; }, /Second single, Title is empty/);
@@ -307,6 +307,7 @@ test('the sections and the menu have the same order', () => {
   const order = ['music', 'merch', 'shows', 'band', 'contact'];
   assert.deepEqual([...html.matchAll(/<section[^>]* id="(\w+)"/g)].map(m => m[1]), order);
   assert.deepEqual([...menu.matchAll(/href="#(\w+)"/g)].map(m => m[1]), order);
+  assert.match(menu, />Shows<\/a><\/span><span><a href="#band"/); // the logo stands between these 2 on a computer
 });
 
 test('press kit: each menu link opens a section, and a record with a video has the button', () => {
