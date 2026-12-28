@@ -216,6 +216,9 @@ const record = (site, { cover, alt, below, press, facts, credits, end = '' }) =>
   </div>
 </div>`;
 
+// The surnames below the first photo, from left to right. Fixed, because the photo is fixed
+const IN_PHOTO = ['Gkogkomitros', 'Savvakis', 'Mexis', 'Ioakeim', 'Katsos'];
+
 export function epk(c, site) {
   const { single, album, biography, press, contact } = c;
   const members = c.members.members;
@@ -246,7 +249,7 @@ export function epk(c, site) {
       ${copyButton('bio-text', 'Copy the biography')}
       <div class="btns"><a class="btn main" href="${esc(single.video)}" ${out}>Watch the video</a><a class="btn" href="#photos">Get photos and logos</a></div>
     </div>
-    ${image(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}
+    <figure>${image(site, 'design/first-wide.jpg', 'The five members of MYRR, faces half in shadow', '(max-width: 820px) 92vw, 640px', true)}<figcaption aria-label="From left to right">${IN_PHOTO.map(n => `<span>${n}</span>`).join(' ')}</figcaption></figure>
   </section>
 
   <section class="two" aria-label="Quick facts">

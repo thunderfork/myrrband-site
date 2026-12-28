@@ -73,6 +73,11 @@ test('the text file for the press has all texts of the press kit', () => {
   assert.doesNotMatch(words, /undefined|[^\r]\n/);
 });
 
+test('the names below the first photo of the press kit are in the order of the photo', () => {
+  const names = epk(check(example(), HERE), site).match(/<figcaption[^>]*>(.*?)<\/figcaption>/)[1].replace(/<[^>]+>/g, '');
+  assert.equal(names, 'Gkogkomitros Savvakis Mexis Ioakeim Katsos');
+});
+
 test('copy and download are icons with a name for screen readers', () => {
   const c = check(example(), HERE);
   for (const html of [home(c, site), epk(c, site)]) {
