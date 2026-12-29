@@ -105,9 +105,10 @@ test('each section of the press kit has a copy button beside its title, but not 
   assert.equal(texts.press, 'Article "A"\nIn Greek\nhttps://example.com/a\n\nArticle B\nhttps://example.com/b');
 });
 
-test('the track listing is above the full credits, and both can open and close', () => {
+test('the track listing is above the full credits, and both start closed', () => {
   const html = epk(check(changed(r => { r.album.credits = [{ name: 'Mixing', text: 'Person M' }]; }), HERE), site);
-  assert.match(html, /<details><summary>Track listing<\/summary>[^]*Track one[^]*<details class="credits"><summary>Full credits/);
+  assert.match(html, /<details><summary>Track listing<\/summary>[^]*Track one[^]*<details><summary>Full credits/);
+  assert.doesNotMatch(readFileSync(join(ROOT, 'design/epk.js'), 'utf8'), /\.open = true/);
   assert.doesNotMatch(epk(check(changed(r => { r.album.tracks = []; }), HERE), site), /Track listing/);
 });
 
@@ -148,6 +149,20 @@ test('the second single: hidden when it is off, and on the home page when it has
   fails(r => { r.second = { show: true, title: 'A', video: VIDEO }; }, /Second single, Picture of the video is empty/);
   fails(r => { r.second = { show: true }; }, /Second single, Title is empty/);
   fails(r => { r.second = { show: true, title: 'A', kind: 'Other' }; }, /Second single, Kind is not/);
+});
+
+test('the short texts are only in the PDF, and a single needs no text on the home page', () => {
+  const c = check(changed(r => {
+    Object.assign(r.single, { home: '', press: 'Long song text.', short: 'Short song text.' });
+    Object.assign(r.album, { press: 'Long album text.', short: 'Short album text.' });
+    r.second = { show: true, title: 'Next', press: 'Long next text.', short: 'Short next text.' };
+  }), HERE);
+  for (const name of ['song', 'album', 'next']) {
+    assert.ok(pdf(c).includes(`Short ${name} text.`) && !pdf(c).includes(`Long ${name} text.`));
+    assert.ok(epk(c, site).includes(`Long ${name} text.`) && !epk(c, site).includes(`Short ${name} text.`));
+  }
+  assert.match(pdf(check(example(), HERE)), /<p>Album text\.<\/p>/); // without a short text
+  assert.match(home(c, site), /<div class="words">\s*<div class="icons named">/);
 });
 
 test('the PDF: 1 single has the full width, 2 singles have half the width each', () => {

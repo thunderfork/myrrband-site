@@ -1,7 +1,3 @@
-// On a wide screen there is free space beside the covers: the full credits start open. On a phone they start closed. The track
-// listing always starts closed
-if (matchMedia('(min-width: 821px)').matches) for (const part of document.querySelectorAll('.credits')) part.open = true;
-
 // A click on a picture opens it large. The small picture is behind it until the large one is there. A click anywhere, or Escape,
 // closes it
 const viewer = document.querySelector('.viewer');

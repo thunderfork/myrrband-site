@@ -137,7 +137,7 @@ const list = (check, min = 0) => (v, at) => {
 };
 // The words for a field in a message, as the editor names it
 const LABELS = {
-  home: 'Text on the home page', press: 'Text in the press kit', url: 'Link', fansOf: 'For fans of', label: 'Record label',
+  home: 'Text on the home page', press: 'Text in the press kit', short: 'Short text in the PDF', url: 'Link', fansOf: 'For fans of', label: 'Record label',
   videoPicture: 'Picture of the video', coverDescription: 'What the cover shows', portrait: 'Portrait on the home page',
   photo: 'Photo', photographerLink: 'Link to the photographer', photos: 'Band photos', articles: 'Articles about the band',
   description: 'What the photo shows', email: 'Email address', streaming: 'Music services', credits: 'Full credits',
@@ -167,9 +167,9 @@ function checksFor(folder, files) {
   const pdf = stored(/^\/documents\/.+\.pdf$/i, 'a PDF from the documents folder', 'file');
   return {
     biography: { home: text, press: text, from: text, genre: text, fansOf: text, label: text },
-    single: { title: text, video, videoPicture: picture, cover: picture, home: text, press: text, links, facts: details, credits: details },
-    second: { show: yes, kind: optional(kind), title: optional(text), video: optional(video), videoPicture: optional(picture), cover: optional(picture), home: optional(text), press: optional(text), links, facts: details, credits: details },
-    album: { title: text, cover: picture, coverDescription: optional(text), press: text, links, tracks: list(text), facts: details, credits: details, privateLink: yes },
+    single: { title: text, video, videoPicture: picture, cover: picture, home: optional(text), press: text, short: optional(text), links, facts: details, credits: details },
+    second: { show: yes, kind: optional(kind), title: optional(text), video: optional(video), videoPicture: optional(picture), cover: optional(picture), home: optional(text), press: optional(text), short: optional(text), links, facts: details, credits: details },
+    album: { title: text, cover: picture, coverDescription: optional(text), press: text, short: optional(text), links, tracks: list(text), facts: details, credits: details, privateLink: yes },
     members: { members: list(fields({ name: text, role: text, portrait: picture, photo: picture }), 1) },
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })), techRider: optional(pdf) },
     contact: { email, links, streaming: links },

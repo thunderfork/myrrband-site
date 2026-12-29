@@ -43,8 +43,9 @@ content:
         pattern: { regex: "^https://(youtu\\.be/|(www\\.|m\\.)?youtube\\.com/(watch\\?(\\S*&)?v=|shorts/|live/|embed/))[\\w-]{11}([?&/#]\\S*)?$", message: "A link to 1 video on YouTube, for example https://youtu.be/..." }
       - { name: videoPicture, label: Picture of the video, type: image, required: true, description: "Horizontal (16:9), 1280 pixels wide or more" }
       - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
-      - { name: home, label: Text on the home page, type: text, required: true }
+      - { name: home, label: Text on the home page, type: text, description: "Below the video. Without it, only the links are there" }
       - { name: press, label: Text in the press kit, type: text, required: true }
+      - { name: short, label: Short text in the PDF, type: text, description: "1 or 2 sentences. Without it, the PDF shows the text in the press kit" }
       - name: links
         label: Links to the song
         type: object
@@ -99,8 +100,9 @@ content:
         pattern: { regex: "^https://(youtu\\.be/|(www\\.|m\\.)?youtube\\.com/(watch\\?(\\S*&)?v=|shorts/|live/|embed/))[\\w-]{11}([?&/#]\\S*)?$", message: "A link to 1 video on YouTube, for example https://youtu.be/..." }
       - { name: videoPicture, label: Picture of the video, type: image, description: "Horizontal (16:9), 1280 pixels wide or more. Necessary when there is a video" }
       - { name: cover, label: Cover, type: image, description: "Square, 1400 pixels or more. Without a cover, the press kit shows a temporary one" }
-      - { name: home, label: Text on the home page, type: text }
+      - { name: home, label: Text on the home page, type: text, description: "Below the video. Without it, only the links are there" }
       - { name: press, label: Text in the press kit, type: text }
+      - { name: short, label: Short text in the PDF, type: text, description: "1 or 2 sentences. Without it, the PDF shows the text in the press kit" }
       - name: links
         label: Links to the song
         type: object
@@ -145,7 +147,8 @@ content:
       - { name: title, label: Title, type: string, required: true }
       - { name: cover, label: Cover, type: image, required: true, description: "Square, 1400 pixels or more" }
       - { name: coverDescription, label: What the cover shows, type: string, description: "For people who cannot see the picture" }
-      - { name: press, label: Text, type: text, required: true }
+      - { name: press, label: Text in the press kit, type: text, required: true }
+      - { name: short, label: Short text in the PDF, type: text, description: "1 or 2 sentences. Without it, the PDF shows the text in the press kit" }
       - name: links
         label: Links to the album
         description: The icons below the cover. Until the album is released, they can open the page of the band on each service

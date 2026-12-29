@@ -241,7 +241,7 @@ const record = (site, { title, cover, alt, below = '', press, video, facts, trac
     ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the video</a>` : ''}
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
-    ${credits.length ? `<details class="credits"><summary>Full credits</summary>${rows(credits)}</details>` : ''}
+    ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
     ${end}
   </div>
 </div>`;

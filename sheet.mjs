@@ -19,7 +19,7 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   const cover = r => r.cover ? `<img src="${covers.get(r.cover)}" alt="Cover of ${esc(r.title)}">` : temporaryCover(r.title);
   const record = (r, label, end = '') => `<div class="rec">
     ${r.video ? `<a href="${esc(r.video)}">${cover(r)}</a>` : cover(r)}
-    <div><h2>${esc(r.title)}</h2><p class="when">${label}, ${esc(releaseWords(r))}</p>${r.press ? words(r.press) : ''}${end}</div>
+    <div><h2>${esc(r.title)}</h2><p class="when">${label}, ${esc(releaseWords(r))}</p>${words(r.short || r.press)}${end}</div>
   </div>`;
   return `<!doctype html>
 <html lang="en" style="--scale:${scale}">

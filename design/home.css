@@ -68,8 +68,10 @@
 /* The single: the video with the words below it, in 1 screen, on the smoke */
 @media (min-width: 821px) {
   .single { scroll-margin-top: 0; min-height: min(100svh, 62vw + 200px); padding: 88px var(--pad) 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  /* 368px: the header, 4 lines of words, the links and the space around them */
-  .single .video { width: clamp(560px, (100svh - 368px) * 1824/1124, 100%); margin-bottom: 24px; }
+  /* --rest: the header, the links and the space around them, and 4 lines of words when there are words */
+  .single { --rest: 236px; }
+  .single:has(.words p) { --rest: 368px; }
+  .single .video { width: clamp(560px, (100svh - var(--rest)) * 1824/1124, 100%); margin-bottom: 24px; }
   .single .words p { max-width: 64ch; }
   .single .icons.named { justify-content: center; margin-top: 14px; }
 }
