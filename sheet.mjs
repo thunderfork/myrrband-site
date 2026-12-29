@@ -38,7 +38,7 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
 </main>
 <footer>
   <div><p>Contact</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div></div>
-  <div class="codes"><a href="${ALL_LINKS}">${codes.links}<p>All our links</p></a><a href="${esc(url)}epk">${codes.kit}<p>Photos and logos</p></a></div>
+  <div class="codes"><a href="${ALL_LINKS}">${codes.links}<p>All our links</p></a><a href="${esc(url)}epk">${codes.kit}<p>Full press kit</p></a></div>
 </footer>`;
 }
 
