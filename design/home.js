@@ -27,11 +27,15 @@ function moveWall() {
 for (const event of ['scroll', 'resize', 'load']) addEventListener(event, moveWall, { passive: true });
 moveWall();
 
-// The smoke and the painting hand stop with the button in the footer, while the video plays, and for people who turned off
+// The smoke and the painting hand stop with the button in the footer, while a player is visible, and for people who turned off
 // animations. The button is there only when one of them can move (smoke.js, hand.js)
 const pause = document.getElementById('pause');
 let paused = false;
-const resting = () => calm.matches || paused || document.querySelector('.video iframe');
+const resting = () => calm.matches || paused || videoInView();
+function videoInView() {
+  const place = document.querySelector('.video iframe')?.getBoundingClientRect();
+  return !!place && place.bottom > header.offsetHeight && place.top < innerHeight;
+}
 pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Start motion' : 'Pause motion'; });
 
 // The player of YouTube replaces the picture only after the click. Without this script the link opens YouTube
