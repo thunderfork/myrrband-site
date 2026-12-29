@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
 import { epk, home, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
-import { sheet } from './sheet.mjs';
+import { sheet, withoutLabel } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -163,6 +163,15 @@ test('the short texts are only in the PDF, and a single needs no text on the hom
   }
   assert.match(pdf(check(example(), HERE)), /<p>Album text\.<\/p>/); // without a short text
   assert.match(home(c, site), /<div class="words">\s*<div class="icons named">/);
+});
+
+test('only the PDF leaves out "MYRR’s debut album," before the title', () => {
+  const text = 'MYRR’s debut album, “Secret, Album”, tells a story. MYRR’s debut album, “B”, ends.';
+  assert.equal(withoutLabel(text), '“Secret, Album” tells a story. MYRR’s debut album, “B”, ends.');
+  assert.equal(withoutLabel('MYRR\'s debut album, "A", tells.'), '"A" tells.');
+  for (const other of ['', 'Our first album, “A”, tells.', 'MYRR’s debut album tells.']) assert.equal(withoutLabel(other), other);
+  const c = check(changed(r => { r.album.press = text; }), HERE);
+  assert.ok(pdf(c).includes('<p>“Secret, Album” tells') && epk(c, site).includes('MYRR’s debut album, “Secret, Album”, tells'));
 });
 
 test('the PDF: 1 single has the full width, 2 singles have half the width each', () => {

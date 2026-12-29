@@ -13,13 +13,16 @@ import { bare, logo, opening, rows, temporaryCover, tool, words } from './pages.
 const ALL_LINKS = 'https://www.submithub.com/link/myrr';
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
 
+/** The text of the album without "MYRR’s debut album," before its title: the line above it already says it. Another beginning stays. */
+export const withoutLabel = text => text.replace(/^MYRR[’']s debut album, (“[^”]+”|"[^"]+"), /, '$1 ');
+
 /** `covers` has the picture file of each cover: a Map from the file in media/ to the file beside the page. `codes` has the QR codes. */
 export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   const { biography, album, contact } = c, all = singles(c);
   const cover = r => r.cover ? `<img src="${covers.get(r.cover)}" alt="Cover of ${esc(r.title)}">` : temporaryCover(r.title);
   const record = (r, label, end = '') => `<div class="rec">
     ${r.video ? `<a href="${esc(r.video)}">${cover(r)}</a>` : cover(r)}
-    <div><h2>${esc(r.title)}</h2><p class="when">${label}, ${esc(releaseWords(r))}</p>${words(r.short || r.press)}${end}</div>
+    <div><h2>${esc(r.title)}</h2><p class="when">${label}, ${esc(releaseWords(r))}</p>${words(withoutLabel(r.short || r.press))}${end}</div>
   </div>`;
   return `<!doctype html>
 <html lang="en" style="--scale:${scale}">
