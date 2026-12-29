@@ -181,7 +181,7 @@ export function home(c, site) {
 ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${bare(everywhere)}</nav>` : ''}
 <header class="first">
   <picture>
-    <source media="(max-width: 820px) and (orientation: portrait), (max-width: 820px) and (min-height: 501px), (max-width: 820px) and (pointer: fine)" srcset="${phone.srcset}" sizes="125vw" width="${phone.width}" height="${phone.height}">
+    <source media="(max-width: 820px)" srcset="${phone.srcset}" sizes="125vw" width="${phone.width}" height="${phone.height}">
     <img src="${wide.src}" srcset="${wide.srcset}" sizes="100vw" width="${wide.width}" height="${wide.height}" alt="The five members of MYRR, faces half in shadow" fetchpriority="high">
   </picture>
   <div class="name">

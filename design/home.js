@@ -34,8 +34,7 @@ let paused = false;
 const resting = () => calm.matches || paused || videoInView();
 function videoInView() {
   const place = document.querySelector('.video iframe')?.getBoundingClientRect();
-  const above = header.offsetWidth > header.offsetHeight ? header.offsetHeight : 0; // on a phone on its side the header is at the side
-  return !!place && place.bottom > above && place.top < innerHeight;
+  return !!place && place.bottom > header.offsetHeight && place.top < innerHeight;
 }
 pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Start motion' : 'Pause motion'; });
 

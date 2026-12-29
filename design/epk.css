@@ -108,5 +108,3 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   dl { grid-template-columns: 6em 1fr; gap: 8px 14px; }
   dt, dd { line-height: 1.3; }
 }
-/* A phone on its side: free space for the header at the side */
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) { body { padding-inline: var(--left) var(--right); } .top { padding-inline: 0; } }
