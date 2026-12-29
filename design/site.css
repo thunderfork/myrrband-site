@@ -12,6 +12,7 @@
   --on-blood: #fff;
   --pad: clamp(20px, 4.5vw, 72px);
   --title: clamp(32px, 2.6vw, 48px);
+  --head: 64px; /* the height of the header */
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -39,7 +40,7 @@ ul, ol { list-style: none; padding: 0; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Header: stays at the top */
-.top { position: sticky; top: 0; z-index: 5; height: 64px; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--black); transition: background .3s; }
+.top { position: sticky; top: 0; z-index: 5; height: var(--head); padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--black); transition: background .3s; }
 .top .logo { width: 78px; }
 /* The menu is a popover for the phone. The first line removes how a browser shows a popover */
 .menu { position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit;
@@ -85,10 +86,20 @@ footer button { padding: 0; border: 0; background: none; color: inherit; font: i
   .burger .cross, .top:has(:popover-open) .lines { display: none; }
   .top:has(:popover-open) .cross { display: inline; }
   .menu:not(:popover-open) { display: none; }
-  .menu:popover-open { position: fixed; inset: 64px 0 0; padding: 12px var(--pad) 24px; flex-flow: column; align-items: stretch; gap: 0; overflow-y: auto; background: var(--black); font-size: 32px; font-weight: 600; line-height: 1.2; }
+  .menu:popover-open { position: fixed; inset: var(--head) 0 0; padding: 12px var(--pad) 24px; flex-flow: column; align-items: stretch; gap: 0; overflow-y: auto; background: var(--black); font-size: 32px; font-weight: 600; line-height: 1.2; }
   .menu span { display: contents; }
   .menu:popover-open a { padding: 11px 0; }
   html:has(.menu:popover-open) { overflow: hidden; }
   .icons.named a { font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* A phone on its side: very little height. The header is lower, goes with a movement down and comes back with a movement up ("away",
+   menu.js). The open menu has 2 columns */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  :root { --head: 48px; }
+  .top { transition: background .3s, translate .3s; }
+  .top .logo { width: 58px; }
+  .top.away:not(:has(:popover-open, :focus-visible)) { translate: 0 -100%; }
+  .menu:popover-open { display: block; columns: 2; font-size: 26px; }
+  .menu:popover-open a { display: block; padding: 8px 0; break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .top { transition: none; } }

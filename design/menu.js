@@ -6,3 +6,13 @@ if (menu.showPopover) {
   menu.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
   matchMedia('(min-width: 821px)').addEventListener('change', closeMenu);
 }
+// On a phone on its side the header goes with a movement down and comes back with a movement up (site.css). Very small movements
+// and the bounce at the 2 ends of the page do not count
+const bar = document.querySelector('.top');
+let before = 0;
+addEventListener('scroll', () => {
+  const now = Math.min(Math.max(scrollY, 0), document.documentElement.scrollHeight - innerHeight);
+  if (now > 0 && Math.abs(now - before) < 6) return;
+  bar.classList.toggle('away', now > before);
+  before = now;
+}, { passive: true });
