@@ -5,7 +5,7 @@ for (const link of document.querySelectorAll('.zoom')) link.addEventListener('cl
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const small = link.querySelector('img'), large = new Image();
-  large.alt = link.getAttribute('aria-label').replace('Larger picture: ', '');
+  large.alt = link.dataset.alt;
   if (small) {
     large.sizes = '100vw';
     large.srcset = small.srcset;

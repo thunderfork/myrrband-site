@@ -24,10 +24,12 @@ const hidden = !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostn
 
 // Each version of the site keeps its content in last-good.json. When a part has a mistake, or Bandsintown does not answer, that
 // part comes from the version that is online, and everything else is new
+const fromOnline = async (file, body) => {
+  if (!process.env.CI) return null;
+  return fetch(`${url}${file}`, { signal: AbortSignal.timeout(20000) }).then(a => (a.ok ? body(a) : null)).catch(() => null);
+};
 let online;
-const last = () => online ??= process.env.CI
-  ? fetch(`${url}last-good.json`, { signal: AbortSignal.timeout(20000) }).then(a => (a.ok ? a.json() : null)).catch(() => null)
-  : Promise.resolve(null);
+const last = () => online ??= fromOnline('last-good.json', a => a.json());
 const readable = async file => {
   if (/\.pdf$/i.test(file)) return read(file).subarray(0, 1024).includes('%PDF-');
   try { return !!await sharp(read(file)).resize(100).toBuffer(); } catch { return false; } // an empty file fails at once, others later
@@ -113,7 +115,7 @@ try {
   problems.push(e instanceof TooLong
     ? `PDF of the press kit: ${e.message}. Make the biography, or the text of the album or a single, shorter`
     : `PDF of the press kit: ${e.message.split('\n')[0]}. Tell the person who takes care of the site`);
-  if (process.env.CI) pdf = await fetch(`${url}files/${PDF}`, { signal: AbortSignal.timeout(20000) }).then(async a => (a.ok ? Buffer.from(await a.arrayBuffer()) : null)).catch(() => null);
+  pdf = await fromOnline(`files/${PDF}`, async a => Buffer.from(await a.arrayBuffer()));
 }
 
 // The ZIP: the pictures in folders, and the PDFs and the 2 text files at the top
@@ -147,7 +149,7 @@ const known = (map, file) => map.get(file) ?? (() => { throw new Error(`no pictu
 const site = {
   url, hidden, shows, problems, waiting, day: today(),
   time: new Date().toLocaleString('en-GB', { timeZone: 'Europe/Athens', dateStyle: 'long', timeStyle: 'short' }),
-  asset: file => assets[file],
+  asset: file => assets[file] ?? (() => { throw new Error(`design/${file} is not in the list of files to publish`); })(),
   picture: file => known(pictures, file),
   download: file => known(downloads, file),
   zipSize: `${Math.round(zip.length / 1e6)} MB`,

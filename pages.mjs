@@ -2,12 +2,13 @@
 // search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { src, srcset, large, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
-import { SERVICES, esc, factsWithRelease, homeSingles, lineup, longDate, paragraphs, secondLabel, singles, upcoming, youtubeId } from './content.mjs';
+import { SERVICES, bandFacts, esc, factsWithRelease, homeSingles, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
 
 export const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
 const icon = service => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${SERVICES[service]}"/></svg>`;
 export const tool = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const play = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
 // Copies this text (copy.js). Hidden without the script
 const copyButton = (text, label) => `<button class="tool" type="button" data-copy="${esc(text)}" aria-label="${label}" title="${label}" hidden>${tool('copy')}</button>`;
 /** The title of a section in the press kit, with its copy button beside it. */
@@ -39,7 +40,7 @@ function image(site, file, alt, sizes, first = false) {
 }
 
 // A click opens the picture in the viewer of the press kit (epk.js). Without the script, the link opens the picture itself
-const zoom = (href, alt, picture) => `<a class="zoom" href="${href}" aria-label="Larger picture: ${esc(alt)}">${picture}</a>`;
+const zoom = (href, alt, picture) => `<a class="zoom" href="${href}" data-alt="${esc(alt)}" aria-label="Larger picture: ${esc(alt)}">${picture}</a>`;
 const zoomImage = (site, file, alt, ...more) => zoom(site.picture(file).large, alt, image(site, file, alt, ...more));
 
 /** The frame of every page. `root` is the start of each address: empty, or the full path for the "not found" page. */
@@ -87,7 +88,8 @@ export const photoTerms = press => `Band photos and portraits: free for press us
 
 const linkLines = items => items.map(l => `${l.service}: ${l.url}`);
 /** The text of each section of the press kit without its title: for the copy buttons and for the text file in the ZIP. */
-export function sectionTexts({ single, second, album, biography, members, press }) {
+export function sectionTexts(c) {
+  const { single, second, album, biography, press } = c;
   const facts = items => items.map(i => `${i.name}: ${i.text}`);
   // Groups of lines with an empty line between them. An empty group goes
   const text = (...groups) => groups.map(lines => lines.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
@@ -95,8 +97,7 @@ export function sectionTexts({ single, second, album, biography, members, press 
     [r.video && `Watch the video: ${r.video}`, ...linkLines(r.links ?? [])]);
   return {
     biography: paragraphs(biography.press).join('\n\n'),
-    facts: text([`From: ${biography.from}`, `Genre: ${biography.genre}`, `For fans of: ${biography.fansOf}`, `Label: ${biography.label}`,
-      ...lineup(members.members).map(([role, people]) => `${role}: ${people.join(', ')}`)]),
+    facts: text(facts(bandFacts(c).flat())),
     single: record(single), second: record(second, factsWithRelease(second)), album: record(album),
     press: text(...press.articles.map(a => [a.title, a.note, a.url])),
   };
@@ -105,13 +106,14 @@ export function sectionTexts({ single, second, album, biography, members, press 
 /** The texts of the press kit as a plain file for the ZIP. */
 export function pressText(c, url) {
   const { single, second, album, press, contact } = c, texts = sectionTexts(c);
+  const record = (r, text) => `${recordLabel(c, r).toUpperCase()}: “${r.title}”\n\n${text}`;
   const parts = [
     `MYRR press kit\n${url}epk`,
     `BIOGRAPHY\n\n${texts.biography}`,
     `FACTS\n\n${texts.facts}`,
-    `DEBUT SINGLE: “${single.title}”\n\n${texts.single}`,
-    ...(singles(c).includes(second) ? [`${secondLabel(second).toUpperCase()}: “${second.title}”\n\n${texts.second}`] : []),
-    `DEBUT ALBUM: “${album.title}”\n\n${texts.album}`,
+    record(single, texts.single),
+    ...(singles(c).includes(second) ? [record(second, texts.second)] : []),
+    record(album, texts.album),
     `PHOTOS\n\n${photoTerms(press)}`,
     ['CONTACT', '', contact.email, ...linkLines([...contact.links, ...contact.streaming])].join('\n'),
   ];
@@ -131,7 +133,7 @@ const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${
       ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
       <a class="frame" href="${esc(s.video)}" ${out} data-video="${youtubeId(s.video)}" data-title="MYRR, ${esc(s.title)}, ${s.kind === 'Lyric video' ? 'lyric' : 'music'} video" aria-label="Play the video ${esc(s.title)}">
         ${image(site, s.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
-        <span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>
+        <span class="play">${play}</span>
       </a>
     </div>
     <div class="words">
@@ -234,11 +236,11 @@ ${footer(site,
 }
 
 /** A record in the press kit: the cover with the links below it, the text, the button for the video, the tracks and the credits beside it. */
-const record = (site, { title, cover, alt, below = '', press, video, facts, tracks = [], credits, end = '' }) => `<div class="song">
-  <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${below}</div>
+const record = (site, { title, cover, alt, links, press, video, facts, tracks = [], credits, end = '' }) => `<div class="song">
+  <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${named([...(video ? [{ service: 'YouTube', url: video }] : []), ...links])}</div>
   <div>
     ${words(press)}
-    ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the video</a>` : ''}
+    ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”">${play}Watch the video</a>` : ''}
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
     ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
@@ -249,7 +251,7 @@ const record = (site, { title, cover, alt, below = '', press, video, facts, trac
 export function epk(c, site) {
   const { single, second, album, biography, press, contact } = c;
   const members = c.members.members, texts = sectionTexts(c);
-  const recordTitle = (label, r, text) => title(`${label}: “${r.title}”`, `${label}: “${r.title}”\n\n${text}`, `Copy the text about “${esc(r.title)}”`);
+  const recordTitle = (r, text, words = `${recordLabel(c, r)}: “${r.title}”`) => title(words, `${words}\n\n${text}`, `Copy the text about “${esc(r.title)}”`);
   const save = (href, label, format = '') => `<a class="tool" href="${href}" download aria-label="Download ${esc(label)}" title="Download ${esc(label)}">${format}${tool('download')}</a>`;
   // A large download button with words beside it. Without a file, the button is grey and does nothing
   const resource = (href, label, words) => `<div class="btns everything">${href
@@ -282,30 +284,25 @@ export function epk(c, site) {
 
   <section id="facts" aria-label="Facts">
     <div class="two">
-      ${rows([
-        { name: 'From', text: biography.from }, { name: 'Genre', text: biography.genre },
-        { name: 'For fans of', text: biography.fansOf }, { name: 'Label', text: biography.label },
-      ])}
-      ${rows(lineup(members).map(([name, people]) => ({ name, text: people.join(', ') })))}
+      ${bandFacts(c).map(rows).join('\n      ')}
     </div>
     ${copyButton(texts.facts, 'Copy the facts')}
   </section>
 
   <section id="music">
-    ${recordTitle('Debut single', single, texts.single)}
-    ${record(site, { ...single, alt: `Cover of the single ${single.title}`, below: named([{ service: 'YouTube', url: single.video }, ...single.links]) })}
+    ${recordTitle(single, texts.single)}
+    ${record(site, { ...single, alt: `Cover of the single ${single.title}` })}
   </section>
 
   ${singles(c).includes(second) ? `<section id="second">
-    ${recordTitle(secondLabel(second), second, texts.second)}
-    ${record(site, { ...second, facts: factsWithRelease(second), alt: `Cover of ${second.title}`,
-      below: named([...(second.video ? [{ service: 'YouTube', url: second.video }] : []), ...second.links]) })}
+    ${recordTitle(second, texts.second)}
+    ${record(site, { ...second, facts: factsWithRelease(second), alt: `Cover of ${second.title}` })}
   </section>` : ''}
 
   <section id="album">
-    ${recordTitle('Debut album', album, texts.album)}
+    ${recordTitle(album, texts.album)}
     ${record(site, {
-      ...album, below: named(album.links),
+      ...album,
       alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}`,
       end: album.privateLink ? '<p>Press and labels can hear the full album before the release: <a href="#contact">write to us</a> for a private link.</p>' : '',
     })}

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
-import { esc, lineup, paragraphs, releaseWords, secondLabel, singles } from './content.mjs';
+import { bandFacts, esc, paragraphs, recordLabel, releaseWords, singles } from './content.mjs';
 import { bare, logo, opening, rows, temporaryCover, tool, words } from './pages.mjs';
 
 const ALL_LINKS = 'https://www.submithub.com/link/myrr';
@@ -20,9 +20,9 @@ export const withoutLabel = text => text.replace(/^MYRR[’']s debut album, (“
 export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   const { biography, album, contact } = c, all = singles(c);
   const cover = r => r.cover ? `<img src="${covers.get(r.cover)}" alt="Cover of ${esc(r.title)}">` : temporaryCover(r.title);
-  const record = (r, label, end = '') => `<div class="rec">
+  const record = (r, end = '') => `<div class="rec">
     ${r.video ? `<a href="${esc(r.video)}">${cover(r)}</a>` : cover(r)}
-    <div><h2>${esc(r.title)}</h2><p class="when">${label}, ${esc(releaseWords(r))}</p>${words(withoutLabel(r.short || r.press))}${end}</div>
+    <div><h2>${esc(r.title)}</h2><p class="when">${recordLabel(c, r)}, ${esc(releaseWords(r))}</p>${words(withoutLabel(r.short || r.press))}${end}</div>
   </div>`;
   return `<!doctype html>
 <html lang="en" style="--scale:${scale}">
@@ -32,12 +32,11 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
 <main>
   <section>${opening(paragraphs(biography.press).slice(0, 2).join('\n\n'))}</section>
   <section class="info">
-    ${rows([{ name: 'From', text: biography.from }, { name: 'Genre', text: biography.genre }, { name: 'For fans of', text: biography.fansOf }, { name: 'Label', text: biography.label }])}
-    ${rows(lineup(c.members.members).map(([name, people]) => ({ name, text: people.join(', ') })))}
+    ${bandFacts(c).map(rows).join('\n    ')}
   </section>
-  <section class="wide">${record(album, 'Debut album', album.privateLink
+  <section class="wide">${record(album, album.privateLink
     ? `<p>Press and labels can hear the full album before the release: <a href="mailto:${esc(contact.email)}"><b>write to us</b></a>.</p>` : '')}</section>
-  <section class="${all.length > 1 ? 'half' : 'wide'}">${all.map(s => record(s, s === c.single ? 'Debut single' : secondLabel(s))).join('\n')}</section>
+  <section class="${all.length > 1 ? 'half' : 'wide'}">${all.map(s => record(s)).join('\n')}</section>
 </main>
 <footer>
   <a class="code" href="${ALL_LINKS}">${codes.links}<p>All our links</p></a>

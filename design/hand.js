@@ -3,12 +3,8 @@
 // photo stays. It rests together with the smoke (home.js)
 (() => {
   const photo = art.firstElementChild, canvas = document.createElement('canvas'), gl = canvas.getContext('webgl', { antialias: false });
-  if (!gl) return;
-  const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-  const program = gl.createProgram();
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'));
   // Places are in pixels of the artwork, 2800 x 1528. The brush moves along the edge of the canvas; the end of the arm stays
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+  const at = fullCanvas(gl, `
     precision highp float;
     uniform sampler2D back, hand; uniform vec2 size; uniform float move;
     const vec2 full = vec2(2800., 1528.);
@@ -17,16 +13,9 @@
       for (int i = 0; i < 4; i++) from = p - move * (1. - smoothstep(1250., 2770., from.x)) * vec2(.34, 1.);
       vec4 top = texture2D(hand, from / full);
       gl_FragColor = vec4(texture2D(back, p / full).rgb * (1. - top.a) + top.rgb, 1.);
-    }`));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const corner = gl.getAttribLocation(program, 'p');
-  gl.enableVertexAttribArray(corner);
-  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = name => gl.getUniformLocation(program, name), size = at('size'), move = at('move');
+    }`);
+  if (!at) return;
+  const size = at('size'), move = at('move');
 
   // 1 stroke is 16 seconds: 8.8 down, a rest, 5.6 up, a rest. 0 is the place of the hand in the photo
   const ease = t => t * t * (3 - 2 * t);
@@ -69,5 +58,7 @@
   }
   // After the rest of the page; a layer that does not arrive is asked for again, with a growing pause
   const attempt = wait => start().catch(() => setTimeout(attempt, wait, Math.min(wait * 2, 60000)));
-  if (document.readyState === 'complete') attempt(2000); else addEventListener('load', () => attempt(2000));
+  // For people who turned off animations, the photo is enough
+  const begin = () => { if (calm.matches) calm.addEventListener('change', begin, { once: true }); else attempt(2000); };
+  if (document.readyState === 'complete') begin(); else addEventListener('load', begin);
 })();

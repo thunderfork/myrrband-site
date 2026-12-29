@@ -1,12 +1,27 @@
-// The smoke: clouds of noise that bend and rise slowly, drawn small and scaled up. To save the battery, it moves in fewer
-// steps on a phone. When it rests: home.js
-(() => {
-  const canvas = document.getElementById('smoke'), gl = canvas.getContext('webgl', { antialias: false });
+// Prepares a drawing that fills its canvas, also for the painting hand (hand.js). Gives a function that finds the inputs of the
+// drawing, or nothing when the browser cannot draw it
+function fullCanvas(gl, drawing) {
   if (!gl) return;
   const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'));
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, drawing));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const corner = gl.getAttribLocation(program, 'p');
+  gl.enableVertexAttribArray(corner);
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+  return name => gl.getUniformLocation(program, name);
+}
+
+// The smoke: clouds of noise that bend and rise slowly, drawn small and scaled up. To save the battery, it moves in fewer
+// steps on a phone. When it rests: home.js
+(() => {
+  const canvas = document.getElementById('smoke'), gl = canvas.getContext('webgl', { antialias: false });
+  const at = fullCanvas(gl, `
     precision highp float;
     uniform float size, time, scroll;
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -28,16 +43,9 @@
       s /= 1. + s; // never so bright that text on it is hard to read
       vec3 c = max(vec3(.27, .254, .246) * s + (hash(gl_FragCoord.xy) - .5) / 200., 0.);
       gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); // clear where there is no smoke: the artwork is behind it
-    }`));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const corner = gl.getAttribLocation(program, 'p');
-  gl.enableVertexAttribArray(corner);
-  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = name => gl.getUniformLocation(program, name), size = at('size'), time = at('time'), scroll = at('scroll');
+    }`);
+  if (!at) return;
+  const size = at('size'), time = at('time'), scroll = at('scroll');
   const step = matchMedia('(pointer: coarse)').matches ? 64 : 32;
   let last = -99, clock = 40;
   pause.hidden = calm.matches;

@@ -38,7 +38,9 @@ const slug = words => words.normalize('NFKD').replace(/[\u0300-\u036f’']/g, ''
 export const singles = c => (c.second.show ? [c.single, c.second] : [c.single]);
 /** The singles on the home page: the second one comes when it has a video. */
 export const homeSingles = c => singles(c).filter(s => s.video);
-export const secondLabel = second => (second.kind === 'Lyric video' ? 'Lyric video' : 'Second single');
+/** What a record is: on the press kit page, in the PDF and in the text file. */
+export const recordLabel = (c, record) =>
+  (record === c.album ? 'Debut album' : record === c.single ? 'Debut single' : record.kind === 'Lyric video' ? 'Lyric video' : 'Second single');
 
 const releaseFact = record => record.facts.find(f => /^release/i.test(f.name));
 /** The release for the line below a title: '10 December 2026' or 'date to be announced'. */
@@ -93,6 +95,12 @@ export function lineup(members) {
   for (const m of members) roles.set(m.role, [...(roles.get(m.role) ?? []), m.name]);
   return [...roles].sort(([a], [b]) => place(a) - place(b));
 }
+
+/** The 2 lists of facts about the band: on the press kit page, in the PDF and in the text file. */
+export const bandFacts = ({ biography: b, members }) => [
+  [{ name: 'From', text: b.from }, { name: 'Genre', text: b.genre }, { name: 'For fans of', text: b.fansOf }, { name: 'Label', text: b.label }],
+  lineup(members.members).map(([name, people]) => ({ name, text: people.join(', ') })),
+];
 
 // Each check gets a value and the place of the value for the message, and returns the clean value.
 const text = (v, at) => {
