@@ -45,6 +45,12 @@ footer { flex: none; display: flex; justify-content: space-between; align-items:
 .mail { margin: 0 0 3mm; font-size: 19pt; line-height: 1.1; font-weight: 600; }
 .icons { display: flex; gap: 5mm; fill: var(--bone); }
 .icons svg { width: 7mm; height: 7mm; }
-.codes { display: flex; gap: 8mm; margin-right: -2mm; text-align: center; font-size: 10.5pt; line-height: 1.2; }
-.codes a { width: 27mm; }
-.codes svg { width: 23mm; height: 23mm; margin: 0 auto 1.5mm; }
+.contact { text-align: center; }
+.contact .icons { justify-content: center; }
+.zip { margin-top: 3mm; color: var(--ash); }
+.zip a { display: inline-flex; align-items: center; gap: 1.5mm; }
+.zip svg { width: 4mm; height: 4mm; fill: var(--ash); }
+.zip span { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .8mm; }
+/* A QR code in each corner: a camera that sees 2 codes can open the wrong one */
+.code { width: 23mm; text-align: center; font-size: 10.5pt; line-height: 1.2; white-space: nowrap; }
+.code svg { width: 23mm; height: 23mm; margin-bottom: 1.5mm; }

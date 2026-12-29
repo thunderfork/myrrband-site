@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 import { esc, lineup, paragraphs, releaseWords, secondLabel, singles } from './content.mjs';
-import { bare, logo, opening, rows, temporaryCover, words } from './pages.mjs';
+import { bare, logo, opening, rows, temporaryCover, tool, words } from './pages.mjs';
 
 const ALL_LINKS = 'https://www.submithub.com/link/myrr';
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
@@ -37,8 +37,10 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   <section class="${all.length > 1 ? 'half' : 'wide'}">${all.map(s => record(s, s === c.single ? 'Debut single' : secondLabel(s))).join('\n')}</section>
 </main>
 <footer>
-  <div><p>Contact</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div></div>
-  <div class="codes"><a href="${ALL_LINKS}">${codes.links}<p>All our links</p></a><a href="${esc(url)}epk">${codes.kit}<p>Full press kit</p></a></div>
+  <a class="code" href="${ALL_LINKS}">${codes.links}<p>All our links</p></a>
+  <div class="contact"><p>Contact</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div>
+    <p class="zip"><a href="${esc(url)}files/myrr-press-kit.zip">${tool('download')}<span>Photos and logos (ZIP) in the full press kit</span></a></p></div>
+  <a class="code" href="${esc(url)}epk">${codes.kit}<p>Full press kit</p></a>
 </footer>`;
 }
 

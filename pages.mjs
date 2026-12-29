@@ -7,7 +7,7 @@ import { SERVICES, esc, factsWithRelease, homeSingles, lineup, longDate, paragra
 export const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
 const icon = service => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${SERVICES[service]}"/></svg>`;
-const tool = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+export const tool = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 // Copies this text (copy.js). Hidden without the script
 const copyButton = (text, label) => `<button class="tool" type="button" data-copy="${esc(text)}" aria-label="${label}" title="${label}" hidden>${tool('copy')}</button>`;
 /** The title of a section in the press kit, with its copy button beside it. */

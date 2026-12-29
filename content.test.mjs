@@ -169,6 +169,7 @@ test('the PDF: 1 single has the full width, 2 singles have half the width each',
   const one = pdf(check(example(), HERE)), two = pdf(withSecond());
   assert.match(one, /Debut album, date to be announced/);
   assert.match(one, /write to us/);
+  assert.ok(one.includes(`href="${site.url}files/myrr-press-kit.zip"`) && one.includes(`href="${site.url}epk"`));
   assert.doesNotMatch(one, /class="half"|Photo: Person P|undefined/);
   assert.match(two, /class="half"[^]*Debut single[^]*Second single, date to be announced/);
   assert.doesNotMatch(pdf(check(changed(r => { r.album.privateLink = false; }), HERE)), /write to us/);
