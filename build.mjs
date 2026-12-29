@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { checkShows, downloadNames, esc, homeSingles, load, pictureWidths, pressPictures, singles, today, zipPlace } from './content.mjs';
 import { TooLong, makePdf } from './sheet.mjs';
 import { loadShows } from './shows.mjs';
-import { epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
+import { ROT, epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
@@ -57,7 +57,7 @@ for (const folder of ['img', 'fonts', 'files']) mkdirSync(join(DIST, folder), { 
 cpSync(join(HERE, 'design/fonts'), join(DIST, 'fonts'), { recursive: true });
 
 // Pictures for the pages: several widths as WebP. Pictures for the press: JPG or PNG without hidden data
-const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', 'design/video-frame.webp',
+const shown = ['design/first-wide.jpg', 'design/first-phone.jpg', 'design/contact.jpg', 'design/video-frame.webp', ...ROT,
   ...homeSingles(c).map(s => s.videoPicture), ...singles(c).map(s => s.cover).filter(Boolean), c.album.cover, ...c.members.members.flatMap(m => [m.portrait, m.photo]), ...c.press.photos.map(p => p.photo),
   ...c.merch.products.map(p => p.picture)];
 const uprights = new Set();
@@ -75,7 +75,7 @@ async function makePicture(file) {
   await Promise.all(widths.map(w => sharp(data).autoOrient().resize(w).webp({ quality: 74 }).toFile(join(DIST, `${name}-${w}.webp`))));
   const middle = widths[Math.min(2, widths.length - 1)];
   return [file, {
-    src: `${name}-${middle}.webp`, srcset: widths.map(w => `${name}-${w}.webp ${w}w`).join(', '),
+    name, src: `${name}-${middle}.webp`, srcset: widths.map(w => `${name}-${w}.webp ${w}w`).join(', '),
     large: `${name}-${widths.at(-1)}.webp`, width: autoOrient.width, height: autoOrient.height,
   }];
 }
@@ -139,7 +139,7 @@ write('files/myrr-press-kit.zip', zip);
 
 // Styles, scripts and small pictures get a mark in the address, so that a browser never mixes old and new files
 const assets = {};
-for (const file of ['site.css', 'home.css', 'epk.css', 'menu.js', 'home.js', 'epk.js', 'copy.js', 'smoke.js', 'hand.js', 'contact-back.webp', 'contact-hand.webp', 'share.jpg', 'icon.svg', 'icon.png']) {
+for (const file of ['site.css', 'home.css', 'epk.css', 'menu.js', 'home.js', 'epk.js', 'copy.js', 'smoke.js', 'hand.js', 'rot.js', 'contact-back.webp', 'contact-hand.webp', 'share.jpg', 'icon.svg', 'icon.png']) {
   const data = read(`design/${file}`);
   write(file, data);
   assets[file] = `${file}?v=${mark(data)}`;

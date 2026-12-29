@@ -50,6 +50,7 @@ for (const link of document.querySelectorAll('.video .frame')) link.addEventList
   const frame = Object.assign(document.createElement('div'), { className: 'frame' });
   frame.append(player);
   link.replaceWith(frame);
+  rot(frame.parentElement); // rot.js
   stop = () => frame.replaceWith(link);
   player.focus();
 });

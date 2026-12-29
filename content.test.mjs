@@ -31,7 +31,7 @@ const example = () => ({
 });
 const site = {
   url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '', shows: [], problems: [], time: '12 March 2027 at 10:00',
-  asset: f => f, picture: () => ({ src: 'a.webp', srcset: 'a.webp 1w', large: 'a-large.webp', width: 3, height: 2 }),
+  asset: f => f, picture: () => ({ name: 'a', src: 'a.webp', srcset: 'a.webp 1w', large: 'a-large.webp', width: 3, height: 2 }),
   download: () => ({ href: 'files/a.jpg', width: 3, height: 2 }),
 };
 const changed = change => { const raw = example(); change(raw); return raw; };
@@ -133,6 +133,12 @@ test('only the first sentence of the biography is large, and no word changes', (
 
 const withSecond = (more, contact = {}) => check(changed(r => { r.second = { show: true, kind: 'Single', title: 'Next <b> song', ...more }; Object.assign(r.contact, contact); }), HERE);
 const pdf = c => sheet(c, { sprite: '', url: site.url, codes: { links: '', kit: '' }, covers: new Map([['media/photo.jpg', 'cover-1.jpg']]) });
+
+test('each video on the home page has the 8 pictures of its rotten frame, and the script for them comes before its caller', () => {
+  const both = home(withSecond({ video: VIDEO, videoPicture: PICTURE }), { ...site, picture: f => ({ ...site.picture(), name: f }) });
+  assert.equal(both.match(/data-rot="design\/video-frame-rot-1\.webp (\S+ ){6}design\/video-frame-rot-8\.webp"/g).length, 2);
+  assert.match(both, /src="rot\.js"[^]*src="home\.js"/);
+});
 
 test('the second single: hidden when it is off, and on the home page when it has a video', () => {
   const off = check(changed(r => { r.second = { show: false, title: 'Hidden song', video: VIDEO }; }), HERE);

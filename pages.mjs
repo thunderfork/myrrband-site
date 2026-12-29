@@ -1,5 +1,5 @@
 // The pages as HTML. `c` is the checked content. `site` has: url (address of the site, ends with /), hidden (not for
-// search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { src, srcset, large, width, height }, download(file) =>
+// search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { name (without the width), src, srcset, large, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
 import { SERVICES, bandFacts, esc, factsWithRelease, homeSingles, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
@@ -127,9 +127,12 @@ const write = (contact, button = '') => `<div class="mail"><a href="mailto:${esc
 
 const footer = (site, ...parts) => `<footer><span>© ${site.day.slice(0, 4)} MYRR</span>${parts.join('')}</footer>`;
 
+/** The frame of the video, step by step until it is fully rotten (rot.js). */
+export const ROT = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `design/video-frame-rot-${i}.webp`);
+
 /** A single on the home page: the video with the words below it. The title is only for screen readers: the picture shows it. */
 const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${esc(s.title)}">
-    <div class="video">
+    <div class="video" data-rot="${ROT.map(f => site.picture(f).name).join(' ')}">
       ${image(site, 'design/video-frame.webp', '', '(max-width: 820px) 100vw, 60vw')}
       <a class="frame" href="${esc(s.video)}" ${out} data-video="${youtubeId(s.video)}" data-title="MYRR, ${esc(s.title)}, ${s.kind === 'Lyric video' ? 'lyric' : 'music'} video" aria-label="Play the video ${esc(s.title)}">
         ${image(site, s.videoPicture, '', '(max-width: 820px) 100vw, 60vw')}
@@ -153,7 +156,7 @@ export function home(c, site) {
     file: 'index.html',
     title: 'MYRR | Atmospheric / melodic death metal from Athens',
     description: `MYRR, ${biography.genre.toLowerCase()} from ${biography.from}. Watch the video for “${single.title}”.`,
-    scripts: ['menu.js', 'home.js', 'copy.js', 'smoke.js', 'hand.js'],
+    scripts: ['menu.js', 'rot.js', 'home.js', 'copy.js', 'smoke.js', 'hand.js'],
     css: ['home.css'],
     smoke: true,
     data: {
