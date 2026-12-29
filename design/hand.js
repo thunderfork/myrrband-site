@@ -51,6 +51,7 @@
   const load = file => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = file; });
   async function start() {
     const layers = await Promise.all([load(wall.dataset.back), load(wall.dataset.hand)]);
+    if (lost) return; // the photo stays
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     layers.forEach((layer, n) => {
       gl.activeTexture(gl.TEXTURE0 + n);

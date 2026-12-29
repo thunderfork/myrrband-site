@@ -84,6 +84,9 @@ test('no names are below the band photo, in the PDF and on the press kit page', 
 test('the ZIP has a folder for each kind of picture', () => {
   assert.deepEqual(['myrr-band-photo-portrait-1.jpg', 'myrr-member-bass-person-a.jpg', 'myrr-cover-logo-2.png', 'myrr-logo-black.svg'].map(zipPlace),
     ['band-photos/myrr-band-photo-portrait-1.jpg', 'portraits/myrr-member-bass-person-a.jpg', 'covers/myrr-cover-logo-2.png', 'logos/myrr-logo-black.svg']);
+  // A Greek title has no letters for a file name
+  const greek = { press: { photos: [] }, members: { members: [{ photo: '1', role: 'Φωνή', name: 'Άννα' }] }, single: { cover: '2', title: 'Σκιά' }, second: { show: false }, album: { cover: '3', title: 'Φως' } };
+  assert.deepEqual([...downloadNames(pressPictures(greek, () => false)).values()].map(zipPlace), ['portraits/myrr-member.jpg', 'covers/myrr-cover.jpg', 'covers/myrr-cover-2.jpg']);
 });
 
 test('each section of the press kit has a copy button beside its title, but not the photos', () => {
