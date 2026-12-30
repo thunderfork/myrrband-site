@@ -263,6 +263,7 @@ content:
         pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
       - name: products
         label: Products
+        description: "Without products, the section shows only the text and the red button"
         type: object
         list:
           collapsible: { collapsed: true, summary: "{name}" }

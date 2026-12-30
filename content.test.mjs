@@ -352,7 +352,7 @@ test('press kit: each menu link opens a section, and a record with a video has t
   assert.equal(html.match(/>Watch the video</g).length, 1); // the single, not the album
 });
 
-test('merch: a product with a link has a button, and the section goes when it is off or empty', () => {
+test('merch: a product with a link has a button, no products leave only the text, and the section goes when it is off or empty', () => {
   const page = change => home(check(changed(r => change(r.merch)), HERE), site);
   const soon = page(() => {});
   assert.match(soon, /Coming soon/);
@@ -361,7 +361,12 @@ test('merch: a product with a link has a button, and the section goes when it is
   const sale = page(m => { m.products[0] = { name: 'A <b> shirt', picture: PICTURE, url: 'https://example.com/shirt' }; m.text = ''; });
   assert.match(sale, /href="https:\/\/example\.com\/shirt"[^>]*aria-label="Buy A &lt;b&gt; shirt on Bandcamp">Buy</);
   assert.match(sale, />All merch on Bandcamp</);
-  for (const off of [m => { m.show = false; }, m => { m.products = []; }, m => { m.products = null; }]) assert.doesNotMatch(page(off), /id="merch"|#merch/);
+  for (const none of [[], null]) {
+    const message = page(m => { m.products = none; });
+    assert.match(message, /href="#merch"[^]*id="merch"[^]*<p>Merch text\.[^]*>Follow us on Bandcamp</);
+    assert.doesNotMatch(message, /class="goods"|class="arrows"/);
+  }
+  for (const off of [m => { m.show = false; }, m => { m.products = []; m.text = ''; }]) assert.doesNotMatch(page(off), /id="merch"|#merch/);
   fails(r => { r.merch.link = 'bandcamp'; }, /Merch, Link to Bandcamp must be a link/);
   fails(r => { r.merch.products[0].name = ''; }, /Merch, Products 1, Name is empty/);
 });

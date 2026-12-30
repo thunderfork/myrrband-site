@@ -147,7 +147,7 @@ const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${
 
 export function home(c, site) {
   const { single, biography, press, contact, merch } = c;
-  const withMerch = merch.show && merch.products.length > 0;
+  const withMerch = merch.show && (merch.products.length > 0 || merch.text !== '');
   const shows = upcoming(site.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
   const songs = homeSingles(c);
@@ -194,15 +194,15 @@ ${everywhere.length ? `<nav class="side" aria-label="MYRR on other services">${b
 
   ${withMerch ? `<section class="merch" id="merch">
     <div class="merch-head">
-      <h2>Merch</h2>
+      <h2>Merch</h2>${merch.products.length ? `
       <div class="arrows" hidden>
         <button type="button" aria-label="Previous products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
         <button type="button" aria-label="Next products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
-      </div>
-    </div>
+      </div>` : ''}
+    </div>${merch.products.length ? `
     <ul class="goods" tabindex="0" aria-label="Products">
       ${merch.products.map(p => `<li>${image(site, p.picture, '', '(max-width: 820px) 70vw, (max-width: 1100px) 30vw, 23vw')}<p>${esc(p.name)}${p.note ? ` <span>${esc(p.note)}</span>` : ''}</p>${p.url ? `<a class="btn" href="${esc(p.url)}" ${out} aria-label="Buy ${esc(p.name)} on Bandcamp">Buy</a>` : ''}</li>`).join('\n      ')}
-    </ul>
+    </ul>` : ''}
     <div class="merch-end">
       ${words(merch.text)}
       <a class="btn main" href="${esc(merch.link)}" ${out}>${merch.products.some(p => p.url) ? 'All merch on Bandcamp' : 'Follow us on Bandcamp'}</a>
