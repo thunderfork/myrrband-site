@@ -432,12 +432,15 @@ test('the page with all links: the newest release is open, an older one is close
   assert.ok(pdf(check(example(), HERE)).includes(`href="${site.url}links"`));
 });
 
-test('a QR code: only the name of the site is in capitals, and the code stays small and uses its own colours', () => {
+test('a QR code: only the name of the site is in capitals, the code stays small, and only the picture for posters has the logo', () => {
   assert.equal(capitals('https://example.com/Test/links'), 'HTTPS://EXAMPLE.COM/Test/links'); // the rest of an address is not the same in capitals
-  const svg = qrCode('https://myrrband.com/links', '<path id="mark"/>', 'glow-a');
-  assert.match(svg, /viewBox="-2 -2 33 33"/); // 29 squares: more squares are harder to read
-  assert.ok(svg.includes('id="glow-a"') && svg.includes('fill="url(#glow-a)"') && svg.includes('id="mark"'));
-  assert.doesNotMatch(svg, /NaN|undefined/);
+  const plain = qrCode('https://myrrband.com/links'), poster = qrCode('https://myrrband.com/links', '<path id="mark"/>');
+  for (const svg of [plain, poster]) {
+    assert.match(svg, /viewBox="-2 -2 33 33"/); // 29 squares: more squares are harder to read
+    assert.doesNotMatch(svg, /NaN|undefined/);
+  }
+  assert.ok(poster.includes('fill="url(#glow)"') && poster.includes('id="mark"'));
+  assert.doesNotMatch(plain, /glow|mark|viewBox="0 0/);
 });
 
 test('the album is only in the press kit and on the page for the codes', () => {

@@ -76,8 +76,7 @@ export async function makePdf(c, { sprite, url }, here) {
       covers.set(cover, `cover-${covers.size + 1}.jpg`);
       await sharp(readFileSync(join(here, cover))).autoOrient().resize(700, 700).jpeg({ quality: 88 }).toFile(join(folder, covers.get(cover)));
     }
-    const code = place => qrCode(url + place, '<use href="#logo"/>', `glow-${place}`);
-    const parts = { sprite, url, covers, codes: { links: code('links'), kit: code('epk') } };
+    const parts = { sprite, url, covers, codes: { links: qrCode(url + 'links'), kit: qrCode(url + 'epk') } };
 
     writeFileSync(join(folder, 'try.html'), sheet(c, parts) + FIT);
     const scale = (await run('try.html', '--virtual-time-budget=10000', '--dump-dom')).stdout.match(/data-result="([\d.]+|none)"/)?.[1];
