@@ -387,7 +387,8 @@ export function listen(c, site) {
   return page(site, {
     file: 'listen.html', title: 'Listen to the album | MYRR', css: ['epk.css'], search: false,
     description: 'For the press: the full album of MYRR before the release, with a code.',
-  }, `<header class="top"><a href="./" aria-label="MYRR, main site">${logo()}</a></header>
+  }, `<img class="behind" src="${site.asset('listen-background.webp')}" width="2400" height="1300" alt="">
+<header class="banner"><img src="${site.asset('listen-header.webp')}" width="975" height="180" alt="MYRR"></header>
 <main class="kit listen">
   ${image(site, album.cover, `Cover of the album ${album.title}`, '(max-width: 820px) 70vw, 340px', true)}
   <h1>${esc(album.title)}</h1>

@@ -139,7 +139,7 @@ write('files/myrr-press-kit.zip', zip);
 
 // Styles, scripts and small pictures get a mark in the address, so that a browser never mixes old and new files
 const assets = {};
-for (const file of ['site.css', 'home.css', 'epk.css', 'menu.js', 'home.js', 'epk.js', 'copy.js', 'smoke.js', 'hand.js', 'rot.js', 'contact-back.webp', 'contact-hand.webp', 'share.jpg', 'icon.svg', 'icon.png']) {
+for (const file of ['site.css', 'home.css', 'epk.css', 'menu.js', 'home.js', 'epk.js', 'copy.js', 'smoke.js', 'hand.js', 'rot.js', 'contact-back.webp', 'contact-hand.webp', 'listen-header.webp', 'listen-background.webp', 'share.jpg', 'icon.svg', 'icon.png']) {
   const data = read(`design/${file}`);
   write(file, data);
   assets[file] = `${file}?v=${mark(data)}`;

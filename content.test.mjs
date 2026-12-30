@@ -403,6 +403,7 @@ test('a journalist with a code: from the press kit to the page, and from there t
   assert.ok(box(pdf(c)).includes(`href="${site.url}listen"`) && box(pdf(c)).includes('href="mailto:band@example.com"'));
   assert.match(html, /href="https:\/\/myrrband\.bandcamp\.com\/yum" target="_blank" rel="noopener">Enter your code</);
   assert.ok(html.includes('Secret Album') && html.includes('mailto:band@example.com'));
+  assert.match(html, /<footer>[^]*<a href="\.\/">Main site</); // the page has no logo with a link
   assert.match(html, /noindex/);
   assert.doesNotMatch(epk(check(changed(r => { r.album.privateLink = false; }), HERE), site), /href="listen"/); // the page does not exist then
 });
