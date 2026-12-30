@@ -356,6 +356,7 @@ const plain = (root, body) => `<header class="top"><a href="${root || './'}" ari
 ${body}
 </main>`;
 
+// A change to this text also changes its date at the end
 export function privacy(c, site) {
   const mail = `<a href="mailto:${esc(c.contact.email)}">${esc(c.contact.email)}</a>`;
   return page(site, {
@@ -375,7 +376,11 @@ export function privacy(c, site) {
 <h2>Data outside the EU</h2>
 <p>GitHub and Google are companies from the USA and can process data there. Their privacy pages, linked above, explain how they protect it.</p>
 <h2>Your rights</h2>
-<p>You can ask what we know about you, get a copy, and ask us to correct it, delete it or stop using it: ${mail}. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>`)}
+<p>You can ask us what we know about you and get a copy (access). You can ask us to correct your data (rectification), to delete it (erasure) or to limit how we use it (restriction). Where the law gives you this right, you can also get your data in a file that another service can read (portability).</p>
+<p><strong>You can object at any time when our legal reason is a legitimate interest (objection).</strong></p>
+<p>You can take back your consent for YouTube at any time: do not press play again, and delete the data of YouTube in your browser.</p>
+<p>To use your rights, write to ${mail}. We answer within 1 month. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>
+<p>Last updated: 30 December 2026.</p>`)}
 ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>')}`);
 }
 
