@@ -307,7 +307,7 @@ export function epk(c, site) {
     ${record(site, {
       ...album,
       alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}`,
-      end: album.privateLink ? '<p>Press and labels can hear the full album before the release: <a href="#contact">write to us</a> for a private link.</p>' : '',
+      end: album.privateLink ? '<p>Press and labels can hear the full album before the release. <a href="listen">Enter your code</a>, or <a href="#contact">write to us</a> for one.</p>' : '',
     })}
   </section>
 
@@ -377,6 +377,31 @@ export function privacy(c, site) {
 <h2>Your rights</h2>
 <p>You can ask what we know about you, get a copy, and ask us to correct it, delete it or stop using it: ${mail}. You can also complain to the <a href="https://www.dpa.gr/en" ${out}>Hellenic Data Protection Authority</a>.</p>`)}
 ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>')}`);
+}
+
+const CODES = 'https://myrrband.bandcamp.com/yum';
+
+/** For a journalist with a code: the way to the private album on Bandcamp. It exists only while the album is offered to the press. */
+export function listen(c, site) {
+  const { album, contact } = c;
+  return page(site, {
+    file: 'listen.html', title: 'Listen to the album | MYRR', css: ['epk.css'], search: false,
+    description: 'For the press: the full album of MYRR before the release, with a code.',
+  }, `<header class="top"><a href="./" aria-label="MYRR, main site">${logo()}</a></header>
+<main class="kit listen">
+  ${image(site, album.cover, `Cover of the album ${album.title}`, '(max-width: 820px) 70vw, 340px', true)}
+  <h1>${esc(album.title)}</h1>
+  <p>The full album, for the press</p>
+  <ol class="steps">
+    <li>Copy the code from our email.</li>
+    <li>Open Bandcamp and enter the code.</li>
+    <li>Listen, or download the album.</li>
+  </ol>
+  <a class="btn main" href="${CODES}" ${out}>Enter your code</a>
+  <p>Please do not share the album or the code before the release.</p>
+  <p>No code? <a href="mailto:${esc(contact.email)}">Write to us</a></p>
+</main>
+${footer(site, '<a href="epk">Press kit</a>', '<a href="privacy">Privacy</a>')}`);
 }
 
 /** For the band: is the last change online, what is wrong, and how to change the site. No page links to it. */

@@ -184,7 +184,7 @@ content:
         fields:
           - { name: name, label: Name, type: string, required: true }
           - { name: text, label: Text, type: text, required: true }
-      - { name: privateLink, label: Offer a private link to the press, type: boolean, description: "On: the press kit and its PDF say that the press can hear the full album before the release. Turn this off after the release" }
+      - { name: privateLink, label: Offer the full album to the press, type: boolean, description: "On: the press kit and its PDF say that the press can hear the full album before the release, and the page /listen leads to the codes on Bandcamp. Turn this off after the release" }
 
   - name: members
     label: Members

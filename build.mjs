@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { checkShows, downloadNames, esc, homeSingles, load, pictureWidths, pressPictures, singles, today, zipPlace } from './content.mjs';
 import { TooLong, makePdf } from './sheet.mjs';
 import { loadShows } from './shows.mjs';
-import { ROT, epk, home, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
+import { ROT, epk, home, listen, notFound, photoTerms, pressText, privacy, status } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
@@ -156,7 +156,7 @@ const site = {
   sprite, pdf: !!pdf,
 };
 
-for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, 'status.html': status, '404.html': notFound })) {
+for (const [file, make] of Object.entries({ 'index.html': home, 'epk.html': epk, 'privacy.html': privacy, 'status.html': status, '404.html': notFound, ...(c.album.privateLink && { 'listen.html': listen }) })) {
   const html = make(c, site);
   if (key && html.includes(key)) throw new Error(`${file} contains the key of Bandsintown`);
   write(file, html);

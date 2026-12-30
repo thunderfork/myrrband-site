@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
-import { epk, home, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
+import { epk, home, listen, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
 import { sheet, withoutLabel } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -394,7 +394,16 @@ test('Bandsintown: tries again, then stops without the key in the message', asyn
     e => /answer 403/.test(e.message) && !e.message.includes('SECRET'));
 });
 
-test('the album is only in the press kit', () => {
+test('a journalist with a code: from the press kit to the page, and from there to Bandcamp', () => {
+  const c = check(example(), HERE), html = listen(c, { ...site, hidden: false });
+  assert.match(epk(c, site), /<a href="listen">Enter your code<\/a>, or <a href="#contact">write to us<\/a>/);
+  assert.match(html, /href="https:\/\/myrrband\.bandcamp\.com\/yum" target="_blank" rel="noopener">Enter your code</);
+  assert.ok(html.includes('Secret Album') && html.includes('mailto:band@example.com'));
+  assert.match(html, /noindex/);
+  assert.doesNotMatch(epk(check(changed(r => { r.album.privateLink = false; }), HERE), site), /href="listen"/); // the page does not exist then
+});
+
+test('the album is only in the press kit and on the page for the codes', () => {
   const c = check(example(), HERE);
   assert.ok(epk(c, site).includes('Secret Album'));
   for (const make of [home, privacy, status, notFound]) assert.ok(!make(c, site).includes('Secret Album'));
@@ -415,7 +424,7 @@ test('the side menu opens the pages of the band, and the press kit shows the pho
 
 test('no page loads anything from another site, and search engines wait for the launch', () => {
   const c = check(example(), HERE);
-  for (const make of [home, epk, privacy, status, notFound]) {
+  for (const make of [home, epk, listen, privacy, status, notFound]) {
     const html = make(c, site);
     assert.doesNotMatch(html, /<(img|script|iframe|source)[^>]+(src|srcset)="https?:/);
     assert.doesNotMatch(html, /<link rel="(stylesheet|icon|preload)"[^>]+href="https?:/);
