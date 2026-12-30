@@ -142,8 +142,10 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .release[open] summary .line { rotate: -90deg; }
 .links nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: clamp(12px, 2.3svh, 24px); }
 .links nav a { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px 2px 20px; border-radius: 18px; font-weight: 600; text-decoration: none; background: linear-gradient(100deg, #8c0b1680, #ffffff1a 62%), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; transition: box-shadow .2s; }
-.links nav span { min-width: 0; line-height: 1.1; }
-.links nav small { display: block; font-size: 16px; font-weight: 400; color: #d6d0cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The words are exactly in the middle of the button: the icon and its space are 10px wider than the arrow */
+.links nav span { flex: 1; min-width: 0; padding-right: 10px; line-height: 1.1; letter-spacing: .02em; text-align: center; text-transform: uppercase; }
+.links nav small { display: block; font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #d6d0cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 350px) { .links nav span { font-size: .8em; } } /* "Shows and tickets" stays in 1 line */
 .links nav a:hover { box-shadow: inset 0 0 0 1px #ffffff80; }
 .line { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :is(nav a, summary) > .line:last-child { width: 20px; margin-left: auto; opacity: .6; }
