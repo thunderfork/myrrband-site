@@ -421,7 +421,7 @@ ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a 
  *  open, the older ones open with a tap. The band chooses the parts of the page and their order (links.json). */
 export function links(c, site) {
   const { contact, merch } = c;
-  const line = name => name ? tool(name).replace('<svg', '<svg class="line"') : '<svg class="line" aria-hidden="true"></svg>'; // empty: the words stay in the middle
+  const line = name => name ? tool(name).replace('<svg', '<svg class="symbol"') : '<svg class="symbol" aria-hidden="true"></svg>'; // empty: the words stay in the middle
   const head = r => `${r.cover ? image(site, r.cover, '', '96px', true) : temporaryCover(r.title)}<span><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>`;
   const video = (r, first) => r.video ? `<a class="video" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${image(site, r.videoPicture, '', '(max-width: 480px) 92vw, 440px', first)}${first ? `<span class="name"><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>` : ''}<span class="play">${play}</span></a>` : '';
   // "Apple Music" is too long for 5 services in 1 line on a phone

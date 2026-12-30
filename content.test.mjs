@@ -501,6 +501,17 @@ test('no page loads anything from another site, and search engines wait for the 
   assert.match(notFound(c, site), /href="\/test\/site\.css"/);
 });
 
+test('an icon never shares its class with another element: the pages use the same styles', () => {
+  const c = check(example(), HERE), icons = new Set(), others = new Set();
+  for (const make of [home, epk, links, listen, privacy, status, notFound]) {
+    for (const [, tag, names] of make(c, site).matchAll(/<(\w+)\b[^>]*? class="([^"]*)"/g)) {
+      for (const name of names.split(' ')) (tag === 'svg' ? icons : others).add(name);
+    }
+  }
+  assert.ok(icons.size > 1);
+  assert.deepEqual([...icons].filter(name => others.has(name)), []);
+});
+
 test('the content files are all in the editor', () => {
   const editor = readFileSync(`${ROOT}/.pages.yml`, 'utf8');
   for (const name of CONTENT_FILES) assert.ok(editor.includes(`path: content/${name}.json`), name);
