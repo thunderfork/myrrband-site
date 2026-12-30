@@ -109,12 +109,14 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .blurred { position: fixed; z-index: -2; inset: 0; height: 100lvh; overflow: hidden; background: radial-gradient(120% 50% at 50% 0, #2a0a0d, #0000); }
 /* The hand is at 70% of the height of the screen, behind the buttons. The picture always reaches both edges */
 .blurred img { --width: max(850px, 132vw); position: absolute; left: calc(50% - .38 * var(--width)); top: calc(70svh - .393 * var(--width)); width: var(--width); -webkit-mask-image: linear-gradient(#0000, #000 45%, #000 80%, #0000); mask-image: linear-gradient(#0000, #000 45%, #000 80%, #0000); }
-.links { width: min(100%, 480px); margin-inline: auto; padding: clamp(14px, 3svh, 40px) 20px 0; }
+.links { --button: 18px; --block: 22px; --cover: 14px; width: min(100%, 480px); margin-inline: auto; padding: clamp(14px, 3svh, 40px) 20px 0; }
+.links.square { --button: 0px; --block: 0px; --cover: 0px; }
+.links.pill { --button: 28px; }
 .links h1 { line-height: 0; }
 .links h1 a { display: inline-block; }
 .links h1 .logo { width: clamp(104px, 15svh, 160px); }
 /* 1 release is 1 block: the video with its music services */
-.release { margin-top: clamp(12px, 2.3svh, 24px); border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #ffffff24, #ffffff0d), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; }
+.release { margin-top: clamp(12px, 2.3svh, 24px); border-radius: var(--block); overflow: hidden; background: linear-gradient(160deg, #ffffff24, #ffffff0d), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; }
 .release .video { position: relative; display: block; }
 .release .video img { aspect-ratio: 16/9; object-fit: cover; }
 .release .play { position: absolute; inset: 0; margin: auto; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: #a80f1ce6; box-shadow: 0 0 34px #a80f1c99; transition: scale .2s; }
@@ -128,7 +130,7 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .services a { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 5px; padding: 8px 0 9px; font-size: clamp(13.5px, 4.1vw, 17px); line-height: 1.1; text-decoration: none; }
 .services svg { width: 27px; height: 27px; fill: currentColor; }
 .release .head, .release summary { display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 10px; line-height: 1.15; }
-.release :where(.head, summary) :is(img, .temp) { flex: none; width: 96px; border-radius: 14px; }
+.release :where(.head, summary) :is(img, .temp) { flex: none; width: 96px; border-radius: var(--cover); }
 .release .temp { padding: 6px; }
 .release .temp :is(span, small) { display: none; } /* too small to read: the title is beside it */
 .release strong { display: block; font-size: 28px; font-weight: 600; }
@@ -141,12 +143,29 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .release summary .line { rotate: 90deg; transition: rotate .2s; }
 .release[open] summary .line { rotate: -90deg; }
 .links nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: clamp(12px, 2.3svh, 24px); }
-.links nav a { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px 2px 20px; border-radius: 18px; font-weight: 600; text-decoration: none; background: linear-gradient(100deg, #8c0b1680, #ffffff1a 62%), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; transition: box-shadow .2s; }
+.links nav a { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 4px 16px 6px 20px; border-radius: var(--button); font-weight: 600; text-decoration: none; background: linear-gradient(100deg, #8c0b1680, #ffffff1a 62%), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; transition: box-shadow .2s; }
 /* The words are exactly in the middle of the button: the icon and its space are 10px wider than the arrow */
-.links nav span { flex: 1; min-width: 0; padding-right: 10px; line-height: 1.1; letter-spacing: .02em; text-align: center; text-transform: uppercase; }
+.links nav span { flex: 1; min-width: 0; padding-right: 10px; line-height: 1.1; letter-spacing: .02em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .links nav small { display: block; font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #d6d0cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 350px) { .links nav span { font-size: .8em; } } /* "Shows and tickets" stays in 1 line */
+.links nav .red { background: linear-gradient(100deg, var(--blood-light), var(--blood)); }
+.links nav .outline { background: #000000a6; box-shadow: inset 0 0 0 1.5px #ffffff8c; }
+.links nav .light { background: var(--bone); color: #000; }
+.links nav .red small { color: inherit; }
+.links nav .light small { color: #3d3734; }
 .links nav a:hover { box-shadow: inset 0 0 0 1px #ffffff80; }
+.links nav .outline:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+.links nav .light:hover { background: #fff; }
+.links h2 { margin-top: clamp(16px, 2.8svh, 28px); font-size: 24px; overflow-wrap: anywhere; }
+.links h2 + nav { margin-top: 10px; }
+/* 2 side by side: no arrow, so that the words have space. The last one of an odd number has the full width */
+.links .half { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.links .half a { gap: 10px; padding-inline: 14px; }
+.links .half a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.links .half span { padding-right: 0; font-size: min(20px, 4.9vw); }
+.links .half small { white-space: normal; }
+.links .half .line:last-child, .links .half .line:empty { display: none; }
+@media (max-width: 350px) { .links .half .line { display: none; } } /* a longer word stays in 1 line */
 .line { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :is(nav a, summary) > .line:last-child { width: 20px; margin-left: auto; opacity: .6; }
 .links > .icons { justify-content: center; gap: min(6px, 1vw); margin: 12px 0 0; }

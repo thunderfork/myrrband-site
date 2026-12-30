@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
+import { CONTENT_FILES, ICONS, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
 import { epk, home, links, listen, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
 import { capitals, qrCode } from './qr.mjs';
 import { sheet, withoutLabel } from './sheet.mjs';
@@ -29,6 +29,7 @@ const example = () => ({
   press: { photographer: 'Person P', photos: [{ photo: PICTURE, name: 'Photo', description: 'A photo' }], articles: [] },
   contact: { email: 'band@example.com', links: [], streaming: [{ service: 'Spotify', url: 'https://example.com/band' }] },
   merch: { show: true, text: 'Merch text.', link: 'https://example.com/shop', products: [{ name: 'Shirt', picture: PICTURE, note: 'Coming soon' }] },
+  links: { parts: [{ part: 'releases' }, { part: 'group', buttons: [{ text: 'Shows and tickets', opens: 'Shows' }, { text: 'Merch', opens: 'Merch' }, { text: 'Visit our site', opens: 'Main site' }] }, { part: 'icons' }] },
 });
 const site = {
   url: 'https://example.com/test/', hidden: true, day: '2027-03-12', zipSize: '1 MB', sprite: '', shows: [], problems: [], time: '12 March 2027 at 10:00',
@@ -430,6 +431,30 @@ test('the page with all links: the newest release is open, an older one is close
   assert.match(two, /<section class="release" aria-label="Next &lt;b&gt; song">[^]*example\.com\/next[^]*<details class="release"><summary>[^]*Song[^]*example\.com\/song/);
   assert.ok(!links(check(changed(r => { r.merch.show = false; }), HERE), site).includes('>Merch<'));
   assert.ok(pdf(check(example(), HERE)).includes(`href="${site.url}links"`));
+});
+
+test('the page with all links: the band chooses the parts, their order, the groups and the look of the buttons', () => {
+  const make = (page, more = {}) => links(check(changed(r => { r.links = page; Object.assign(r, more); }), HERE), site);
+  const own = { text: 'Interview <b>', note: 'A & B', opens: 'Own link', url: 'https://example.com/a?b=1&c=2', style: 'Red' };
+  const html = make({ shape: 'Pill', parts: [
+    { part: 'icons' },
+    { part: 'group', heading: 'Press <i>', layout: '2 side by side', buttons: [own, { text: 'Kit', opens: 'Press kit', icon: 'Star', style: 'Light' }, { text: 'Not now', opens: 'Shows', show: false }] },
+    { part: 'releases' },
+  ] });
+  assert.match(html, /<main class="links pill">[^]*class="icons"[^]*<h2>Press &lt;i&gt;<\/h2>\s*<nav aria-label="Press &lt;i&gt;" class="half">[^]*class="release"/);
+  assert.match(html, /<a class="red" href="https:\/\/example\.com\/a\?b=1&amp;c=2" target="_blank" rel="noopener">[^\n]*#i-link[^\n]*Interview &lt;b&gt;<small>A &amp; B<\/small>/);
+  assert.match(html, /<a class="light" href="epk">[^\n]*#i-star/);
+  assert.ok(!html.includes('Not now'));
+  // Nothing to show: no empty group and no heading
+  const empty = make({ parts: [{ part: 'releases', show: false }, { part: 'icons', show: false }, { part: 'group', heading: 'Alone', buttons: [{ ...own, show: false }] }, { part: 'group' }] });
+  assert.doesNotMatch(empty, /<nav|class="release"|class="icons"|Alone|undefined/);
+  assert.match(make({}), /<main class="links rounded">/);
+  const wrong = (part, message) => fails(r => { r.links = { parts: [part] }; }, message);
+  wrong({ part: 'group', buttons: [{ text: 'A' }] }, /^Error: Links page, Parts 1, Buttons 1, Link is empty$/);
+  wrong({ part: 'group', buttons: [{ ...own, url: 'javascript:alert(1)' }] }, /Link must be a link/);
+  wrong({ part: 'group', buttons: [{ ...own, style: 'Blue' }] }, /Style is not in the list/);
+  for (const part of ['other', 'toString', undefined]) wrong({ part }, /Parts 1 is not a known part/);
+  for (const [name, file] of Object.entries(ICONS)) if (file) assert.ok(existsSync(`${ROOT}/design/icons/${file}.svg`), name);
 });
 
 test('a QR code: only the name of the site is in capitals, the code stays small, and only the picture for posters has the logo', () => {

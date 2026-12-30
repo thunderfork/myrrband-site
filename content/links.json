@@ -1,0 +1,48 @@
+{
+  "shape": "Rounded",
+  "parts": [
+    {
+      "part": "releases",
+      "show": true
+    },
+    {
+      "part": "group",
+      "show": true,
+      "heading": "",
+      "layout": "Full width",
+      "buttons": [
+        {
+          "text": "Shows and tickets",
+          "note": "",
+          "opens": "Shows",
+          "url": "",
+          "icon": "Automatic",
+          "style": "Glass",
+          "show": true
+        },
+        {
+          "text": "Merch",
+          "note": "",
+          "opens": "Merch",
+          "url": "",
+          "icon": "Automatic",
+          "style": "Glass",
+          "show": true
+        },
+        {
+          "text": "Visit our site",
+          "note": "",
+          "opens": "Main site",
+          "url": "",
+          "icon": "Automatic",
+          "style": "Glass",
+          "show": true
+        }
+      ]
+    },
+    {
+      "part": "icons",
+      "show": true
+    }
+  ]
+}

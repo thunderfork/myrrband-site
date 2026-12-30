@@ -277,6 +277,78 @@ content:
             description: "The page of the product on Bandcamp. With a link, the site shows a “Buy” button"
             pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
 
+  - name: links
+    label: Links page
+    type: file
+    path: content/links.json
+    operations: { delete: false }
+    fields:
+      - name: shape
+        label: Shape of the buttons
+        type: select
+        default: Rounded
+        options:
+          values: [Rounded, Square, Pill]
+      - name: parts
+        label: Parts of the page
+        description: "The page /links shows the parts in this order. Everyone can read what you save here, also when it is hidden: write nothing secret"
+        type: block
+        list: true
+        blockKey: part
+        blocks:
+          - name: releases
+            label: Releases
+            fields:
+              - { name: show, label: Show, type: boolean, default: true, description: "The songs. Change them under “Single” and “Second single”" }
+          - name: group
+            label: Button group
+            fields:
+              - { name: show, label: Show, type: boolean, default: true }
+              - { name: heading, label: Heading, type: string, description: "Above the buttons. It can be empty" }
+              - name: layout
+                label: Layout
+                type: select
+                default: Full width
+                options:
+                  values: [Full width, 2 side by side]
+              - name: buttons
+                label: Buttons
+                type: object
+                list:
+                  collapsible: { collapsed: true, summary: "{text}" }
+                fields:
+                  - { name: text, label: Text, type: string, required: true }
+                  - { name: note, label: Small text, type: string, description: "Below the text. A button for the shows has the next show here, when there is one" }
+                  - name: opens
+                    label: Opens
+                    type: select
+                    default: Own link
+                    description: "“Merch” opens the link to Bandcamp under “Merch”. The button is hidden when the merch section is hidden"
+                    options:
+                      values: [Own link, Shows, Merch, Main site, Press kit]
+                  - name: url
+                    label: Link
+                    type: string
+                    description: Only for “Own link”
+                    pattern: { regex: "^https://[^\\s/]+\\.\\S+$", message: "A full link that starts with https://, without spaces" }
+                  - name: icon
+                    label: Icon
+                    type: select
+                    default: Automatic
+                    options:
+                      values: [Automatic, No icon, Article, Calendar, Globe, Link, Merch, Music, Star, Ticket, Video]
+                  - name: style
+                    label: Style
+                    type: select
+                    default: Glass
+                    options:
+                      values: [Glass, Red, Outline, Light]
+                  - { name: show, label: Show, type: boolean, default: true }
+          - name: icons
+            label: Icons
+            fields:
+              - { name: show, label: Show, type: boolean, default: true, description: "The social networks and the email address. Change them under “Contact”" }
+
   - name: contact
     label: Contact
     type: file

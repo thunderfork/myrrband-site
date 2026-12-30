@@ -140,6 +140,13 @@ const kind = (v, at) => {
   return v;
 };
 const yes = v => v === true;
+const notOff = v => v !== false; // on, also when the editor saved nothing
+/** 1 of the words of a list in the editor. Without a word, it is the first one. */
+const choice = (...words) => (v, at) => {
+  if (v == null || v === '') return words[0];
+  if (!words.includes(v)) throw new Error(`${at} is not in the list of the editor`);
+  return v;
+};
 const list = (check, min = 0) => (v, at) => {
   const items = v ?? [];
   if (!Array.isArray(items)) throw new Error(`${at} is not a list`);
@@ -165,6 +172,24 @@ const details = list(fields({ name: text, text }));
 export const checkShow = fields({ date, venue: text, city: text, tickets: optional(link) });
 export const checkShows = list(checkShow);
 
+/** The icons for the buttons on the page with all links, as the editor names them, with their files in design/icons. */
+export const ICONS = { Automatic: '', 'No icon': '', Article: 'article', Calendar: 'shows', Globe: 'site', Link: 'link', Merch: 'merch', Music: 'music', Star: 'star', Ticket: 'ticket', Video: 'video' };
+const button = (v, at) => {
+  const b = fields({ text, note: optional(text), opens: choice('Own link', 'Shows', 'Merch', 'Main site', 'Press kit'), url: optional(link), icon: choice(...Object.keys(ICONS)), style: choice('Glass', 'Red', 'Outline', 'Light'), show: notOff })(v, at);
+  if (b.opens === 'Own link' && !b.url) throw new Error(`${at}, Link is empty`);
+  return b;
+};
+// The parts of the page with all links
+const PARTS = {
+  releases: fields({ show: notOff }),
+  group: fields({ show: notOff, heading: optional(text), layout: choice('Full width', '2 side by side'), buttons: list(button) }),
+  icons: fields({ show: notOff }),
+};
+const part = (v, at) => {
+  if (!Object.hasOwn(PARTS, v?.part)) throw new Error(`${at} is not a known part`);
+  return { part: v.part, ...PARTS[v.part](v, at) };
+};
+
 /** The checks of each content file. They add each picture and PDF, with its place, to `files`. */
 function checksFor(folder, files) {
   const stored = (form, what, word) => (v, at) => {
@@ -185,11 +210,12 @@ function checksFor(folder, files) {
     press: { photographer: text, photographerLink: optional(link), photos: list(fields({ photo: picture, name: text, description: text }), 1), articles: list(fields({ title: text, url: link, note: optional(text) })), techRider: optional(pdf) },
     contact: { email, links, streaming: links },
     merch: { show: yes, text: optional(text), link, products: list(fields({ name: text, picture, note: optional(text), url: optional(link) })) },
+    links: { shape: choice('Rounded', 'Square', 'Pill'), parts: list(part) },
   };
 }
 
 // The name of a part in a message, as the editor names it
-const partName = name => (name === 'second' ? 'Second single' : capital(name));
+const partName = name => ({ second: 'Second single', links: 'Links page' })[name] ?? capital(name);
 function checkPart(name, value, folder, files = []) {
   const part = fields(checksFor(folder, files)[name])(value, partName(name));
   if (name === 'second' && part.show && !part.title) throw new Error('Second single, Title is empty');
@@ -198,7 +224,7 @@ function checkPart(name, value, folder, files = []) {
 }
 export const check = (raw, folder) => Object.fromEntries(CONTENT_FILES.map(name => [name, checkPart(name, raw[name], folder)]));
 
-export const CONTENT_FILES = ['biography', 'single', 'second', 'album', 'members', 'press', 'contact', 'merch'];
+export const CONTENT_FILES = ['biography', 'single', 'second', 'album', 'members', 'press', 'contact', 'merch', 'links'];
 
 /** The checked content `c`, the same content as written (`raw`), and the problems. `last` gives the content that is online: a
  *  part with a mistake comes from there. Without it, a mistake stops the build. `readable(file)` tells if a picture or PDF can be opened. */

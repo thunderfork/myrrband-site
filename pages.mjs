@@ -2,7 +2,7 @@
 // search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { name (without the width), src, srcset, large, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
-import { SERVICES, bandFacts, esc, factsWithRelease, homeSingles, linkReleases, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
+import { ICONS, SERVICES, bandFacts, esc, factsWithRelease, homeSingles, linkReleases, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
 
 export const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
@@ -418,10 +418,10 @@ ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a 
 }
 
 /** All links of the band on 1 page: for the profiles on social networks, the posters and the QR code in the PDF. The newest release is
- *  open, the older ones open with a tap. */
+ *  open, the older ones open with a tap. The band chooses the parts of the page and their order (links.json). */
 export function links(c, site) {
   const { contact, merch } = c;
-  const line = name => tool(name).replace('<svg', '<svg class="line"');
+  const line = name => name ? tool(name).replace('<svg', '<svg class="line"') : '<svg class="line" aria-hidden="true"></svg>'; // empty: the words stay in the middle
   const head = r => `${r.cover ? image(site, r.cover, '', '96px', true) : temporaryCover(r.title)}<span><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>`;
   const video = (r, first) => r.video ? `<a class="video" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${image(site, r.videoPicture, '', '(max-width: 480px) 92vw, 440px', first)}${first ? `<span class="name"><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>` : ''}<span class="play">${play}</span></a>` : '';
   // "Apple Music" is too long for 5 services in 1 line on a phone
@@ -429,24 +429,37 @@ export function links(c, site) {
     `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}">${icon(l.service)}${esc(l.service.replace(' Music', ''))}</a>`).join('\n')}</div>` : '';
   const [show] = upcoming(site.shows, site.day);
   const next = show ? `<small data-date="${show.date}">Next: ${longDate(show.date).replace(/ \d+$/, '')}, ${esc(show.city)}</small>` : '';
-  const button = (link, name, words, more = '') => `<a ${link}>${line(name)}<span>${words}${more}</span>${line('open')}</a>`;
+  // What a button opens, with its own icon
+  const targets = {
+    Shows: ['href="./#shows"', 'shows'], Merch: [`href="${esc(merch.link)}" ${out}`, 'merch'],
+    'Main site': ['href="./"', 'site'], 'Press kit': ['href="epk"', 'article'],
+  };
+  const button = b => {
+    const [link, own] = targets[b.opens] ?? [`href="${esc(b.url)}" ${out}`, 'link'];
+    const small = (b.opens === 'Shows' && next) || (b.note && `<small>${esc(b.note)}</small>`);
+    return `<a class="${b.style.toLowerCase()}" ${link}>${line(b.icon === 'Automatic' ? own : ICONS[b.icon])}<span>${esc(b.text)}${small}</span>${line('open')}</a>`;
+  };
+  const parts = {
+    releases: () => linkReleases(c).map((r, i) => i
+      ? `<details class="release"><summary>${head(r)}${line('open')}</summary>${video(r)}${services(r)}</details>`
+      : `<section class="release" aria-label="${esc(r.title)}">${video(r, true) || `<div class="head">${head(r)}</div>`}${services(r)}</section>`).join('\n  '),
+    group: g => {
+      const buttons = g.buttons.filter(b => b.show && (b.opens !== 'Merch' || hasMerch(merch)));
+      return buttons.length ? `${g.heading ? `<h2>${esc(g.heading)}</h2>\n  ` : ''}<nav aria-label="${esc(g.heading || 'MYRR')}"${g.layout === 'Full width' ? '' : ' class="half"'}>
+    ${buttons.map(button).join('\n    ')}
+  </nav>` : '';
+    },
+    icons: () => `<div class="icons">${bare(contact.links)}
+    <a href="mailto:${esc(contact.email)}" aria-label="Email" title="Email">${tool('mail')}</a></div>`,
+  };
   return page(site, {
     file: 'links.html', title: 'All links | MYRR', scripts: ['links.js', 'smoke.js'], css: ['epk.css'], smoke: true, search: false,
     share: ['share-links.jpg', 'The logo of MYRR between a woman and a dark figure'],
     description: 'All links of MYRR: music, video, shows, merch and social networks.',
   }, `<div class="blurred"><img src="${site.asset('links-hand.webp')}" width="1400" height="764" alt=""></div>
-<main class="links">
+<main class="links ${c.links.shape.toLowerCase()}">
   <h1><a href="./">${logo('MYRR, main site')}</a></h1>
-  ${linkReleases(c).map((r, i) => i
-    ? `<details class="release"><summary>${head(r)}${line('open')}</summary>${video(r)}${services(r)}</details>`
-    : `<section class="release" aria-label="${esc(r.title)}">${video(r, true) || `<div class="head">${head(r)}</div>`}${services(r)}</section>`).join('\n  ')}
-  <nav aria-label="MYRR">
-    ${button('href="./#shows"', 'shows', 'Shows and tickets', next)}
-    ${hasMerch(merch) ? button(`href="${esc(merch.link)}" ${out}`, 'merch', 'Merch') : ''}
-    ${button('href="./"', 'site', 'Visit our site')}
-  </nav>
-  <div class="icons">${bare(contact.links)}
-    <a href="mailto:${esc(contact.email)}" aria-label="Email" title="Email">${tool('mail')}</a></div>
+  ${c.links.parts.filter(p => p.show).map(p => parts[p.part](p)).filter(Boolean).join('\n  ')}
 </main>
 ${footer(site, '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
