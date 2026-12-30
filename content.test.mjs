@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
 import { epk, home, links, listen, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
+import { capitals, qrCode } from './qr.mjs';
 import { sheet, withoutLabel } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -429,6 +430,14 @@ test('the page with all links: the newest release is open, an older one is close
   assert.match(two, /<section class="release" aria-label="Next &lt;b&gt; song">[^]*example\.com\/next[^]*<details class="release"><summary>[^]*Song[^]*example\.com\/song/);
   assert.ok(!links(check(changed(r => { r.merch.show = false; }), HERE), site).includes('>Merch<'));
   assert.ok(pdf(check(example(), HERE)).includes(`href="${site.url}links"`));
+});
+
+test('a QR code: only the name of the site is in capitals, and the code stays small and uses its own colours', () => {
+  assert.equal(capitals('https://example.com/Test/links'), 'HTTPS://EXAMPLE.COM/Test/links'); // the rest of an address is not the same in capitals
+  const svg = qrCode('https://myrrband.com/links', '<path id="mark"/>', 'glow-a');
+  assert.match(svg, /viewBox="-2 -2 33 33"/); // 29 squares: more squares are harder to read
+  assert.ok(svg.includes('id="glow-a"') && svg.includes('fill="url(#glow-a)"') && svg.includes('id="mark"'));
+  assert.doesNotMatch(svg, /NaN|undefined/);
 });
 
 test('the album is only in the press kit and on the page for the codes', () => {

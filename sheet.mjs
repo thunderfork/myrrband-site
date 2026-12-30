@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import QRCode from 'qrcode';
 import sharp from 'sharp';
 import { bandFacts, esc, paragraphs, recordLabel, releaseWords, singles } from './content.mjs';
 import { bare, logo, offer, opening, rows, temporaryCover, tool, words } from './pages.mjs';
+import { qrCode } from './qr.mjs';
 
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
 
@@ -76,8 +76,8 @@ export async function makePdf(c, { sprite, url }, here) {
       covers.set(cover, `cover-${covers.size + 1}.jpg`);
       await sharp(readFileSync(join(here, cover))).autoOrient().resize(700, 700).jpeg({ quality: 88 }).toFile(join(folder, covers.get(cover)));
     }
-    const code = text => QRCode.toString(text, { type: 'svg', margin: 2, color: { dark: '#000000', light: '#e8e4e1' } });
-    const parts = { sprite, url, covers, codes: { links: await code(`${url}links`), kit: await code(`${url}epk`) } };
+    const code = place => qrCode(url + place, '<use href="#logo"/>', `glow-${place}`);
+    const parts = { sprite, url, covers, codes: { links: code('links'), kit: code('epk') } };
 
     writeFileSync(join(folder, 'try.html'), sheet(c, parts) + FIT);
     const scale = (await run('try.html', '--virtual-time-budget=10000', '--dump-dom')).stdout.match(/data-result="([\d.]+|none)"/)?.[1];
