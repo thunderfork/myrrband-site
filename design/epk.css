@@ -118,6 +118,10 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .release .video { position: relative; display: block; }
 .release .video img { aspect-ratio: 16/9; object-fit: cover; }
 .release .play { position: absolute; inset: 0; margin: auto; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: #a80f1ce6; box-shadow: 0 0 34px #a80f1c99; transition: scale .2s; }
+/* The title is on the picture, which becomes dark behind it */
+.release .name { position: absolute; inset: 0 0 auto; padding: 12px 18px 44px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; line-height: 1.1; background: linear-gradient(#000000d9, #0000); }
+.release .name strong { font-size: 25px; }
+.release .name small { flex: none; font-size: 18px; color: #d6d0cc; }
 .release .video:hover .play { scale: 1.08; }
 .release .play svg { width: 17px; margin-left: 4px; fill: #fff; }
 .services { display: flex; padding: 4px 6px; }
@@ -136,12 +140,14 @@ body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 
 .release summary strong { font-size: 24px; }
 .release summary .line { rotate: 90deg; transition: rotate .2s; }
 .release[open] summary .line { rotate: -90deg; }
-.links nav { display: grid; gap: 10px; margin-top: clamp(12px, 2.3svh, 24px); }
+.links nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: clamp(12px, 2.3svh, 24px); }
 .links nav a { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px 2px 20px; border-radius: 18px; font-weight: 600; text-decoration: none; background: linear-gradient(100deg, #8c0b1680, #ffffff1a 62%), #000000a6; box-shadow: inset 0 0 0 1px #ffffff1f; transition: box-shadow .2s; }
+.links nav span { min-width: 0; line-height: 1.1; }
+.links nav small { display: block; font-size: 16px; font-weight: 400; color: #d6d0cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .links nav a:hover { box-shadow: inset 0 0 0 1px #ffffff80; }
 .line { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :is(nav a, summary) > .line:last-child { width: 20px; margin-left: auto; opacity: .6; }
-.links > .icons { justify-content: center; margin: 12px 0 0; }
+.links > .icons { justify-content: center; gap: min(6px, 1vw); margin: 12px 0 0; }
 
 /* The pages with only text: large titles at the left edge */
 .text { padding-top: clamp(24px, 3vw, 44px); min-height: 70svh; }

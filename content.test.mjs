@@ -416,7 +416,10 @@ test('a journalist with a code: from the press kit to the page, and from there t
 
 test('the page with all links: the newest release is open, an older one is closed, and the QR code of the PDF leads to it', () => {
   const one = links(check(example(), HERE), site);
-  assert.match(one, /<section class="release" aria-label="Song">[^]*href="https:\/\/youtu\.be\/abcdefghijk"[^]*class="play"[^]*example\.com\/song[^]*#shows[^]*#merch[^]*#band[^]*href="epk"/);
+  assert.match(one, /<section class="release" aria-label="Song">[^]*href="https:\/\/youtu\.be\/abcdefghijk"[^]*class="name"><strong>Song<[^]*class="play"[^]*example\.com\/song[^]*#shows[^]*href="https:\/\/example\.com\/shop" target="_blank"[^]*href="\.\/"[^]*mailto:band@example\.com/);
+  assert.doesNotMatch(one, /Next:/); // no show
+  const shows = [show('2027-05-01', { city: 'Later' }), show('2027-03-01', { city: 'Past' }), show('2027-03-14', { city: 'A <b>' })];
+  assert.match(links(check(example(), HERE), { ...site, shows }), /<small data-date="2027-03-14">Next: 14 March, A &lt;b&gt;<\/small>/);
   assert.match(one, /id="smoke"[^]*id="pause"/); // the motion can be stopped
   assert.match(one, /src="links\.js"[^]*src="smoke\.js"/); // smoke.js uses its names
   assert.doesNotMatch(one, /<details/);
@@ -424,7 +427,7 @@ test('the page with all links: the newest release is open, an older one is close
   assert.ok(!links(check(changed(r => { r.second = { show: false, title: 'Hidden song', video: VIDEO }; }), HERE), site).includes('Hidden song'));
   const two = links(withSecond({ links: [{ service: 'Spotify', url: 'https://example.com/next' }] }), site);
   assert.match(two, /<section class="release" aria-label="Next &lt;b&gt; song">[^]*example\.com\/next[^]*<details class="release"><summary>[^]*Song[^]*example\.com\/song/);
-  assert.ok(!links(check(changed(r => { r.merch.show = false; }), HERE), site).includes('#merch'));
+  assert.ok(!links(check(changed(r => { r.merch.show = false; }), HERE), site).includes('>Merch<'));
   assert.ok(pdf(check(example(), HERE)).includes(`href="${site.url}links"`));
 });
 

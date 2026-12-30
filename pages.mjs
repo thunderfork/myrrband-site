@@ -44,7 +44,7 @@ const zoom = (href, alt, picture) => `<a class="zoom" href="${href}" data-alt="$
 const zoomImage = (site, file, alt, ...more) => zoom(site.picture(file).large, alt, image(site, file, alt, ...more));
 
 /** The frame of every page. `root` is the start of each address: empty, or the full path for the "not found" page. */
-function page(site, { file, title, description, scripts = [], css = [], smoke = false, search = true, root = '', data }, body) {
+function page(site, { file, title, description, scripts = [], css = [], smoke = false, search = true, root = '', data, share = ['share.jpg', 'The five members of MYRR and the logo of the band'] }, body) {
   const address = site.url + file.replace(/^index\.html$|\.html$/, '');
   return `<!DOCTYPE html>
 <html lang="en">
@@ -60,10 +60,10 @@ ${site.hidden || !search ? '<meta name="robots" content="noindex, nofollow">' : 
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(address)}">
-<meta property="og:image" content="${esc(site.url + site.asset('share.jpg'))}">
+<meta property="og:image" content="${esc(site.url + site.asset(share[0]))}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The five members of MYRR and the logo of the band">
+<meta property="og:image:alt" content="${esc(share[1])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="${root}${site.asset('icon.svg')}" type="image/svg+xml">
@@ -423,12 +423,16 @@ export function links(c, site) {
   const { contact, merch } = c;
   const line = name => tool(name).replace('<svg', '<svg class="line"');
   const head = r => `${r.cover ? image(site, r.cover, '', '96px', true) : temporaryCover(r.title)}<span><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>`;
-  const video = (r, first) => r.video ? `<a class="video" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${image(site, r.videoPicture, '', '(max-width: 480px) 92vw, 440px', first)}<span class="play">${play}</span></a>` : '';
+  const video = (r, first) => r.video ? `<a class="video" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${image(site, r.videoPicture, '', '(max-width: 480px) 92vw, 440px', first)}${first ? `<span class="name"><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>` : ''}<span class="play">${play}</span></a>` : '';
   // "Apple Music" is too long for 5 services in 1 line on a phone
   const services = r => r.links.length ? `<div class="services">${r.links.map(l =>
     `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}">${icon(l.service)}${esc(l.service.replace(' Music', ''))}</a>`).join('\n')}</div>` : '';
+  const [show] = upcoming(site.shows, site.day);
+  const next = show ? `<small data-date="${show.date}">Next: ${longDate(show.date).replace(/ \d+$/, '')}, ${esc(show.city)}</small>` : '';
+  const button = (link, name, words, more = '') => `<a ${link}>${line(name)}<span>${words}${more}</span>${line('open')}</a>`;
   return page(site, {
     file: 'links.html', title: 'All links | MYRR', scripts: ['links.js', 'smoke.js'], css: ['epk.css'], smoke: true, search: false,
+    share: ['share-links.jpg', 'The logo of MYRR between a woman and a dark figure'],
     description: 'All links of MYRR: music, video, shows, merch and social networks.',
   }, `<div class="blurred"><img src="${site.asset('links-hand.webp')}" width="1400" height="764" alt=""></div>
 <main class="links">
@@ -437,10 +441,12 @@ export function links(c, site) {
     ? `<details class="release"><summary>${head(r)}${line('open')}</summary>${video(r)}${services(r)}</details>`
     : `<section class="release" aria-label="${esc(r.title)}">${video(r, true) || `<div class="head">${head(r)}</div>`}${services(r)}</section>`).join('\n  ')}
   <nav aria-label="MYRR">
-    ${[['./#shows', 'Shows', 'shows'], ...(hasMerch(merch) ? [['./#merch', 'Merch', 'merch']] : []), ['./#band', 'About the band', 'band'], ['epk', 'Press kit', 'press']]
-      .map(([href, words, name]) => `<a href="${href}">${line(name)}${words}${line('open')}</a>`).join('\n    ')}
+    ${button('href="./#shows"', 'shows', 'Shows and tickets', next)}
+    ${hasMerch(merch) ? button(`href="${esc(merch.link)}" ${out}`, 'merch', 'Merch') : ''}
+    ${button('href="./"', 'site', 'Visit our site')}
   </nav>
-  ${social(contact.links)}
+  <div class="icons">${bare(contact.links)}
+    <a href="mailto:${esc(contact.email)}" aria-label="Email" title="Email">${tool('mail')}</a></div>
 </main>
 ${footer(site, '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
