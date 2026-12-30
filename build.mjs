@@ -20,8 +20,9 @@ const write = (file, data) => writeFileSync(join(DIST, file), data);
 const mark = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
 const url = (process.env.SITE_URL || 'http://localhost:8080/').replace(/^http:\/\/(?!localhost)/, 'https://').replace(/\/*$/, '/');
+const real = ['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname); // false: the test site, or this computer
 const LAUNCHED = false; // true: search engines may show the site
-const hidden = !LAUNCHED || !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname);
+const hidden = !LAUNCHED || !real;
 
 // Each version of the site keeps its content in last-good.json. When a part has a mistake, or Bandsintown does not answer, that
 // part comes from the version that is online, and everything else is new
@@ -38,7 +39,7 @@ const readable = async file => {
 const { c, raw, problems } = await load(HERE, async () => (await last())?.content, readable);
 
 const key = process.env.BANDSINTOWN_KEY;
-if (!key && process.env.CI) throw new Error('the secret BANDSINTOWN_KEY is missing');
+if (!key && real) throw new Error('the secret BANDSINTOWN_KEY is missing');
 let shows = [], waiting = ''; // waiting: Bandsintown did not answer. The band cannot correct this, so it is not in the problems
 if (key) {
   try {
