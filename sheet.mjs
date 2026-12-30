@@ -10,7 +10,6 @@ import sharp from 'sharp';
 import { bandFacts, esc, paragraphs, recordLabel, releaseWords, singles } from './content.mjs';
 import { bare, logo, offer, opening, rows, temporaryCover, tool, words } from './pages.mjs';
 
-const ALL_LINKS = 'https://www.submithub.com/link/myrr';
 const SMALLEST = 0.86; // the smallest size of the letters that is easy to read on paper
 
 /** The text of the album without "MYRR’s debut album," before its title: the line above it already says it. Another beginning stays. */
@@ -38,7 +37,7 @@ export function sheet(c, { sprite, url, codes, covers, scale = 1 }) {
   <section class="${all.length > 1 ? 'half' : 'wide'}">${all.map(s => record(s)).join('\n')}</section>
 </main>
 <footer>
-  <a class="code" href="${ALL_LINKS}">${codes.links}<p>All our links</p></a>
+  <a class="code" href="${esc(url)}links">${codes.links}<p>All our links</p></a>
   <div class="contact"><p>Contact</p><p class="mail"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><div class="icons">${bare(contact.links)}</div>
     <p class="zip"><a href="${esc(url)}files/myrr-press-kit.zip">${tool('download')}<span>Photos and logos (ZIP) in the full press kit</span></a></p></div>
   <a class="code" href="${esc(url)}epk">${codes.kit}<p>Full press kit</p></a>
@@ -78,7 +77,7 @@ export async function makePdf(c, { sprite, url }, here) {
       await sharp(readFileSync(join(here, cover))).autoOrient().resize(700, 700).jpeg({ quality: 88 }).toFile(join(folder, covers.get(cover)));
     }
     const code = text => QRCode.toString(text, { type: 'svg', margin: 2, color: { dark: '#000000', light: '#e8e4e1' } });
-    const parts = { sprite, url, covers, codes: { links: await code(ALL_LINKS), kit: await code(`${url}epk`) } };
+    const parts = { sprite, url, covers, codes: { links: await code(`${url}links`), kit: await code(`${url}epk`) } };
 
     writeFileSync(join(folder, 'try.html'), sheet(c, parts) + FIT);
     const scale = (await run('try.html', '--virtual-time-budget=10000', '--dump-dom')).stdout.match(/data-result="([\d.]+|none)"/)?.[1];

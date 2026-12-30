@@ -97,11 +97,37 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .listen #contact { padding-top: 14px; }
 .listen #contact .icons { margin-top: 2px; }
 /* The footer is at the bottom of the window, also on a high screen. Its space below is smaller only on a low screen */
-body:has(.listen) { min-height: 100svh; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); }
-body:has(.listen) footer { padding-block: 6px clamp(14px, 12svh - 80px, 40px); gap: 4px 16px; }
+body:has(.listen, .links) { min-height: 100svh; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); }
+body:has(.links) { grid-template-rows: 1fr auto; }
+body:has(.listen, .links) footer { padding-block: 6px clamp(14px, 12svh - 80px, 40px); gap: 4px 16px; }
 .listen h2 { margin-bottom: 2px; font-size: inherit; line-height: inherit; letter-spacing: 0; text-transform: none; } /* as the text, not as a title */
 .listen .mail { position: relative; width: fit-content; margin-inline: auto; }
 .listen .mail .tool { position: absolute; left: 100%; } /* takes no space: the address is exactly in the middle */
+
+/* The page with all links: made for a phone, 1 narrow column */
+.links { width: min(100%, 480px); margin-inline: auto; padding: clamp(16px, 3svh, 40px) 20px 0; }
+.links h1 { line-height: 0; }
+.links h1 a { display: inline-block; }
+.links h1 .logo { width: clamp(120px, 18svh, 200px); }
+.release { margin-top: clamp(14px, 2.4svh, 28px); }
+.release .head, .release summary { display: flex; align-items: center; gap: 16px; line-height: 1.15; }
+.release :is(img, .temp) { flex: none; width: 96px; }
+.release .temp { padding: 6px; }
+.release .temp :is(span, small) { display: none; } /* too small to read: the title is beside it */
+.release strong { display: block; font-size: 30px; font-weight: 600; }
+.release .head small, .release summary small { font-size: 18px; color: var(--ash); }
+.release summary { width: 100%; padding: 0; list-style: none; }
+.release summary::-webkit-details-marker { display: none; }
+.release summary::after { content: '+'; margin-left: auto; padding-inline: 12px; font-size: 34px; font-weight: 400; }
+.release[open] summary::after { content: '−'; }
+.release summary :is(img, .temp) { width: 64px; }
+.release summary strong { font-size: 25px; }
+.links .btn { display: block; width: 100%; text-align: center; }
+.links .watch { margin-top: 14px; }
+.links .icons.named { display: flex; gap: 4px; margin-top: 8px; text-align: center; }
+.links .icons.named a { flex: 1 0 60px; padding: 8px 0; align-content: start; }
+.links nav { display: grid; gap: 8px; margin-top: clamp(14px, 2.4svh, 28px); }
+.links > .icons { justify-content: center; margin: 12px 0 0; }
 
 /* The pages with only text: large titles at the left edge */
 .text { padding-top: clamp(24px, 3vw, 44px); min-height: 70svh; }

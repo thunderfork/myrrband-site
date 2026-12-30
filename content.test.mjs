@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_FILES, check, checkShows, downloadNames, esc, lineup, load, longDate, paragraphs, pictureWidths, pressPictures, releaseWords, today, upcoming, youtubeId, zipPlace } from './content.mjs';
-import { epk, home, listen, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
+import { epk, home, links, listen, notFound, opening, photoTerms, pressText, privacy, sectionTexts, status } from './pages.mjs';
 import { sheet, withoutLabel } from './sheet.mjs';
 import { BANDSINTOWN, loadShows, toShows } from './shows.mjs';
 
@@ -414,10 +414,22 @@ test('a journalist with a code: from the press kit to the page, and from there t
   assert.doesNotMatch(epk(check(changed(r => { r.album.privateLink = false; }), HERE), site), /href="listen"/); // the page does not exist then
 });
 
+test('the page with all links: the newest release is open, an older one is closed, and the QR code of the PDF leads to it', () => {
+  const one = links(check(example(), HERE), site);
+  assert.match(one, /<section class="release" aria-label="Song">[^]*Watch the video[^]*example\.com\/song[^]*#shows[^]*#merch[^]*#band[^]*href="epk"/);
+  assert.doesNotMatch(one, /<details/);
+  assert.ok(!links(withSecond(), site).includes('Next &lt;')); // no video and no links yet
+  assert.ok(!links(check(changed(r => { r.second = { show: false, title: 'Hidden song', video: VIDEO }; }), HERE), site).includes('Hidden song'));
+  const two = links(withSecond({ links: [{ service: 'Spotify', url: 'https://example.com/next' }] }), site);
+  assert.match(two, /<section class="release" aria-label="Next &lt;b&gt; song">[^]*example\.com\/next[^]*<details class="release"><summary>[^]*Song[^]*example\.com\/song/);
+  assert.ok(!links(check(changed(r => { r.merch.show = false; }), HERE), site).includes('#merch'));
+  assert.ok(pdf(check(example(), HERE)).includes(`href="${site.url}links"`));
+});
+
 test('the album is only in the press kit and on the page for the codes', () => {
   const c = check(example(), HERE);
   assert.ok(epk(c, site).includes('Secret Album'));
-  for (const make of [home, privacy, status, notFound]) assert.ok(!make(c, site).includes('Secret Album'));
+  for (const make of [home, links, privacy, status, notFound]) assert.ok(!make(c, site).includes('Secret Album'));
 });
 
 test('the side menu opens the pages of the band, and the press kit shows the photo that it offers', () => {
@@ -435,7 +447,7 @@ test('the side menu opens the pages of the band, and the press kit shows the pho
 
 test('no page loads anything from another site, and search engines wait for the launch', () => {
   const c = check(example(), HERE);
-  for (const make of [home, epk, listen, privacy, status, notFound]) {
+  for (const make of [home, epk, links, listen, privacy, status, notFound]) {
     const html = make(c, site);
     assert.doesNotMatch(html, /<(img|script|iframe|source)[^>]+(src|srcset)="https?:/);
     assert.doesNotMatch(html, /<link rel="(stylesheet|icon|preload)"[^>]+href="https?:/);

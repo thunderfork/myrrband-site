@@ -2,7 +2,7 @@
 // search engines), day (today), shows, problems, waiting and time (for the status page), pdf (true when the PDF exists), zipSize, asset(file), picture(file) => { name (without the width), src, srcset, large, width, height }, download(file) =>
 // { href, width, height }.
 import { BANDSINTOWN } from './shows.mjs';
-import { SERVICES, bandFacts, esc, factsWithRelease, homeSingles, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
+import { SERVICES, bandFacts, esc, factsWithRelease, homeSingles, linkReleases, longDate, paragraphs, recordLabel, singles, upcoming, youtubeId } from './content.mjs';
 
 export const logo = (label, box = '0 0 735.84 466.07') =>
   `<svg class="logo" viewBox="${box}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="#logo"/></svg>`;
@@ -145,9 +145,13 @@ const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${
     </div>
   </section>`;
 
+/** Is there a section about the merch on the home page? */
+const hasMerch = merch => merch.show && (merch.products.length > 0 || merch.text !== '');
+const watch = r => `<a class="btn main watch" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${play}Watch the video</a>`;
+
 export function home(c, site) {
   const { single, biography, press, contact, merch } = c;
-  const withMerch = merch.show && (merch.products.length > 0 || merch.text !== '');
+  const withMerch = hasMerch(merch);
   const shows = upcoming(site.shows, site.day);
   const wide = site.picture('design/first-wide.jpg'), phone = site.picture('design/first-phone.jpg');
   const songs = homeSingles(c);
@@ -247,7 +251,7 @@ const record = (site, { title, cover, alt, links, press, video, facts, tracks = 
   <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${named([...(video ? [{ service: 'YouTube', url: video }] : []), ...links])}</div>
   <div>
     ${words(press)}
-    ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”">${play}Watch the video</a>` : ''}
+    ${video ? watch({ title, video }) : ''}
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
     ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
@@ -412,6 +416,30 @@ export function listen(c, site) {
   </section>
 </main>
 ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a href="privacy">Privacy</a>')}`);
+}
+
+/** All links of the band on 1 page: for the profiles on social networks, the posters and the QR code in the PDF. The newest release is
+ *  open, the older ones open with a tap. */
+export function links(c, site) {
+  const { contact, merch } = c;
+  const head = r => `${r.cover ? image(site, r.cover, '', '96px', true) : temporaryCover(r.title)}<span><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>`;
+  const places = r => `${r.video ? watch(r) : ''}${named(r.links)}`;
+  return page(site, {
+    file: 'links.html', title: 'All links | MYRR', css: ['epk.css'], search: false,
+    description: 'All links of MYRR: music, video, shows, merch and social networks.',
+  }, `<img class="behind" src="${site.asset('listen-background.webp')}" width="2400" height="1300" alt="">
+<main class="links">
+  <h1><a href="./">${logo('MYRR, main site')}</a></h1>
+  ${linkReleases(c).map((r, i) => i
+    ? `<details class="release"><summary>${head(r)}</summary>${places(r)}</details>`
+    : `<section class="release" aria-label="${esc(r.title)}"><div class="head">${head(r)}</div>${places(r)}</section>`).join('\n  ')}
+  <nav aria-label="MYRR">
+    ${[['./#shows', 'Shows'], ...(hasMerch(merch) ? [['./#merch', 'Merch']] : []), ['./#band', 'About the band'], ['epk', 'Press kit']]
+      .map(([href, words]) => `<a class="btn" href="${href}">${words}</a>`).join('\n    ')}
+  </nav>
+  ${social(contact.links)}
+</main>
+${footer(site, '<a href="privacy">Privacy</a>')}`);
 }
 
 /** For the band: is the last change online, what is wrong, and how to change the site. No page links to it. */

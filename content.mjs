@@ -38,6 +38,9 @@ const slug = words => words.normalize('NFKD').replace(/[\u0300-\u036f’']/g, ''
 export const singles = c => (c.second.show ? [c.single, c.second] : [c.single]);
 /** The singles on the home page: the second one comes when it has a video. */
 export const homeSingles = c => singles(c).filter(s => s.video);
+/** The releases on the page with all links, the newest first. The second single comes when it has a video or a link. The album
+ *  is not here before its release. */
+export const linkReleases = c => singles(c).filter(s => s === c.single || s.video || s.links.length).reverse();
 /** What a record is: on the press kit page, in the PDF and in the text file. */
 export const recordLabel = (c, record) =>
   (record === c.album ? 'Debut album' : record === c.single ? 'Debut single' : record.kind === 'Lyric video' ? 'Lyric video' : 'Second single');
