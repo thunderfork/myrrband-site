@@ -364,6 +364,7 @@ export function privacy(c, site) {
     description: 'What data the site of MYRR uses: no cookies, no visitor statistics, and YouTube only after a click.',
   }, `${plain('', `<h1>Privacy</h1>
 <p>This site sets no cookies and collects no visitor statistics. The band MYRR, from Athens in Greece, runs it.</p>
+<p>Kostantinos Mexis, a member of the band, is responsible for your data (the data controller). Contact: ${mail}.</p>
 <h2>When you open a page</h2>
 <p>GitHub Pages delivers the site. GitHub receives your IP address and stores it for security. The legal reason is our legitimate interest in a site that is safe and works. The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" ${out}>privacy statement of GitHub</a> explains this.</p>
 <h2>When you play the video</h2>
