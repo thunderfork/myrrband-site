@@ -93,6 +93,9 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .listen p + p { margin-top: .4em; }
 .listen .steps { margin: 26px 0 28px; padding-left: 1.3em; list-style: decimal; text-align: left; }
 .listen .btn { margin-bottom: 28px; }
+.listen h2 { margin-bottom: 10px; font-size: inherit; line-height: inherit; letter-spacing: 0; text-transform: none; } /* as the text, not as a title */
+.listen .mail { position: relative; width: fit-content; margin-inline: auto; }
+.listen .mail .tool { position: absolute; left: 100%; } /* takes no space: the address is exactly in the middle */
 
 /* The pages with only text: large titles at the left edge */
 .text { padding-top: clamp(24px, 3vw, 44px); min-height: 70svh; }

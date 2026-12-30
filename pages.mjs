@@ -385,7 +385,7 @@ const CODES = 'https://myrrband.bandcamp.com/yum';
 export function listen(c, site) {
   const { album, contact } = c;
   return page(site, {
-    file: 'listen.html', title: 'Listen to the album | MYRR', css: ['epk.css'], search: false,
+    file: 'listen.html', title: 'Listen to the album | MYRR', scripts: ['copy.js'], css: ['epk.css'], search: false,
     description: 'For the press: the full album of MYRR before the release, with a code.',
   }, `<img class="behind" src="${site.asset('listen-background.webp')}" width="2400" height="1300" alt="">
 <header class="banner"><img src="${site.asset('listen-header.webp')}" width="975" height="180" alt="MYRR"></header>
@@ -394,13 +394,16 @@ export function listen(c, site) {
   <h1>${esc(album.title)}</h1>
   <p>Full album for press and labels</p>
   <ol class="steps">
-    <li>Copy the code from our email.</li>
+    <li>Copy the code we sent you.</li>
     <li>Press the button below and enter the code (redirects to Bandcamp).</li>
-    <li>Listen, or download the album.</li>
+    <li>Stream or download album.</li>
   </ol>
   <a class="btn main" href="${CODES}" ${out}>Enter your code</a>
   <p>Please do not share the album or the code before the release.</p>
-  <p>No code? <a href="mailto:${esc(contact.email)}">Write to us</a></p>
+  <section id="contact">
+    <h2>No code? Contact us</h2>
+    ${write(contact, copyButton(contact.email, copyMail))}
+  </section>
 </main>
 ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a href="privacy">Privacy</a>')}`);
 }
