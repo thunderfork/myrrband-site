@@ -29,6 +29,7 @@ ul, ol { list-style: none; padding: 0; }
 .logo { display: block; fill: currentColor; }
 .sprite { position: absolute; width: 0; height: 0; }
 .quiet { color: var(--ash); }
+#smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 [hidden] { display: none !important; }
 [id] { scroll-margin-top: 64px; }
 

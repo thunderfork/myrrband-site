@@ -3,7 +3,6 @@
 .wall { position: fixed; z-index: -2; inset: 0; height: 100lvh; overflow: hidden; opacity: 0; }
 .wall div { --width: max(100vw, 130lvh); position: absolute; bottom: 0; left: calc((100vw - var(--width)) * .42); width: var(--width); -webkit-mask-image: linear-gradient(#0000, #000 28%); mask-image: linear-gradient(#0000, #000 28%); }
 .wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#smoke { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; }
 
 /* The header is clear at the very top of the page, and black after the first movement down. */
 .top { margin-bottom: -64px; }

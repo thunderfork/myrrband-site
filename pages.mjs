@@ -147,7 +147,6 @@ const song = (site, s, id) => `<section class="single" id="${id}" aria-label="${
 
 /** Is there a section about the merch on the home page? */
 const hasMerch = merch => merch.show && (merch.products.length > 0 || merch.text !== '');
-const watch = r => `<a class="btn main watch" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${play}Watch the video</a>`;
 
 export function home(c, site) {
   const { single, biography, press, contact, merch } = c;
@@ -251,7 +250,7 @@ const record = (site, { title, cover, alt, links, press, video, facts, tracks = 
   <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${named([...(video ? [{ service: 'YouTube', url: video }] : []), ...links])}</div>
   <div>
     ${words(press)}
-    ${video ? watch({ title, video }) : ''}
+    ${video ? `<a class="btn main watch" href="${esc(video)}" ${out} aria-label="Watch the video of “${esc(title)}”">${play}Watch the video</a>` : ''}
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
     ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
@@ -422,24 +421,28 @@ ${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a 
  *  open, the older ones open with a tap. */
 export function links(c, site) {
   const { contact, merch } = c;
+  const line = name => tool(name).replace('<svg', '<svg class="line"');
   const head = r => `${r.cover ? image(site, r.cover, '', '96px', true) : temporaryCover(r.title)}<span><strong>${esc(r.title)}</strong> <small>${recordLabel(c, r)}</small></span>`;
-  const places = r => `${r.video ? watch(r) : ''}${named(r.links)}`;
+  const video = (r, first) => r.video ? `<a class="video" href="${esc(r.video)}" ${out} aria-label="Watch the video of “${esc(r.title)}”">${image(site, r.videoPicture, '', '(max-width: 480px) 92vw, 440px', first)}<span class="play">${play}</span></a>` : '';
+  // "Apple Music" is too long for 5 services in 1 line on a phone
+  const services = r => r.links.length ? `<div class="services">${r.links.map(l =>
+    `<a href="${esc(l.url)}" ${out} aria-label="${esc(l.service)}">${icon(l.service)}${esc(l.service.replace(' Music', ''))}</a>`).join('\n')}</div>` : '';
   return page(site, {
-    file: 'links.html', title: 'All links | MYRR', css: ['epk.css'], search: false,
+    file: 'links.html', title: 'All links | MYRR', scripts: ['links.js', 'smoke.js'], css: ['epk.css'], smoke: true, search: false,
     description: 'All links of MYRR: music, video, shows, merch and social networks.',
-  }, `<img class="behind" src="${site.asset('listen-background.webp')}" width="2400" height="1300" alt="">
+  }, `<div class="blurred"><img src="${site.asset('links-hand.webp')}" width="1400" height="764" alt=""></div>
 <main class="links">
   <h1><a href="./">${logo('MYRR, main site')}</a></h1>
   ${linkReleases(c).map((r, i) => i
-    ? `<details class="release"><summary>${head(r)}</summary>${places(r)}</details>`
-    : `<section class="release" aria-label="${esc(r.title)}"><div class="head">${head(r)}</div>${places(r)}</section>`).join('\n  ')}
+    ? `<details class="release"><summary>${head(r)}${line('open')}</summary>${video(r)}${services(r)}</details>`
+    : `<section class="release" aria-label="${esc(r.title)}">${video(r, true) || `<div class="head">${head(r)}</div>`}${services(r)}</section>`).join('\n  ')}
   <nav aria-label="MYRR">
-    ${[['./#shows', 'Shows'], ...(hasMerch(merch) ? [['./#merch', 'Merch']] : []), ['./#band', 'About the band'], ['epk', 'Press kit']]
-      .map(([href, words]) => `<a class="btn" href="${href}">${words}</a>`).join('\n    ')}
+    ${[['./#shows', 'Shows', 'shows'], ...(hasMerch(merch) ? [['./#merch', 'Merch', 'merch']] : []), ['./#band', 'About the band', 'band'], ['epk', 'Press kit', 'press']]
+      .map(([href, words, name]) => `<a href="${href}">${line(name)}${words}${line('open')}</a>`).join('\n    ')}
   </nav>
   ${social(contact.links)}
 </main>
-${footer(site, '<a href="privacy">Privacy</a>')}`);
+${footer(site, '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
 
 /** For the band: is the last change online, what is wrong, and how to change the site. No page links to it. */

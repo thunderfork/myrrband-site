@@ -416,7 +416,9 @@ test('a journalist with a code: from the press kit to the page, and from there t
 
 test('the page with all links: the newest release is open, an older one is closed, and the QR code of the PDF leads to it', () => {
   const one = links(check(example(), HERE), site);
-  assert.match(one, /<section class="release" aria-label="Song">[^]*Watch the video[^]*example\.com\/song[^]*#shows[^]*#merch[^]*#band[^]*href="epk"/);
+  assert.match(one, /<section class="release" aria-label="Song">[^]*href="https:\/\/youtu\.be\/abcdefghijk"[^]*class="play"[^]*example\.com\/song[^]*#shows[^]*#merch[^]*#band[^]*href="epk"/);
+  assert.match(one, /id="smoke"[^]*id="pause"/); // the motion can be stopped
+  assert.match(one, /src="links\.js"[^]*src="smoke\.js"/); // smoke.js uses its names
   assert.doesNotMatch(one, /<details/);
   assert.ok(!links(withSecond(), site).includes('Next &lt;')); // no video and no links yet
   assert.ok(!links(check(changed(r => { r.second = { show: false, title: 'Hidden song', video: VIDEO }; }), HERE), site).includes('Hidden song'));
