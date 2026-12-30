@@ -111,9 +111,9 @@ export function pressText(c, url) {
     `MYRR press kit\n${url}epk`,
     `BIOGRAPHY\n\n${texts.biography}`,
     `FACTS\n\n${texts.facts}`,
+    record(album, texts.album),
     record(single, texts.single),
     ...(singles(c).includes(second) ? [record(second, texts.second)] : []),
-    record(album, texts.album),
     `PHOTOS\n\n${photoTerms(press)}`,
     ['CONTACT', '', contact.email, ...linkLines([...contact.links, ...contact.streaming])].join('\n'),
   ];
@@ -238,8 +238,12 @@ ${footer(site,
     '<button id="pause" type="button" hidden>Pause motion</button>', '<a href="privacy">Privacy</a>')}`);
 }
 
+/** The notice that the press can get the full album: on the press kit page and in the PDF. */
+export const offer = (album, codePage, contact) => album.privateLink
+  ? `<p class="offer">Press and labels can listen to the full album before release. <a href="${esc(codePage)}">Enter your code</a>, or <a href="${esc(contact)}">contact us</a> for one.</p>` : '';
+
 /** A record in the press kit: the cover with the links below it, the text, the button for the video, the tracks and the credits beside it. */
-const record = (site, { title, cover, alt, links, press, video, facts, tracks = [], credits, end = '' }) => `<div class="song">
+const record = (site, { title, cover, alt, links, press, video, facts, tracks = [], credits }) => `<div class="song">
   <div>${cover ? zoomImage(site, cover, alt, '(max-width: 820px) 92vw, 360px') : temporaryCover(title)}${named([...(video ? [{ service: 'YouTube', url: video }] : []), ...links])}</div>
   <div>
     ${words(press)}
@@ -247,7 +251,6 @@ const record = (site, { title, cover, alt, links, press, video, facts, tracks = 
     ${facts.length ? rows(facts) : ''}
     ${tracks.length ? `<details><summary>Track listing</summary><ol class="tracks">${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
     ${credits.length ? `<details><summary>Full credits</summary>${rows(credits)}</details>` : ''}
-    ${end}
   </div>
 </div>`;
 
@@ -274,7 +277,7 @@ export function epk(c, site) {
     css: ['epk.css'],
   }, `<header class="top">
   <a href="./" aria-label="MYRR, main site">${logo()}</a>
-  ${menu('Press kit', [['./', 'Home'], ['#bio', 'Bio'], ['#music', 'Music']], [['#photos', 'Photos'], ['#resources', 'Downloads'], ['#contact', 'Contact']])}
+  ${menu('Press kit', [['./', 'Home'], ['#bio', 'Bio'], ['#album', 'Music']], [['#photos', 'Photos'], ['#resources', 'Downloads'], ['#contact', 'Contact']])}
 </header>
 <main class="kit">
   <section class="intro" id="bio">
@@ -292,7 +295,13 @@ export function epk(c, site) {
     ${copyButton(texts.facts, 'Copy the facts')}
   </section>
 
-  <section id="music">
+  <section id="album">
+    ${recordTitle(album, texts.album)}
+    ${offer(album, 'listen', '#contact')}
+    ${record(site, { ...album, alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}` })}
+  </section>
+
+  <section id="single">
     ${recordTitle(single, texts.single)}
     ${record(site, { ...single, alt: `Cover of the single ${single.title}` })}
   </section>
@@ -301,15 +310,6 @@ export function epk(c, site) {
     ${recordTitle(second, texts.second)}
     ${record(site, { ...second, facts: factsWithRelease(second), alt: `Cover of ${second.title}` })}
   </section>` : ''}
-
-  <section id="album">
-    ${recordTitle(album, texts.album)}
-    ${record(site, {
-      ...album,
-      alt: `Cover of the album ${album.title}${album.coverDescription ? `: ${album.coverDescription}` : ''}`,
-      end: album.privateLink ? '<p>Press and labels can hear the full album before the release. <a href="listen">Enter your code</a>, or <a href="#contact">write to us</a> for one.</p>' : '',
-    })}
-  </section>
 
   <section id="photos">
     <h2>Photos and logos</h2>
@@ -391,17 +391,17 @@ export function listen(c, site) {
 <main class="kit listen">
   ${image(site, album.cover, `Cover of the album ${album.title}`, '(max-width: 820px) 70vw, 340px', true)}
   <h1>${esc(album.title)}</h1>
-  <p>The full album, for the press</p>
+  <p>Full album for press and labels</p>
   <ol class="steps">
     <li>Copy the code from our email.</li>
-    <li>Open Bandcamp and enter the code.</li>
+    <li>Press the button below and enter the code (redirects to Bandcamp).</li>
     <li>Listen, or download the album.</li>
   </ol>
   <a class="btn main" href="${CODES}" ${out}>Enter your code</a>
   <p>Please do not share the album or the code before the release.</p>
   <p>No code? <a href="mailto:${esc(contact.email)}">Write to us</a></p>
 </main>
-${footer(site, '<a href="epk">Press kit</a>', '<a href="privacy">Privacy</a>')}`);
+${footer(site, '<a href="./">Main site</a>', '<a href="epk">Press kit</a>', '<a href="privacy">Privacy</a>')}`);
 }
 
 /** For the band: is the last change online, what is wrong, and how to change the site. No page links to it. */

@@ -34,7 +34,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
 summary { width: fit-content; padding: 6px 0; font-weight: 600; cursor: pointer; }
 summary:hover { text-decoration: underline; text-underline-offset: 5px; }
 details dl { margin: 10px 0 0; }
-details + p { margin-top: 18px; }
+/* The notice for the press, below the title of the album */
+.offer a { white-space: nowrap; }
+.offer { max-width: 980px; margin: 0 auto 36px; padding: 18px 26px 20px; border: 1px solid var(--blood-light); background: #1d0508; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
 
 .files { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
 .files + .files { margin-top: 28px; }

@@ -97,7 +97,7 @@ test('each section of the press kit has a copy button beside its title, but not 
   }), HERE);
   const html = epk(c, site);
   assert.deepEqual([...html.matchAll(/<div class="title"><h\d>(.*?)<\/h\d><button[^>]*data-copy="([^"]+)"/g)].map(m => m[1]),
-    ['MYRR press kit', 'Debut single: “Song”', 'Second single: “Next”', 'Debut album: “Secret Album”', 'Press', 'Contact']);
+    ['MYRR press kit', 'Debut album: “Secret Album”', 'Debut single: “Song”', 'Second single: “Next”', 'Press', 'Contact']);
   assert.equal(html.match(/data-copy=/g).length, 7);
   assert.match(html, /<h2>Photos and logos<\/h2>/);
   assert.match(html, /<\/dl>\s*<\/div>\s*<button[^>]*data-copy="From: [^>]*aria-label="Copy the facts"/); // the facts have no title: the button is below them
@@ -186,11 +186,11 @@ test('only the PDF leaves out "MYRR’s debut album," before the title', () => {
 test('the PDF: 1 single has the full width, 2 singles have half the width each', () => {
   const one = pdf(check(example(), HERE)), two = pdf(withSecond());
   assert.match(one, /Debut album, date to be announced/);
-  assert.match(one, /write to us/);
+  assert.match(one, /class="offer"/);
   assert.ok(one.includes(`href="${site.url}files/myrr-press-kit.zip"`) && one.includes(`href="${site.url}epk"`));
   assert.doesNotMatch(one, /class="half"|Photo: Person P|undefined/);
   assert.match(two, /class="half"[^]*Debut single[^]*Second single, date to be announced/);
-  assert.doesNotMatch(pdf(check(changed(r => { r.album.privateLink = false; }), HERE)), /write to us/);
+  assert.doesNotMatch(pdf(check(changed(r => { r.album.privateLink = false; }), HERE)), /class="offer"/);
   assert.ok(!epk(check(example(), HERE), site).includes('press-kit.pdf'));
   assert.ok(epk(check(example(), HERE), { ...site, pdf: true }).includes('files/myrr-press-kit.pdf'));
 });
@@ -347,7 +347,7 @@ test('the sections and the menu have the same order', () => {
 test('press kit: each menu link opens a section, and a record with a video has the button', () => {
   const kit = change => epk(check(changed(change), HERE), site), html = kit(() => {});
   const links = [...html.match(/<nav class="menu"[^]*?<\/nav>/)[0].matchAll(/href="#(\w+)"/g)].map(m => m[1]);
-  assert.deepEqual(links, ['bio', 'music', 'photos', 'resources', 'contact']);
+  assert.deepEqual(links, ['bio', 'album', 'photos', 'resources', 'contact']);
   assert.deepEqual([...html.matchAll(/ id="(\w+)"/g)].map(m => m[1]).filter(id => links.includes(id)), links);
   assert.equal(html.match(/>Watch the video</g).length, 1); // the single, not the album
 });
@@ -396,7 +396,11 @@ test('Bandsintown: tries again, then stops without the key in the message', asyn
 
 test('a journalist with a code: from the press kit to the page, and from there to Bandcamp', () => {
   const c = check(example(), HERE), html = listen(c, { ...site, hidden: false });
-  assert.match(epk(c, site), /<a href="listen">Enter your code<\/a>, or <a href="#contact">write to us<\/a>/);
+  const notice = 'Press and labels can listen to the full album before release. Enter your code, or contact us for one.';
+  const box = page => page.match(/<p class="offer">.*?<\/p>/)[0];
+  for (const page of [epk(c, site), pdf(c)]) assert.equal(box(page).replace(/<[^>]+>/g, ''), notice); // the same words in both
+  assert.match(epk(c, site), /<h2>Debut album[^]*?<\/button><\/div>\s*<p class="offer">[^]*href="listen"[^]*href="#contact"/);
+  assert.ok(box(pdf(c)).includes(`href="${site.url}listen"`) && box(pdf(c)).includes('href="mailto:band@example.com"'));
   assert.match(html, /href="https:\/\/myrrband\.bandcamp\.com\/yum" target="_blank" rel="noopener">Enter your code</);
   assert.ok(html.includes('Secret Album') && html.includes('mailto:band@example.com'));
   assert.match(html, /noindex/);
