@@ -1,5 +1,5 @@
 // Makes the site in dist/ from content/, media/ and design/. Run: npm run build
-// SITE_URL is the public address. The site is hidden from search engines until that address is myrrband.com.
+// SITE_URL is the public address. The site is hidden from search engines until LAUNCHED is true and that address is myrrband.com.
 import { createHash } from 'node:crypto';
 import { appendFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
@@ -20,7 +20,8 @@ const write = (file, data) => writeFileSync(join(DIST, file), data);
 const mark = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
 const url = (process.env.SITE_URL || 'http://localhost:8080/').replace(/^http:\/\/(?!localhost)/, 'https://').replace(/\/*$/, '/');
-const hidden = !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname);
+const LAUNCHED = false; // true: search engines may show the site
+const hidden = !LAUNCHED || !['myrrband.com', 'www.myrrband.com'].includes(new URL(url).hostname);
 
 // Each version of the site keeps its content in last-good.json. When a part has a mistake, or Bandsintown does not answer, that
 // part comes from the version that is online, and everything else is new

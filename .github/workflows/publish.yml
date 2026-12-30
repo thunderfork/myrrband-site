@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - run: npm ci
       - run: npm test
-      # The address comes from the Pages settings: the site shows itself to search engines when it is myrrband.com
+      # The address comes from the Pages settings. Search engines: see LAUNCHED in build.mjs
       - id: build
         run: SITE_URL="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)" npm run build
         env:
